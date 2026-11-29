@@ -22,7 +22,7 @@
 <meta property="og:locale" content="zh_TW">
 <meta name="twitter:card" content="summary_large_image">
 <script>/* 在畫面出現前套用讀者上次選的主題，避免閃一下 */try{var t=localStorage.getItem('theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
-<link rel="stylesheet" href="../../css/style.css?v=34ddb1df">
+<link rel="stylesheet" href="../../css/style.css?v=2e4771e7">
 </head>
 <body>
 <a class="skip" href="#main">跳到主要內容</a>
@@ -237,10 +237,18 @@
     try { history.replaceState(null, '', '#' + el.dataset.code); } catch (e) {}
   }
   // 最新那天的星星（同一天好幾篇就都標）：由 STARS 的日期算，不另外記哪篇最新；之後預約文章由 JS 顯示時也照樣適用
-  var newest = Object.keys(STARS).reduce(function (m, c) { return STARS[c].d > m ? STARS[c].d : m; }, '');
+  // 2026-11-29：全部傳訊上面選了艙房（<body data-room>，js/archive.js）時，只算那個艙房的星星；星海圖頁沒有這個屬性＝全部
+  function roomOk(g) { var r = document.body.getAttribute('data-room'); return !r || r === 'all' || g.classList.contains('room-' + r.toLowerCase()); }
+  var newest = '';
+  function newestDay() {
+    newest = '';
+    map.querySelectorAll('.star').forEach(function (g) { var s = STARS[g.dataset.code]; if (s && roomOk(g) && s.d > newest) newest = s.d; });
+  }
   function flashNew() {
+    newestDay();
     map.querySelectorAll('.sm-new').forEach(function (r) { r.remove(); });
     map.querySelectorAll('.star').forEach(function (g) {
+      if (!roomOk(g)) return;
       var s = STARS[g.dataset.code], dot = g.querySelector('.dot');
       if (!s || s.d !== newest || !dot) return;
       var ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
@@ -253,7 +261,8 @@
   var welcome = gLine.textContent;
   function newestNote(full) {
     if (pin || sel) return;
-    var ns = Array.prototype.filter.call(map.querySelectorAll('.star'), function (g) { var s = STARS[g.dataset.code]; return s && s.d === newest; });
+    newestDay();
+    var ns = Array.prototype.filter.call(map.querySelectorAll('.star'), function (g) { var s = STARS[g.dataset.code]; return s && roomOk(g) && s.d === newest; });
     if (!ns.length) return;
     var one = ns.length === 1, t = STARS[ns[0].dataset.code].t;
     var msg = one ? '閃著藍圈的那顆星，是最新抵達的傳訊（' + newest + '）：〈' + t + '〉。'
@@ -279,6 +288,8 @@
       }, 30);
     });
   });
+  // 星海圖正在畫面上時換艙房：藍圈改閃那個艙房最新的星星
+  document.addEventListener('arc:room', function () { var box = map.closest('.arc-map'); if (box && !box.hidden) flashNew(); });
   map.querySelectorAll('.star').forEach(function (g) {
     g.addEventListener('click', function (e) { e.stopPropagation(); choose(g); });
     g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(g); } });

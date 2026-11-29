@@ -21,7 +21,7 @@
 <meta property="og:locale" content="zh_TW">
 <meta name="twitter:card" content="summary_large_image">
 <script>/* 在畫面出現前套用讀者上次選的主題，避免閃一下 */try{var t=localStorage.getItem('theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
-<link rel="stylesheet" href="../../css/style.css?v=34ddb1df">
+<link rel="stylesheet" href="../../css/style.css?v=2e4771e7">
 </head>
 <body>
 <a class="skip" href="#main">跳到主要內容</a>
@@ -69,8 +69,9 @@
   </a>
   </div>
   <div class="arc-card arc-browse">
-  <div class="arc-view" role="group" aria-label="切換顯示方式" hidden><button type="button" data-view="list" aria-pressed="true">清單<span class="log">77</span></button><button type="button" data-view="map" aria-pressed="false">星海圖</button><button type="button" data-view="cal" aria-pressed="false">月曆</button></div>
   <div class="arc-filters" role="group" aria-label="依艙房篩選"><button type="button" class="arc-filter" data-room="all" aria-pressed="true">全部 <span class="log">77</span></button><button type="button" class="arc-filter" data-room="A" aria-pressed="false">LSA生活隨筆〔艙房A〕 <span class="log">52</span></button><button type="button" class="arc-filter" data-room="B" aria-pressed="false">LSA五層電子報〔艙房B〕 <span class="log">14</span></button><button type="button" class="arc-filter" data-room="C" aria-pressed="false">Ginni與Julian小劇場〔艙房C〕 <span class="log">11</span></button></div>
+  <div class="arc-view" role="group" aria-label="切換顯示方式" hidden><button type="button" data-view="list" aria-pressed="true">清單<span class="log">77</span></button><button type="button" data-view="cal" aria-pressed="false">月曆</button><button type="button" data-view="map" aria-pressed="false">星海圖</button></div>
+  <p class="arc-say" aria-live="polite" hidden><img src="../../assets/lab/avatar-ginni.jpg" width="32" height="32" alt=""><span><span class="log">子琦</span><span class="arc-say-t"></span></span></p>
   </div>
   <div class="arc-map" hidden>
 <style>
@@ -265,10 +266,18 @@
     try { history.replaceState(null, '', '#' + el.dataset.code); } catch (e) {}
   }
   // 最新那天的星星（同一天好幾篇就都標）：由 STARS 的日期算，不另外記哪篇最新；之後預約文章由 JS 顯示時也照樣適用
-  var newest = Object.keys(STARS).reduce(function (m, c) { return STARS[c].d > m ? STARS[c].d : m; }, '');
+  // 2026-11-29：全部傳訊上面選了艙房（<body data-room>，js/archive.js）時，只算那個艙房的星星；星海圖頁沒有這個屬性＝全部
+  function roomOk(g) { var r = document.body.getAttribute('data-room'); return !r || r === 'all' || g.classList.contains('room-' + r.toLowerCase()); }
+  var newest = '';
+  function newestDay() {
+    newest = '';
+    map.querySelectorAll('.star').forEach(function (g) { var s = STARS[g.dataset.code]; if (s && roomOk(g) && s.d > newest) newest = s.d; });
+  }
   function flashNew() {
+    newestDay();
     map.querySelectorAll('.sm-new').forEach(function (r) { r.remove(); });
     map.querySelectorAll('.star').forEach(function (g) {
+      if (!roomOk(g)) return;
       var s = STARS[g.dataset.code], dot = g.querySelector('.dot');
       if (!s || s.d !== newest || !dot) return;
       var ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
@@ -281,7 +290,8 @@
   var welcome = gLine.textContent;
   function newestNote(full) {
     if (pin || sel) return;
-    var ns = Array.prototype.filter.call(map.querySelectorAll('.star'), function (g) { var s = STARS[g.dataset.code]; return s && s.d === newest; });
+    newestDay();
+    var ns = Array.prototype.filter.call(map.querySelectorAll('.star'), function (g) { var s = STARS[g.dataset.code]; return s && roomOk(g) && s.d === newest; });
     if (!ns.length) return;
     var one = ns.length === 1, t = STARS[ns[0].dataset.code].t;
     var msg = one ? '閃著藍圈的那顆星，是最新抵達的傳訊（' + newest + '）：〈' + t + '〉。'
@@ -307,6 +317,8 @@
       }, 30);
     });
   });
+  // 星海圖正在畫面上時換艙房：藍圈改閃那個艙房最新的星星
+  document.addEventListener('arc:room', function () { var box = map.closest('.arc-map'); if (box && !box.hidden) flashNew(); });
   map.querySelectorAll('.star').forEach(function (g) {
     g.addEventListener('click', function (e) { e.stopPropagation(); choose(g); });
     g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(g); } });
@@ -600,27 +612,42 @@
   </div>
   </div>
 <script>
-// 清單／星海圖切換（2026-11-10）：記在網址的 # 上，分享連結或重新整理都會回到同一個畫面
+// 清單／月曆／星海圖切換（2026-11-10 起）：記在網址的 # 上，分享連結或重新整理都會回到同一個畫面。
+// 網址格式：#calendar、#starmap，加艙房時是 #calendar-A、#starmap-B（只有艙房是 #A，和以前一樣）；組網址在 js/archive.js 的 arcHash()
 (function () {
   var box = document.querySelector('.arc-view'), map = document.querySelector('.arc-map'), list = document.querySelector('.arc-listview');
-  var cal = document.querySelector('.arc-cal');        // 2026-11-27 第三個切換：傳訊月曆（#calendar）
-  var filt = document.querySelector('.arc-filters');   // 2026-11-19 篩選移到「瀏覽」卡片裡、在地圖上面，看星海圖、月曆時一起收起
-  var btns = box.querySelectorAll('button');
+  var cal = document.querySelector('.arc-cal');
+  var say = document.querySelector('.arc-say'), sayT = say.querySelector('.arc-say-t');
+  var SAY = {
+    list: { t: '先點上面的艙房，只看那一類；想換個方式看，就點「 月曆 」或「 星海圖 」，選好的艙房會一起帶過去。', at: '.arc-filters' },
+    cal: { t: '點一個月份，下面就會打開那個月；有小圓點的日子點一下，就會列出那天的傳訊。', at: '.arc-cal .cal-year' },
+    map: { t: '每顆星都是一則傳訊：點一下看介紹，再點一次就打開。上面的艙房按鈕可以只讓某一類亮著。', at: '.sm-map' }
+  };
+  var btns = box.querySelectorAll('button'), lit = null, litT = 0;
+  function hint(v) {
+    sayT.textContent = SAY[v].t; say.hidden = false;
+    var el = document.querySelector(SAY[v].at);
+    if (lit) lit.classList.remove('arc-hint');
+    if (!el) return;
+    void el.offsetWidth; el.classList.add('arc-hint'); lit = el;           // 重新加 class，動畫才會從頭播
+    clearTimeout(litT); litT = setTimeout(function () { el.classList.remove('arc-hint'); }, 3600);
+  }
   function view(v, push) {
-    map.hidden = v !== 'map'; cal.hidden = v !== 'cal'; list.hidden = v !== 'list'; filt.hidden = v !== 'list';
+    map.hidden = v !== 'map'; cal.hidden = v !== 'cal'; list.hidden = v !== 'list';
     btns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.view === v)); });
-    if (push) { try { history.replaceState(null, '', v === 'map' ? '#starmap' : v === 'cal' ? '#calendar' : location.pathname); } catch (e) {} }
+    if (push && window.arcHash) arcHash();
+    hint(v);
   }
   btns.forEach(function (b) { b.addEventListener('click', function () { view(b.dataset.view, true); }); });
-  var h = decodeURIComponent(location.hash.slice(1));
+  var h = decodeURIComponent(location.hash.slice(1)), w = h.split('-')[0];
   box.hidden = false;
-  view(h === 'calendar' ? 'cal' : h === 'starmap' || (window.STARS && STARS[h]) ? 'map' : 'list', false);
+  view(w === 'calendar' ? 'cal' : w === 'starmap' || (window.STARS && STARS[h]) ? 'map' : 'list', false);
 })();
 </script>
 </div>
-<script src="../../js/archive.js?v=be8ae5b4"></script>
+<script src="../../js/archive.js?v=997c8ba3"></script>
 <script src="../../js/finder.js?v=7bd7db29"></script>
-<script src="../../js/calendar.js?v=d677af86"></script>
+<script src="../../js/calendar.js?v=5257d9ee"></script>
 </main>
 <footer class="site-footer" id="site-footer">
   <div class="wrap">
