@@ -984,6 +984,20 @@ button.btn.primary { background: var(--accent); }
 @media (max-width: 420px) { .tx-mini.is-playing .tx-title { display: none; } }
 :root[data-theme="light"] .tx-mini { box-shadow: 0 6px 18px rgba(0, 0, 0, .12); }
 @media (min-width: 760px) { .transmission, .tx-dock { right: 28px; bottom: 28px; } }
+
+/* 「↑ 回到最頂端」（2026-11-29，site.js 2d）：和 ⇄ 同樣的圓形小按鈕，排在右下角那排的最左邊。
+   文章頁的「☰ 全部傳訊」被搬進同一排後，改由那排負責位置，自己不再固定 */
+.tx-dock .float-nav { position: static; }
+.to-top {
+  width: 44px; height: 44px; border-radius: 50%; cursor: pointer; font: inherit; font-size: 1.1rem; line-height: 1;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--rule);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .28);
+  transition: opacity .25s ease, transform .25s ease, border-color .2s, visibility .25s;
+}
+.to-top:hover, .to-top:focus-visible { border-color: var(--accent); color: var(--accent); }
+.to-top.is-hidden { opacity: 0; transform: translateY(12px); pointer-events: none; visibility: hidden; }
+:root[data-theme="light"] .to-top { box-shadow: 0 6px 18px rgba(0, 0, 0, .12); }
+@media (prefers-reduced-motion: reduce) { .to-top { transition: none; } }
 /* 手機（健檢 S10）：固定在畫面上的卡片幾乎全寬，會一直蓋住劇照。
    改成放進頁首說明區、跟著頁面捲走，不再浮在照片上；選完之後一樣留角落的小 ♪。 */
 .transmission.inline { position: static; width: auto; margin: 20px 0 0; box-shadow: none; }

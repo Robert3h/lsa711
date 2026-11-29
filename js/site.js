@@ -122,6 +122,38 @@
     checkNav();
   }
 
+  // ---------- 2d. 右下角「↑ 回到最頂端」（Robert 2026-11-29：每一頁都有一定長度了）----------
+  // 跟音樂的 ⇄ 一樣是圓形小按鈕，排在右下角那排按鈕的最左邊：
+  //   設定集 → 放進音樂那排（↑ ⇄ ♪）；文章頁 → 和「☰ 全部傳訊」排成一排；其他頁 → 自己一排。
+  // 段落跳轉不放進來：3 段以上的頁面頁首已經有「位置條」（3b），不重複。
+  // 捲超過一個螢幕高才出現；沒有 JS 就不出現（頁首選單本來就一直在上面）。
+  (function () {
+    var dock = document.querySelector('.tx-dock');
+    if (!dock) {
+      dock = document.createElement('div');
+      dock.className = 'tx-dock';
+      document.body.appendChild(dock);
+      if (fnav) dock.appendChild(fnav);             // 文章頁：全部傳訊搬進同一排，兩顆不會疊在一起
+    }
+    var up = document.createElement('button');
+    up.type = 'button';
+    up.className = 'to-top is-hidden';
+    up.setAttribute('aria-label', EN ? 'Back to top' : '回到最頂端');
+    up.title = EN ? 'Back to top' : '回到最頂端';
+    up.innerHTML = '<span aria-hidden="true">↑</span>';
+    dock.insertBefore(up, dock.firstChild);
+    var REDUCE_TOP = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    up.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: REDUCE_TOP ? 'auto' : 'smooth' });
+      // 鍵盤使用者：焦點移到頁首的站名，按 Tab 從頭開始，不會停在已經看不見的按鈕上
+      var brand = document.querySelector('.site-header a');
+      if (brand) brand.focus({ preventScroll: true });
+    });
+    var checkUp = function () { up.classList.toggle('is-hidden', window.scrollY < window.innerHeight); };
+    window.addEventListener('scroll', checkUp, { passive: true });
+    checkUp();
+  })();
+
   // ---------- 3. 幻燈片 ----------
   document.querySelectorAll('.slides').forEach(function (box) {
     var track = box.querySelector('.slides-track');
