@@ -56,7 +56,9 @@
     btns.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
     ol.innerHTML = ''; ol.classList.add('is-drop');
     var c = li.cloneNode(true); c.hidden = false; ol.appendChild(c);
-    outH.textContent = '🪂 空投落點' + (drops > 1 ? ' · 第 ' + drops + ' 次跳' : '');
+    // 2026-11-30 Robert：空投只留一篇、不會累積，讀者點開後要能回來繼續跳 → 落點的連結開新分頁，這頁和跳了幾次都還在
+    c.querySelectorAll('a').forEach(function (a) { a.target = '_blank'; a.rel = 'noopener'; });
+    outH.textContent = '🪂 空投落點' + (drops > 1 ? ' · 第 ' + drops + ' 次跳' : '') + '（點開會開新分頁，看完回來可以再跳）';
     out.hidden = false; sayT.textContent = landText = LAND[k];
   }
 

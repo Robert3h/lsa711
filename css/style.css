@@ -1995,3 +1995,12 @@ button.cal-day.off .cal-dots { display: none; }   /* 圓點都被篩掉時不佔
 .set-drop { border-style: dashed; }
 .set-drop[aria-pressed="true"] { border-style: solid; }
 .sets-list.is-drop .arc-item::before { content: none; }
+/* 2026-11-30 Robert：「可以點的按鈕，滑過去要有橘色」。原本只有 1px 框變橘不明顯，改成和 .gate 一樣：底色浮起＋框和名稱變橘 */
+.set-btn:hover, .set-btn:focus-visible { background: var(--surface); }
+.set-btn:hover .set-name, .set-btn:focus-visible .set-name { color: var(--accent); }
+.set-drop:hover, .set-drop:focus-visible { border-style: solid; }
+/* 2026-11-30 Robert：艙房篩選、清單／月曆／星海圖也一起改，滑過去變橘（選到的維持實心橘底／橘底線，滑過去只是框和字變橘，兩者分得出來）。
+   分頁的原始樣式在星海圖程式寫進頁面的 <style>，這裡多加 .arc-browse 提高優先順序 */
+.arc-filter:hover, .arc-filter:focus-visible { color: var(--accent); border-color: var(--accent); }
+.arc-filter[aria-pressed="true"]:hover, .arc-filter[aria-pressed="true"]:focus-visible { color: var(--on-accent); background: var(--accent-strong); border-color: var(--accent-strong); }
+.arc-browse .arc-view button:not([aria-pressed="true"]):hover, .arc-browse .arc-view button:not([aria-pressed="true"]):focus-visible { color: var(--accent); }
