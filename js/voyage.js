@@ -440,7 +440,12 @@
 
   // 稀有款的標記：相框右上角一個小牌子（艙等的強調色＋四芒星），不蓋到臉
   function rareTag(g, right, top, s, c) {
-    var w = s * 5.2, h = s * 1.9, x = right - w, y = top;
+    // 膠囊寬度照文字實際量出來的寬度算（2026-11-30 Robert：寫死的寬度讓 RARE 右邊被切到，字距沒算進去）
+    g.font = '600 ' + s + 'px ' + MONO;
+    if ('letterSpacing' in g) g.letterSpacing = (s * 0.18) + 'px';
+    var tw = g.measureText('RARE').width;
+    if ('letterSpacing' in g) g.letterSpacing = '0px'; else tw += s * 0.18 * 4;
+    var h = s * 1.9, w = h * 1.12 + tw + h * 0.45, x = right - w, y = top;
     g.save(); g.globalAlpha = 0.82; g.fillStyle = c.bg; rr(g, x, y, w, h, h / 2); g.fill(); g.restore();
     g.strokeStyle = c.hi; g.lineWidth = 1.5; rr(g, x, y, w, h, h / 2); g.stroke();
     g.fillStyle = c.hi; sparkle(g, x + h * 0.62, y + h / 2, s * 0.48);
