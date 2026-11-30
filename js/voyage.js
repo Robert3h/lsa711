@@ -332,6 +332,17 @@
   function today() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
   function img(src) { var i = new Image(); i.src = src; return i; }
   var PHOTO = img(root.getAttribute('data-photo')), MARK = img(root.getAttribute('data-mark')), MARKL = img(root.getAttribute('data-mark-light'));
+  // 卡面（2026-11-30 Robert：「卡面需要有變化才好玩」）：每個艙等一個卡池，抵達時抽一張；約 1/8 機率抽到稀有款（R）。
+  // 卡池由建站程式寫在 data-cards（每張已經裁成直式、橫式相框剛好的大小）；沒有卡池時照舊用 data-photo 那張。
+  var CARDS = {};
+  try { CARDS = JSON.parse(root.getAttribute('data-cards') || '{}'); } catch (e) {}
+  function pickCard(t) {
+    var rare = !!(CARDS.R && CARDS.R.length) && Math.random() < 1 / 8;
+    var pool = rare ? CARDS.R : CARDS[t];
+    if (!pool || !pool.length) return { rare: false, tall: PHOTO, wide: PHOTO };
+    var p = pool[Math.floor(Math.random() * pool.length)];
+    return { rare: rare, tall: img(p[0]), wide: img(p[1]) };
+  }
   var NAME_KEY = 'voy-name';
   function savedName() { try { return localStorage.getItem(NAME_KEY) || ''; } catch (e) { return ''; } }
 
@@ -427,8 +438,18 @@
     txt(g, 'STARWING', x + size * 1.6, y, size, c.ink, { weight: 600, sp: size * 0.18 });
   }
 
-  // T＝這張票的內容：{ t: 艙等, n: 訊號數, to: 目的地, seat, date, name }
+  // 稀有款的標記：相框右上角一個小牌子（艙等的強調色＋四芒星），不蓋到臉
+  function rareTag(g, right, top, s, c) {
+    var w = s * 5.2, h = s * 1.9, x = right - w, y = top;
+    g.save(); g.globalAlpha = 0.82; g.fillStyle = c.bg; rr(g, x, y, w, h, h / 2); g.fill(); g.restore();
+    g.strokeStyle = c.hi; g.lineWidth = 1.5; rr(g, x, y, w, h, h / 2); g.stroke();
+    g.fillStyle = c.hi; sparkle(g, x + h * 0.62, y + h / 2, s * 0.48);
+    txt(g, 'RARE', x + h * 1.12, y + h * 0.69, s, c.hi, { mono: true, weight: 600, sp: s * 0.18 });
+  }
+
+  // T＝這張票的內容：{ t: 艙等, n: 訊號數, to: 目的地, seat, date, name, card: 抽到的卡面 }
   function drawTicket(cv2, T, wide) {
+    var PH = T.card ? (wide ? T.card.wide : T.card.tall) : PHOTO;
     var c = CLS[T.t], W = wide ? 1920 : 1080, H = wide ? 768 : 1920, g = cv2.getContext('2d');
     cv2.width = W; cv2.height = H;
     g.clearRect(0, 0, W, H);
@@ -441,8 +462,9 @@
       brand(g, P, 112, 34, c);
       txt(g, 'BOARDING PASS', R, 104, 30, c.ink, { mono: true, sp: 3, align: 'right', weight: 600 });
       txt(g, '登機證 · FLIGHT SW711', R, 142, 22, c.muted, { align: 'right', sp: 1 });
-      cover(g, PHOTO, P, 176, W - 2 * P, 880, 18);
+      cover(g, PH, P, 176, W - 2 * P, 880, 18);
       g.strokeStyle = c.line; g.lineWidth = 1.5; rr(g, P, 176, W - 2 * P, 880, 18); g.stroke();
+      if (T.card && T.card.rare) rareTag(g, R - 24, 200, 26, c);
       routeRow(g, P, R, 1126, 1190, from, T.to, c, 56);
       txt(g, gateLine, P, 1244, 24, c.muted, { sp: 1 });
       g.globalAlpha = 0.5; g.fillStyle = c.line; g.fillRect(P, 1272, W - 2 * P, 1); g.globalAlpha = 1;
@@ -461,8 +483,9 @@
       g.fillStyle = c.hi; sparkle(g, R - 56, 1736, 58);
       g.globalAlpha = 0.7; sparkle(g, R - 8, 1798, 20); g.globalAlpha = 1;   // 大星＋小星錯位：星芒標誌的意象
     } else {
-      cover(g, PHOTO, 40, 40, 580, H - 80, 22);
+      cover(g, PH, 40, 40, 580, H - 80, 22);
       g.strokeStyle = c.line; g.lineWidth = 1.5; rr(g, 40, 40, 580, H - 80, 22); g.stroke();
+      if (T.card && T.card.rare) rareTag(g, 600, 60, 22, c);
       var L = 672, Rm = 1430;
       brand(g, L, 100, 30, c);
       txt(g, 'BOARDING PASS', Rm, 92, 26, c.ink, { mono: true, sp: 3, align: 'right', weight: 600 });
@@ -496,7 +519,7 @@
       '<div class="deck-pick voy-orient" role="group" aria-label="登機證方向">' +
         '<button type="button" class="ver-wide" data-o="wide" aria-pressed="false"><span class="ver-tag">建議</span>電腦版 橫式</button>' +
         '<button type="button" class="ver-tall" data-o="tall" aria-pressed="false"><span class="ver-tag">建議</span>手機版 直式</button></div>' +
-      '<div class="voy-ticket-view"><canvas role="img" aria-label="紀念登機證：' + esc(c.zh) + '，座位 ' + esc(T.seat) + '，目的地 ' + esc(T.to) +
+      '<div class="voy-ticket-view"><canvas role="img" aria-label="紀念登機證：' + esc(c.zh) + (T.card && T.card.rare ? '（稀有卡面）' : '') + '，座位 ' + esc(T.seat) + '，目的地 ' + esc(T.to) +
         '，這趟接收 ' + T.n + ' / ' + SIGNALS + ' 則訊號"></canvas></div>' +
       '<label for="voy-name">登機證上的名字<span class="opt">（可以留白；只記在這台裝置，不會送出）</span></label>' +
       '<input id="voy-name" type="text" maxlength="20" autocomplete="off" placeholder="例：Robert">' +
@@ -521,9 +544,9 @@
       paint();
     });
     // 圖片還沒載完時先畫一次，載完再補畫
-    [PHOTO, MARK, MARKL].forEach(function (im) { if (!im.complete) im.addEventListener('load', paint, { once: true }); });
+    [T.card.tall, T.card.wide, MARK, MARKL].forEach(function (im) { if (!im.complete) im.addEventListener('load', paint, { once: true }); });
     box.querySelector('.voy-dl').addEventListener('click', function () {
-      var file = 'STARWING_SW711_' + T.t.replace('+', 'plus') + '_' + T.date + (wide ? '_wide' : '_tall') + '.png';
+      var file = 'STARWING_SW711_' + T.t.replace('+', 'plus') + (T.card.rare ? '_RARE' : '') + '_' + T.date + (wide ? '_wide' : '_tall') + '.png';
       try {
         c2.toBlob(function (blob) {
           if (!blob) { msg.textContent = '這個瀏覽器沒辦法直接下載，可以長按或右鍵上面的登機證另存圖片。'; return; }
@@ -546,10 +569,12 @@
     var n = s.got.length, t = tierOf(n);
     var first = n ? window.LSA_FINDER.docs[s.got[0]] : null;
     // 目的地 TO＝第一則接到的訊號的原稿編號（LSA_013、A46…）；一則都沒接到，就是這班船本來的終點 LSA-711
-    var T = { t: t, n: n, to: first && first.c ? first.c : 'LSA-711', seat: seatOf(t), date: today(), name: '' };
+    var T = { t: t, n: n, to: first && first.c ? first.c : 'LSA-711', seat: seatOf(t), date: today(), name: '', card: pickCard(t) };
     result.innerHTML = '<p class="log">ARRIVED · LSA-711 軌道站</p><h2>抵達 LSA-711</h2>' +
       '<p class="voy-toast">' + comm('julian', '抵達 LSA-711 軌道站。') + '</p>' +
       '<p class="voy-toast">' + comm('ginni', tierLine(t, n)) + '</p>' +
+      // 抽到稀有款：子琦多說一句（台詞 Claude 草擬，照「子琦的個性」寫得調皮一點，Robert 可改）
+      (T.card.rare ? '<p class="voy-toast">' + comm('ginni', '咦，等一下……這張是<b>稀有卡面</b>！我可不是每次都發這張的喔，好好收著～') + '</p>' : '') +
       ticketHtml(T) +
       '<p>38 光年，設定上約 7 天的航程。' + (n ? '這趟你接收了 ' + n + ' / ' + SIGNALS + ' 則傳訊：' : '這趟的訊號都擦身而過了。') + '</p>' +
       (n ? list(s.got) : '') +
