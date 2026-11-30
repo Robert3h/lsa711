@@ -2004,3 +2004,7 @@ button.cal-day.off .cal-dots { display: none; }   /* 圓點都被篩掉時不佔
 .arc-filter:hover, .arc-filter:focus-visible { color: var(--accent); border-color: var(--accent); }
 .arc-filter[aria-pressed="true"]:hover, .arc-filter[aria-pressed="true"]:focus-visible { color: var(--on-accent); background: var(--accent-strong); border-color: var(--accent-strong); }
 .arc-browse .arc-view button:not([aria-pressed="true"]):hover, .arc-browse .arc-view button:not([aria-pressed="true"]):focus-visible { color: var(--accent); }
+/* 2026-11-30 Robert：推薦航線搬到找 3 篇上面 → 航線卡片接手 .arc-top 原本的上方間距；沒有 JS（卡片 hidden）時 .arc-top 照舊 */
+.arc-sets { margin: 20px 0 14px; }
+.arc-sets + .arc-top { margin-top: 0; }
+.arc-sets[hidden] + .arc-top { margin-top: 20px; }
