@@ -2008,3 +2008,7 @@ button.cal-day.off .cal-dots { display: none; }   /* 圓點都被篩掉時不佔
 .arc-sets { margin: 20px 0 14px; }
 .arc-sets + .arc-top { margin-top: 0; }
 .arc-sets[hidden] + .arc-top { margin-top: 20px; }
+/* 2026-11-30 航電艙每具儀表下面一顆小的「❤️ 有共鳴」（卡片本身是超連結，按鈕放卡片外面）；卡片和按鈕排成一直欄 */
+.av-panel > li { display: flex; flex-direction: column; }
+.av-panel > li > .av-card { flex: 1; }
+.av-panel .resonate.is-small { margin: 8px 0 0; }
