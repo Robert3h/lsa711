@@ -2012,3 +2012,14 @@ button.cal-day.off .cal-dots { display: none; }   /* 圓點都被篩掉時不佔
 .av-panel > li { display: flex; flex-direction: column; }
 .av-panel > li > .av-card { flex: 1; }
 .av-panel .resonate.is-small { margin: 8px 0 0; }
+/* 2026-12-01 圖示 A（Robert：「Emoji 雖然方便，但有點不美觀」）：線條跟著文字顏色、橘色只點一個重點，深淺色自動換。
+   推薦航線 6 顆、航電艙儀表、有共鳴的愛心都用同一種畫法。航電艙圖示原本是 Tron 青，青色只給數據，改成文字色 */
+.set-ico svg { display: block; width: 30px; height: 30px; color: var(--ink); }
+.av-ico { color: var(--ink); }
+.resonate-btn { display: inline-flex; align-items: center; gap: 6px; }
+.resonate-btn .hrt { width: 1.05em; height: 1.05em; flex: none; }
+.resonate-btn .hrt path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.resonate.is-on .resonate-btn .hrt path { fill: currentColor; }
+/* 頁首、頁尾的小圖示（2026-12-01 圖示 A）：跟著所在文字的大小和顏色 */
+.fi { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -0.2em; margin-right: 0.3em; color: var(--ink); flex: none; }
+.privacy .fi { width: 1em; height: 1em; margin: 0 0.15em; }
