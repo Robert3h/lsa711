@@ -7,20 +7,20 @@
   var endpoint = form.getAttribute('data-endpoint');
   var status = form.querySelector('.transmit-status');
   var btn = form.querySelector('button[type="submit"]');
-  var label = btn.textContent;
+  var label = btn.innerHTML;   // 存整段（含天線圖示），失敗或重來時才不會只剩字（2026-12-01）
   var MAIL = 'lsa711.cybertron@gmail.com';
   var T = EN ? {
     empty: 'Please write something first — even one sentence is enough.',
     sending: 'Sending…',
     fail: 'The signal didn’t get through. Please try again in a moment, or email ' + MAIL + '.',
     off: 'Messaging isn’t switched on yet. For now, please email ' + MAIL + '.',
-    done: 'Signal sent 📡', thanks: 'Thank you. I’ll try to read every message.', again: 'Send another'
+    done: 'Signal sent', thanks: 'Thank you. I’ll try to read every message.', again: 'Send another'
   } : {
     empty: '先寫一點想說的話吧，一句就夠了。',
     sending: '傳送中…',
     fail: '訊號沒有送出去。請稍後再試，或直接寄信到 ' + MAIL + '。',
     off: '傳訊功能還在準備中，暫時請寄信到 ' + MAIL + '。',
-    done: '訊號已送出 📡', thanks: '謝謝你。我會盡量看每一則。', again: '再傳一則'
+    done: '訊號已送出', thanks: '謝謝你。我會盡量看每一則。', again: '再傳一則'
   };
   // 從文章底部點過來（網址帶 ?re=代號）：顯示「你正在回應：〈標題〉」，讀者不用自己打讀了哪一篇。
   // 只認表單上那份對照表裡的代號；「✕ 不指定」可以取消。
@@ -56,17 +56,18 @@
     fetch(endpoint, { method: 'POST', body: data })
       .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
       .then(function (j) { if (!j.ok) throw new Error('not ok'); done(); })
-      .catch(function () { btn.disabled = false; btn.textContent = label; say(T.fail, true); });
+      .catch(function () { btn.disabled = false; btn.innerHTML = label; say(T.fail, true); });
   });
 
   // 送出成功：表單換成一段確認訊息；「再傳一則」把表單叫回來（內容已清空）
   function done() {
-    form.reset(); btn.disabled = false; btn.textContent = label; say('');
+    form.reset(); btn.disabled = false; btn.innerHTML = label; say('');
     var box = document.createElement('div');
     box.className = 'transmit-done';
     box.setAttribute('tabindex', '-1');
     box.innerHTML = '<p class="log"></p><p class="lead"></p>';
     box.querySelector('.log').textContent = T.done;
+    var ic = document.querySelector('.tx-wrap .fi'); if (ic) box.querySelector('.log').prepend(ic.cloneNode(true));   // 原本的 📡 換成頁面上同一個天線圖示
     box.querySelector('.lead').textContent = T.thanks;
     var again = document.createElement('button');
     again.type = 'button'; again.className = 'btn'; again.textContent = T.again;

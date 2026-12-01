@@ -2023,3 +2023,8 @@ button.cal-day.off .cal-dots { display: none; }   /* 圓點都被篩掉時不佔
 /* 頁首、頁尾的小圖示（2026-12-01 圖示 A）：跟著所在文字的大小和顏色 */
 .fi { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -0.2em; margin-right: 0.3em; color: var(--ink); flex: none; }
 .privacy .fi { width: 1em; height: 1em; margin: 0 0.15em; }
+
+/* 2026-12-01 晚上：首頁入口、常見問題分類、傳訊的 Emoji 也換成線條圖示（圖示 A） */
+.qa-emoji .fi { width: 1em; height: 1em; margin: 0; vertical-align: -0.1em; }
+/* 橘底的按鈕上，圖示的橘色點會和底色混在一起：整個圖示改用按鈕文字的顏色 */
+.btn.primary .fi, .qa-filter[aria-pressed="true"] .fi { color: inherit; --accent: currentColor; }
