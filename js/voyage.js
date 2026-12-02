@@ -580,8 +580,8 @@
       if (!ready) { msg.textContent = '登機證還在準備中，請一秒後再按一次；也可以直接長按上面的登機證存圖。'; prepare(); return; }
       var f = null;
       try { f = new File([ready], file, { type: 'image/png' }); } catch (e) {}
-      // 手機：用系統分享面板，iPhone 選「儲存影像」就直接進相簿
-      if (f && navigator.canShare && navigator.share && ('ontouchstart' in window) && navigator.canShare({ files: [f] })) {
+      // 只有 iPhone／iPad 用系統分享面板（選「儲存影像」直接進相簿）；Android 的分享面板沒有存相簿，直接下載就會出現在相簿的「下載」（2026-12-02 Robert 實測三星）
+      if (ios && f && navigator.canShare && navigator.share && navigator.canShare({ files: [f] })) {
         navigator.share({ files: [f] }).then(function () {
           msg.textContent = '完成！如果選了「儲存影像」，登機證已經在相簿裡了。';
         }, function (e) {
@@ -593,7 +593,10 @@
       var a = document.createElement('a'); a.href = URL.createObjectURL(ready); a.download = file;
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-      msg.textContent = (ios ? '已存到「檔案」App 的「下載項目」：' + file + '。想放進相簿，也可以長按上面的登機證。' : '已下載：' + file) + hint;
+      var android = /Android/i.test(ua);
+      msg.textContent = (ios ? '已存到「檔案」App 的「下載項目」：' + file + '。想放進相簿，也可以長按上面的登機證。'
+        : android ? '已下載：' + file + '。可以在相簿的「下載」（Download）資料夾找到。'
+        : '已下載：' + file) + hint;
     });
     paint();
   }
