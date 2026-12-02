@@ -537,10 +537,31 @@
     var nameIn = box.querySelector('#voy-name'), msg = box.querySelector('.voy-dl-msg'), btns = box.querySelectorAll('.voy-orient button');
     var wide = !(window.matchMedia && matchMedia('(orientation: portrait)').matches);   // 手機直拿先看直式，電腦先看橫式
     nameIn.value = T.name = savedName();
+    // 2026-12-02 iPhone 下載修正（讀者回報「無法下載」）：
+    //   畫好就先轉成 PNG（ready），按鈕當下直接處理，Safari 才不會擋；canvas 上疊一張幾乎透明的 <img>，手機長按才有「儲存影像」。
+    var ready = null, url0 = '', prepT = 0, shot = document.createElement('img');
+    shot.alt = ''; shot.setAttribute('aria-hidden', 'true');
+    shot.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;opacity:.01;-webkit-touch-callout:default';
+    view.style.position = 'relative'; view.appendChild(shot);
+    function fileName() { return 'STARWING_SW711_' + T.t.replace('+', 'plus') + (T.card.rare ? '_RARE' : '') + '_' + T.date + (wide ? '_wide' : '_tall') + '.png'; }
+    function prepare() {
+      clearTimeout(prepT);
+      prepT = setTimeout(function () {
+        try {
+          c2.toBlob(function (blob) {
+            if (!blob) return;
+            ready = blob;
+            if (url0) URL.revokeObjectURL(url0);
+            shot.src = url0 = URL.createObjectURL(blob);
+          }, 'image/png');
+        } catch (e) { ready = null; }   // 本機 file:// 預覽會被安全限制擋下
+      }, 250);
+    }
     function paint() {
       drawTicket(c2, T, wide);
       view.classList.toggle('is-wide', wide);
       [].forEach.call(btns, function (b) { b.setAttribute('aria-pressed', String((b.getAttribute('data-o') === 'wide') === wide)); });
+      ready = null; prepare();
     }
     [].forEach.call(btns, function (b) { b.addEventListener('click', function () { wide = b.getAttribute('data-o') === 'wide'; paint(); }); });
     nameIn.addEventListener('input', function () {
@@ -551,19 +572,28 @@
     // 圖片還沒載完時先畫一次，載完再補畫
     [T.card.tall, T.card.wide, MARK, MARKL].forEach(function (im) { if (!im.complete) im.addEventListener('load', paint, { once: true }); });
     box.querySelector('.voy-dl').addEventListener('click', function () {
-      var file = 'STARWING_SW711_' + T.t.replace('+', 'plus') + (T.card.rare ? '_RARE' : '') + '_' + T.date + (wide ? '_wide' : '_tall') + '.png';
-      try {
-        c2.toBlob(function (blob) {
-          if (!blob) { msg.textContent = '這個瀏覽器沒辦法直接下載，可以長按或右鍵上面的登機證另存圖片。'; return; }
-          var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file;
-          document.body.appendChild(a); a.click(); a.remove();
-          setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-          msg.textContent = '已下載：' + file;
-        }, 'image/png');
-      } catch (e) {
-        // 用電腦直接打開本機檔案（file://）預覽時，瀏覽器的安全限制會擋下；放上網站後就能下載
-        msg.textContent = '本機預覽無法下載（瀏覽器的安全限制），推上線後就可以。';
+      var file = fileName(), ua = navigator.userAgent || '';
+      var inApp = /FBAN|FBAV|Instagram|Line\/|LinkedInApp/i.test(ua);
+      var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+      var hint = inApp ? '（如果沒反應：點右上角「⋯」改用 Safari／Chrome 開啟，或直接長按上面的登機證。）' : '';
+      if (location.protocol === 'file:') { msg.textContent = '本機預覽無法下載（瀏覽器的安全限制），推上線後就可以。'; return; }
+      if (!ready) { msg.textContent = '登機證還在準備中，請一秒後再按一次；也可以直接長按上面的登機證存圖。'; prepare(); return; }
+      var f = null;
+      try { f = new File([ready], file, { type: 'image/png' }); } catch (e) {}
+      // 手機：用系統分享面板，iPhone 選「儲存影像」就直接進相簿
+      if (f && navigator.canShare && navigator.share && ('ontouchstart' in window) && navigator.canShare({ files: [f] })) {
+        navigator.share({ files: [f] }).then(function () {
+          msg.textContent = '完成！如果選了「儲存影像」，登機證已經在相簿裡了。';
+        }, function (e) {
+          if (!e || e.name !== 'AbortError') msg.textContent = '分享沒有成功，可以直接長按上面的登機證存圖。' + hint;
+        });
+        msg.textContent = '請在跳出的選單裡選「儲存影像」。';
+        return;
       }
+      var a = document.createElement('a'); a.href = URL.createObjectURL(ready); a.download = file;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+      msg.textContent = (ios ? '已存到「檔案」App 的「下載項目」：' + file + '。想放進相簿，也可以長按上面的登機證。' : '已下載：' + file) + hint;
     });
     paint();
   }
