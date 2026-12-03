@@ -6,6 +6,19 @@
 (function () {
   var root = document.querySelector('.voyage');
   if (!root) return;
+  // LINE 內建瀏覽器擋下載，登機證存不了：網址加 openExternalBrowser=1 重開，LINE 會改用 Safari／Chrome 開。
+  // 到了外部瀏覽器就把參數拿掉，讀者再分享出去的網址保持乾淨。
+  try {
+    var ext = /[?&]openExternalBrowser=1/.test(location.search);
+    if (/Line\//i.test(navigator.userAgent || '') && !ext) {
+      var go = new URL(location.href); go.searchParams.set('openExternalBrowser', '1');
+      location.replace(go.href); return;
+    }
+    if (ext) {
+      var clean = new URL(location.href); clean.searchParams.delete('openExternalBrowser');
+      history.replaceState(history.state, '', clean.pathname + clean.search + clean.hash);
+    }
+  } catch (e) { /* 舊瀏覽器沒有 URL：照原本的提示走，不影響遊戲 */ }
   var $ = function (s) { return root.querySelector(s); };
   var form = $('.voy-start'), input = $('#voy-q'), stage = $('.voy-stage'), cv = $('canvas');
   // 起飛前的說明也用 .voy-toast，所以只抓遊戲畫面下方那一個
@@ -345,6 +358,15 @@
   }
   var NAME_KEY = 'voy-name';
   function savedName() { try { return localStorage.getItem(NAME_KEY) || ''; } catch (e) { return ''; } }
+  // 換成自己的照片（2026-12-03 讀者許願）：照片占滿卡面相框。存的是縮小過的原圖＋焦點（cx, cy 是照片上的比例位置）＋放大倍數，
+  // 直式、橫式相框比例不同，各自用同一個焦點套上去，裁一次兩種都能用。只存在讀者這台裝置的 localStorage，不上傳。
+  var PH_KEY = 'voy-photo';
+  function savedPhoto() {
+    try {
+      var d = JSON.parse(localStorage.getItem(PH_KEY) || 'null');
+      return d && d.src ? { im: img(d.src), cx: d.cx, cy: d.cy, z: d.z } : null;
+    } catch (e) { return null; }
+  }
 
   // ---- 畫圖小工具 ----
   function rr(g, x, y, w, h, r) {
@@ -452,7 +474,23 @@
     txt(g, 'RARE', x + h * 1.12, y + h * 0.69, s, c.hi, { mono: true, weight: 600, sp: s * 0.18 });
   }
 
-  // T＝這張票的內容：{ t: 艙等, n: 訊號數, to: 目的地, seat, date, name, card: 抽到的卡面 }
+  // 讀者自己的照片放進相框：焦點對準相框中心，照片一定蓋滿相框（拉到邊就停住，不露出空白）
+  function placePhoto(g, P, x, y, w, h) {
+    var im = P.im, iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height;
+    var k = Math.max(w / iw, h / ih) * P.z, dw = iw * k, dh = ih * k;
+    var dx = Math.min(x, Math.max(x + w - dw, x + w / 2 - P.cx * dw));
+    var dy = Math.min(y, Math.max(y + h - dh, y + h / 2 - P.cy * dh));
+    g.drawImage(im, dx, dy, dw, dh);
+  }
+  function photoReady(P) { return P && P.im && (P.im.tagName !== 'IMG' || (P.im.complete && P.im.naturalWidth)); }
+  function photoBox(g, T, PH, x, y, w, h, r) {
+    if (!photoReady(T.photo)) { cover(g, PH, x, y, w, h, r); return; }
+    g.save(); rr(g, x, y, w, h, r); g.clip(); placePhoto(g, T.photo, x, y, w, h); g.restore();
+  }
+  // 兩種相框的大小（drawTicket 和裁切框共用，比例才會一致）
+  var FRAME = { tall: [952, 880], wide: [580, 688] };
+
+  // T＝這張票的內容：{ t: 艙等, n: 訊號數, to: 目的地, seat, date, name, card: 抽到的卡面, photo: 讀者自己的照片 }
   function drawTicket(cv2, T, wide) {
     var PH = T.card ? (wide ? T.card.wide : T.card.tall) : PHOTO;
     var c = CLS[T.t], W = wide ? 1920 : 1080, H = wide ? 768 : 1920, g = cv2.getContext('2d');
@@ -467,9 +505,9 @@
       brand(g, P, 112, 34, c);
       txt(g, 'BOARDING PASS', R, 104, 30, c.ink, { mono: true, sp: 3, align: 'right', weight: 600 });
       txt(g, '登機證 · FLIGHT SW711', R, 142, 22, c.muted, { align: 'right', sp: 1 });
-      cover(g, PH, P, 176, W - 2 * P, 880, 18);
-      g.strokeStyle = c.line; g.lineWidth = 1.5; rr(g, P, 176, W - 2 * P, 880, 18); g.stroke();
-      if (T.card && T.card.rare) rareTag(g, R - 24, 200, 26, c);
+      photoBox(g, T, PH, P, 176, FRAME.tall[0], FRAME.tall[1], 18);
+      g.strokeStyle = c.line; g.lineWidth = 1.5; rr(g, P, 176, FRAME.tall[0], FRAME.tall[1], 18); g.stroke();
+      if (T.card && T.card.rare && !T.photo) rareTag(g, R - 24, 200, 26, c);
       routeRow(g, P, R, 1126, 1190, from, T.to, c, 56);
       txt(g, gateLine, P, 1244, 24, c.muted, { sp: 1 });
       g.globalAlpha = 0.5; g.fillStyle = c.line; g.fillRect(P, 1272, W - 2 * P, 1); g.globalAlpha = 1;
@@ -488,9 +526,9 @@
       g.fillStyle = c.hi; sparkle(g, R - 56, 1736, 58);
       g.globalAlpha = 0.7; sparkle(g, R - 8, 1798, 20); g.globalAlpha = 1;   // 大星＋小星錯位：星芒標誌的意象
     } else {
-      cover(g, PH, 40, 40, 580, H - 80, 22);
-      g.strokeStyle = c.line; g.lineWidth = 1.5; rr(g, 40, 40, 580, H - 80, 22); g.stroke();
-      if (T.card && T.card.rare) rareTag(g, 600, 60, 22, c);
+      photoBox(g, T, PH, 40, 40, FRAME.wide[0], FRAME.wide[1], 22);
+      g.strokeStyle = c.line; g.lineWidth = 1.5; rr(g, 40, 40, FRAME.wide[0], FRAME.wide[1], 22); g.stroke();
+      if (T.card && T.card.rare && !T.photo) rareTag(g, 600, 60, 22, c);
       var L = 672, Rm = 1430;
       brand(g, L, 100, 30, c);
       txt(g, 'BOARDING PASS', Rm, 92, 26, c.ink, { mono: true, sp: 3, align: 'right', weight: 600 });
@@ -528,6 +566,15 @@
         '，這趟接收 ' + T.n + ' / ' + SIGNALS + ' 則訊號"></canvas></div>' +
       '<label for="voy-name">登機證上的名字<span class="opt">（可以留白；只記在這台裝置，不會送出）</span></label>' +
       '<input id="voy-name" type="text" maxlength="20" autocomplete="off" placeholder="例：Robert">' +
+      '<div class="voy-av"><span class="voy-av-h">登機證照片<span class="opt">（可以換成自己的；照片只存在這台裝置，不會上傳）</span></span>' +
+        '<input type="file" accept="image/*" class="voy-av-file" tabindex="-1" aria-hidden="true">' +
+        '<div class="voy-av-btns"><button type="button" class="btn voy-av-pick">換成我的照片</button>' +
+        '<button type="button" class="btn voy-av-redo" hidden>重新裁切</button>' +
+        '<button type="button" class="btn voy-av-del" hidden>換回原本的卡面</button></div>' +
+        '<div class="voy-av-edit" hidden>' +
+          '<canvas width="480" height="444" tabindex="0" role="img" aria-label="照片裁切範圍：拖曳照片移動位置，或用方向鍵"></canvas>' +
+          '<label class="voy-av-zoom">放大<input type="range" min="1" max="4" step="0.01" value="1"></label>' +
+          '<button type="button" class="btn primary voy-av-ok">裁好了</button></div></div>' +
       '<div class="actions"><button type="button" class="btn primary voy-dl">下載登機證 PNG</button></div>' +
       '<p class="voy-note voy-dl-msg" role="status"></p></section>';
   }
@@ -569,6 +616,99 @@
       try { localStorage.setItem(NAME_KEY, T.name); } catch (e) {}
       paint();
     });
+    // ---- 換成自己的照片：選照片 → 在框裡拖曳＋放大決定範圍（登機證即時跟著變）→ 裁好了 ----
+    // 選照片用系統內建的檔案選擇，iPhone 和 Android 都會跳出相簿／相機，不用分開處理。
+    // 裁切框的比例跟著目前的方向（直式相框偏方、橫式相框偏高），框裡看到的就是票上的樣子。
+    var av = box.querySelector('.voy-av'), avFile = av.querySelector('.voy-av-file');
+    var avPick = av.querySelector('.voy-av-pick'), avRedo = av.querySelector('.voy-av-redo'), avDel = av.querySelector('.voy-av-del');
+    var avEd = av.querySelector('.voy-av-edit'), ec = avEd.querySelector('canvas'), eg = ec.getContext('2d'), zoom = avEd.querySelector('input');
+    var rafA = 0, lastSave = '';
+    function avButtons() {
+      avDel.hidden = !T.photo; avRedo.hidden = !(T.photo && avEd.hidden);
+      avPick.textContent = T.photo ? '換一張照片' : '換成我的照片';
+    }
+    function edSize() {   // 裁切框寬固定 480，高照目前相框的比例
+      var f = FRAME[wide ? 'wide' : 'tall'], h = Math.round(480 * f[1] / f[0]);
+      if (ec.width !== 480 || ec.height !== h) { ec.width = 480; ec.height = h; }
+    }
+    // 把焦點拉回「照片還能蓋滿相框」的範圍：拖到邊就停住，下次拖回來不用先拖過一段空轉
+    function clampP() {
+      var P = T.photo, iw = P.im.naturalWidth || P.im.width, ih = P.im.naturalHeight || P.im.height;
+      var w = ec.width, h = ec.height, k = Math.max(w / iw, h / ih) * P.z, hx = w / (2 * iw * k), hy = h / (2 * ih * k);
+      P.cx = Math.max(hx, Math.min(1 - hx, P.cx)); P.cy = Math.max(hy, Math.min(1 - hy, P.cy));
+    }
+    function avUpdate() {
+      cancelAnimationFrame(rafA);
+      rafA = requestAnimationFrame(function () {
+        if (!photoReady(T.photo)) return;
+        edSize(); clampP();
+        eg.clearRect(0, 0, ec.width, ec.height); placePhoto(eg, T.photo, 0, 0, ec.width, ec.height);
+        paint();
+      });
+    }
+    function avSave() {
+      var P = T.photo; if (!P) return;
+      // 原圖已經在選照片時縮成 JPEG data URL；這裡只多存焦點和放大倍數
+      var v = JSON.stringify({ src: P.im.src, cx: P.cx, cy: P.cy, z: P.z });
+      if (v === lastSave) return;
+      try { localStorage.setItem(PH_KEY, v); lastSave = v; }
+      catch (e) { msg.textContent = '照片太大，這台裝置存不下：這次可以用，下次再玩要重新選一次。'; }
+    }
+    function avOpen() { avEd.hidden = false; zoom.value = String(T.photo.z); avButtons(); avUpdate(); }
+    avPick.addEventListener('click', function () { avFile.click(); });
+    avFile.addEventListener('change', function () {
+      var f = avFile.files && avFile.files[0];
+      avFile.value = '';   // 清掉，同一張照片再選一次也會觸發
+      if (!f) return;
+      var u = URL.createObjectURL(f), raw = new Image();
+      raw.onload = function () {
+        // 手機原圖動輒上千萬像素：先縮到長邊 1600 再存，localStorage 才放得下（約幾百 KB），畫起來也快
+        var s = Math.min(1, 1600 / Math.max(raw.naturalWidth, raw.naturalHeight)), sc = document.createElement('canvas');
+        sc.width = Math.round(raw.naturalWidth * s); sc.height = Math.round(raw.naturalHeight * s);
+        sc.getContext('2d').drawImage(raw, 0, 0, sc.width, sc.height);
+        URL.revokeObjectURL(u);
+        var im = img(sc.toDataURL('image/jpeg', 0.85));
+        im.onload = function () { T.photo = { im: im, cx: 0.5, cy: 0.4, z: 1 }; avOpen(); };   // 焦點略偏上：人像的臉通常在上半
+      };
+      raw.onerror = function () { URL.revokeObjectURL(u); msg.textContent = '這張照片讀不出來，換一張試試（JPG、PNG 都可以）。'; };
+      raw.src = u;
+    });
+    avRedo.addEventListener('click', function () { if (T.photo) avOpen(); });
+    zoom.addEventListener('input', function () { if (T.photo) { T.photo.z = parseFloat(zoom.value) || 1; avUpdate(); } });
+    var drag = null;
+    function nudge(dx, dy) {   // dx, dy：裁切框裡的像素；換算成照片上的比例位置（往右拖＝看照片更左邊）
+      var P = T.photo, iw = P.im.naturalWidth, ih = P.im.naturalHeight;
+      var k = Math.max(ec.width / iw, ec.height / ih) * P.z;
+      P.cx -= dx / (iw * k); P.cy -= dy / (ih * k); avUpdate();
+    }
+    ec.addEventListener('pointerdown', function (ev) {
+      drag = { x: ev.clientX, y: ev.clientY }; ec.setPointerCapture(ev.pointerId); ev.preventDefault();
+    });
+    ec.addEventListener('pointermove', function (ev) {
+      if (!drag || !T.photo) return;
+      var f = ec.width / ec.clientWidth;   // 畫面上的 1px 換算成裁切框裡的像素
+      nudge((ev.clientX - drag.x) * f, (ev.clientY - drag.y) * f);
+      drag = { x: ev.clientX, y: ev.clientY };
+    });
+    ec.addEventListener('pointerup', function () { drag = null; });
+    ec.addEventListener('pointercancel', function () { drag = null; });
+    ec.addEventListener('keydown', function (ev) {
+      var d = { ArrowLeft: [-12, 0], ArrowRight: [12, 0], ArrowUp: [0, -12], ArrowDown: [0, 12] }[ev.key];
+      if (d && T.photo) { ev.preventDefault(); nudge(d[0], d[1]); }
+    });
+    avEd.querySelector('.voy-av-ok').addEventListener('click', function () {
+      avEd.hidden = true; avSave(); avButtons(); avPick.focus();
+    });
+    avDel.addEventListener('click', function () {
+      T.photo = null; avEd.hidden = true; lastSave = '';
+      try { localStorage.removeItem(PH_KEY); } catch (e) {}
+      avButtons(); paint(); avPick.focus();
+    });
+    // 切換直式／橫式時，裁切框也換成那個方向的比例
+    [].forEach.call(btns, function (b) { b.addEventListener('click', function () { if (!avEd.hidden) avUpdate(); }); });
+    T.photo = savedPhoto();
+    if (T.photo) { lastSave = ''; T.photo.im.addEventListener('load', paint, { once: true }); }
+    avButtons();
     // 圖片還沒載完時先畫一次，載完再補畫
     [T.card.tall, T.card.wide, MARK, MARKL].forEach(function (im) { if (!im.complete) im.addEventListener('load', paint, { once: true }); });
     box.querySelector('.voy-dl').addEventListener('click', function () {

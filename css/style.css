@@ -1286,6 +1286,19 @@ button.btn.primary { background: var(--accent); }
 .voy-ticket input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
 .voy-ticket .actions { margin: 0; }
 .voy-ticket .voy-dl-msg:empty { display: none; }
+/* 乘客頭貼：選照片、裁切框（2026-12-03） */
+.voy-av { position: relative; display: grid; gap: 8px; margin-top: 4px; }
+.voy-av-h { font-weight: 600; }
+.voy-ticket .voy-av-file { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; border: 0; opacity: 0; pointer-events: none; }
+.voy-av-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.voy-av-btns .btn { min-height: 44px; }
+.voy-av-edit { display: grid; gap: 10px; justify-items: start; }
+.voy-av-edit[hidden], .voy-av-btns [hidden] { display: none; }
+.voy-av-edit canvas { width: 100%; max-width: 280px; height: auto; border-radius: 8px; touch-action: none; cursor: grab; background: var(--surface); }
+.voy-av-edit canvas:active { cursor: grabbing; }
+.voy-av-edit canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.voy-ticket .voy-av-zoom { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 280px; margin: 0; font-weight: 400; }
+.voy-ticket .voy-av-zoom input { flex: 1; min-height: 44px; padding: 0; border: 0; background: none; accent-color: var(--accent); }
 @media (prefers-reduced-motion: no-preference) {
   .voy-toast.is-on { animation: t-delta-in .4s ease both; }
 }
