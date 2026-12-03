@@ -92,7 +92,9 @@
     s = { t: 0, last: 0, paused: false, done: false, x: W / 2, tx: W / 2, key: 0, hit: 0, slow: 1,
           stars: stars, noise: [], sig: [], got: [], nextNoise: 6, docs: docs, warpShown: false,
           // 戰艦模式才用到：能量、雷射、碎片、爆開的光點、魔王、擊落數
-          battle: battleMode, en: EN_MAX, shots: [], foes: [], fx: [], nextFoe: 7, fire: 0, fireKey: 0, cool: 0, kills: 0, boss: null, bossDone: '' };
+          battle: battleMode, en: EN_MAX, shots: [], foes: [], fx: [], nextFoe: 7, fire: 0, fireKey: 0, cool: 0, kills: 0, boss: null, bossDone: '',
+          // 計分卡：各種碎片擊落數、雷射發射／命中、軌道炮發射／命中／清場數
+          killBy: {}, fired: 0, hits: 0, rail: null, railN: 0, railHit: 0, railClear: 0, shake: 0 };
     // 訊號都排在曲速那一段（第 7 秒到第 44 秒）平均出現，位置隨機但不貼邊
     docs.forEach(function (id, k) {
       s.sig.push({ id: id, at: 7 + k * (37 / (SIGNALS - 1)), x: 40 + Math.random() * (W - 80), y: -30, on: false, taken: false });
@@ -146,15 +148,47 @@
   // 魔王打不散也不算失敗：30 秒後雙宇決定繞過去（LSA 不是在比誰比較厲害）。台詞 Claude 草擬，Robert 可改。
   var BATTLE_KEY = 'voy-battle', battleMode = false;
   function battleOpen() { try { return localStorage.getItem(BATTLE_KEY) === '1'; } catch (e) { return false; } }
-  var BOSS_AT = 45, BOSS_HP = 50, BOSS_MAX = 30, EN_MAX = 100, SHOT_COST = 3, SHOT_GAP = 0.12, EN_REGEN = 10, DRAIN = 15;
-  var BATTLE_HELLO = '戰艦模式啟動。按住「發射」開雷射（電腦也可以按住滑鼠或 ↑）。雷射會耗能量，別每個都打，留給真正擋路的。';
-  // 三種碎片：比較（鏡片，轉著掉）、焦慮（閃爍的鋸齒，左右抖）、討好（泡泡，會慢慢靠向船，要打兩下）；orb＝魔王吐的吸能光球
+  // 魔王血量：12/03 先抓 50，加了軌道炮後 Robert 試玩覺得太快打散，調到 70
+  var BOSS_AT = 45, BOSS_HP = 70, BOSS_MAX = 30, EN_MAX = 100, SHOT_COST = 3, SHOT_GAP = 0.12, EN_REGEN = 10, DRAIN = 15;
+  var BATTLE_HELLO = '戰艦模式啟動。按住「發射」開雷射（電腦也可以按住滑鼠或 ↑）。雷射會耗能量；能量集滿時按一下，打出<b>軌道炮</b>。';
+  // 軌道炮（Robert 2026-12-03）：能量滿 100 才能打，一發用光；整條直線上的碎片全清，打中魔王扣 RAIL_DMG。
+  // 蓄力 RAIL_CHARGE 秒（船頭亮起光點），光柱留 RAIL_SHOW 秒。一直按著雷射的人永遠集不滿：忍住不亂打才有這一發。
+  var RAIL_DMG = 20, RAIL_W = 28, RAIL_CHARGE = 0.4, RAIL_SHOW = 0.35, RAIL_GOLD = '#f2c46b';
+  // 內耗碎片（Robert 2026-12-03 定稿這張表；名字來自 Robert 的文章，形狀和動作各不相同）
+  //   比較：轉動的鏡片｜焦慮：抖動的鋸齒｜討好：會黏過來的泡泡，兩下
+  //   假脆弱（〈假脆弱〉）：有裂痕的心，慢慢飄，打中裂成兩個小的
+  //   背景程式（〈清除背景消耗程式〉）：讀取圈，停在半空一直吸能量，要主動清掉
+  //   再等等看（同篇「再等等看、也許還用得到」）：沙漏，很慢但要三下
+  //   效率陷阱（〈當追求效率變成另一種消耗〉）：閃電，Z 字形俯衝
+  //   言行不一（「言行不一致的雜訊」）：半黑半白的圓，每隔一下翻面換方向
+  //   事後內耗（五層提問「事後內耗與後悔」）：↺ 箭頭，掉到一半會繞一圈回頭
+  //   orb＝魔王吐的吸能光球（不列入計分卡）
   var FOES = {
     cmp: { zh: '比較', color: '#c5ccd6', r: 13, hp: 1, vy: 150 },
     anx: { zh: '焦慮', color: '#d0705c', r: 13, hp: 1, vy: 190 },
     plz: { zh: '討好', color: '#e3a6b8', r: 14, hp: 2, vy: 110 },
+    fake: { zh: '假脆弱', color: '#b9a3d6', r: 14, hp: 1, vy: 85 },
+    bg: { zh: '背景程式', color: '#8fb3c9', r: 13, hp: 1, vy: 150 },
+    wait: { zh: '再等等看', color: '#d8c08a', r: 13, hp: 3, vy: 70 },
+    eff: { zh: '效率陷阱', color: '#e6d36a', r: 12, hp: 1, vy: 250 },
+    two: { zh: '言行不一', color: '#e8e8e8', r: 13, hp: 1, vy: 125 },
+    loop: { zh: '事後內耗', color: '#d39a73', r: 13, hp: 1, vy: 165 },
     orb: { zh: '', color: '#c96a5a', r: 7, hp: 1, vy: 170 }
   };
+  var FOE_ORDER = ['cmp', 'anx', 'plz', 'fake', 'bg', 'wait', 'eff', 'two', 'loop'];
+  // 碎片種類隨航程解鎖：一開始只有三種，免得一出發就太亂
+  function foePool(t) { return t < 15 ? FOE_ORDER.slice(0, 3) : t < 25 ? FOE_ORDER.slice(0, 5) : t < 33 ? FOE_ORDER.slice(0, 7) : FOE_ORDER; }
+  function rOf(f) { return FOES[f.k].r * (f.small ? 0.6 : 1); }
+  function newFoe(k, x, y) { return { k: k, x: x, y: y, hp: FOES[k].hp, ph: Math.random() * 6, age: 0 }; }
+  function kill(f, color) {
+    f.dead = true; s.kills++;
+    if (f.k !== 'orb') s.killBy[f.k] = (s.killBy[f.k] || 0) + 1;
+    burst(f.x, f.y, color || FOES[f.k].color, 10);
+    // 假脆弱：打中會裂成兩個小的（小的不會再裂）
+    if (f.k === 'fake' && !f.small) [-1, 1].forEach(function (d) {
+      var c = newFoe('fake', f.x + d * 8, f.y); c.small = true; c.vx = d * 70; s.foes.push(c);
+    });
+  }
   function burst(x, y, color, n) {
     for (var i = 0; i < n; i++) {
       var a = Math.random() * Math.PI * 2, v = 40 + Math.random() * 160;
@@ -166,27 +200,74 @@
   function quiet() { return s.t - s.saidAt > 2.5; }   // 剛接到訊號時不要馬上蓋掉那則訊號的標題
 
   function battleStep(dt, shipY) {
-    var want = s.fire || s.fireKey;
+    var want = s.fire || s.fireKey, R = s.rail;
     s.cool -= dt;
-    if (want && s.en >= SHOT_COST && s.cool <= 0) { s.cool = SHOT_GAP; s.en -= SHOT_COST; s.shots.push({ x: s.x, y: shipY - 34 }); }
+    // 能量全滿時按發射＝軌道炮（不是雷射）；蓄力和光柱期間不打雷射
+    if (want && !R && s.en >= EN_MAX) { R = s.rail = { t: 0, x: s.x }; s.en = 0; s.railN++; }
+    if (R) {
+      R.t += dt;
+      if (R.t < RAIL_CHARGE) R.x = s.x;   // 蓄力時跟著船，發射那一刻定住
+      else if (!R.fired) {
+        R.fired = true; s.shake = 0.25;
+        var cleared = 0, hitBoss = false, bb = s.boss;
+        s.foes.forEach(function (f) {
+          if (f.dead || f.y > shipY || Math.abs(f.x - R.x) > RAIL_W / 2 + rOf(f)) return;
+          kill(f, RAIL_GOLD); if (f.k !== 'orb') cleared++;
+        });
+        if (bb && bb.on && Math.abs(bossPos().x - R.x) < 54 + RAIL_W / 2) {
+          hitBoss = true; bb.hp -= RAIL_DMG; bb.flash = 0.3; var bp = bossPos(); burst(bp.x, bp.y, RAIL_GOLD, 24);
+        }
+        s.railClear += cleared;
+        if (cleared || hitBoss) s.railHit++;
+      } else if (R.t > RAIL_CHARGE + RAIL_SHOW) R = s.rail = null;
+    } else if (want && s.en >= SHOT_COST && s.cool <= 0) {
+      s.cool = SHOT_GAP; s.en -= SHOT_COST; s.fired++; s.shots.push({ x: s.x, y: shipY - 34 });
+    }
     s.en = Math.min(EN_MAX, s.en + EN_REGEN * dt);
+    if (s.shake > 0) s.shake -= dt;
+    cv.style.transform = s.shake > 0 ? 'translate(' + (Math.random() * 6 - 3).toFixed(1) + 'px,' + (Math.random() * 6 - 3).toFixed(1) + 'px)' : '';
+    var full = s.en >= EN_MAX && !R;
+    if (full && !s.railTold && s.t > 4 && quiet()) { s.railTold = true; say('julian', '能量滿了。別急著亂打——蓄起來，一發清場。'); }
+    if (fireBtn.classList.contains('is-rail') !== full) { fireBtn.classList.toggle('is-rail', full); fireBtn.textContent = full ? '軌道炮就緒' : '按住發射'; }
     if (want && s.en < SHOT_COST && !s.lowShown && quiet()) { s.lowShown = true; say('ginni', '能量見底了！先閃開，等它回來一點再打～'); }
     if (s.en > 60) s.lowShown = false;
     s.shots.forEach(function (b) { b.y -= 640 * dt; });
 
     if (!s.boss && s.t > s.nextFoe && s.t < BOSS_AT - 2) {
-      var k = ['cmp', 'anx', 'plz'][Math.floor(Math.random() * 3)];
-      s.foes.push({ k: k, x: 24 + Math.random() * (W - 48), y: -30, hp: FOES[k].hp, ph: Math.random() * 6 });
+      var pool = foePool(s.t), k = pool[Math.floor(Math.random() * pool.length)];
+      // 背景程式同一時間最多兩個，不然整個天空都被讀取圈佔住
+      if (k === 'bg' && s.foes.filter(function (f) { return f.k === 'bg'; }).length >= 2) k = 'cmp';
+      s.foes.push(newFoe(k, 24 + Math.random() * (W - 48), -30));
       s.nextFoe = s.t + 0.8 + Math.random() * 0.8;
       if (!s.foeShown && s.t > 9 && quiet()) { s.foeShown = true; say('ginni', '那些碎片是內耗星雲飄出來的：比較、焦慮、討好。碰到不會受傷，只會被吸走能量～'); }
+      if (!s.foe2Shown && s.t > 16 && quiet()) { s.foe2Shown = true; say('ginni', '更多碎片來了：<b>假脆弱</b>打了會裂開，<b>背景程式</b>停在那邊一直偷吸能量，記得清掉！'); }
+      if (!s.foe3Shown && s.t > 34 && quiet()) { s.foe3Shown = true; say('julian', '星雲越來越近。言行不一、事後內耗都出來了，穩住航向。'); }
     }
     s.foes.forEach(function (f) {
-      var F = FOES[f.k]; f.ph += dt;
-      f.y += (F.vy + 60 * speed()) * dt;
+      var F = FOES[f.k], r = rOf(f); f.ph += dt; f.age += dt;
+      var vy = F.vy + 60 * speed();
+      if (f.k === 'bg') {
+        // 背景程式：降到上半部就停住 7 秒，期間持續偷吸能量（畫一條細線連到船），之後才繼續往下掉
+        if (!f.park && f.y > H * (0.22 + (f.ph % 1) * 0.2)) f.park = f.age;
+        if (f.park && f.age - f.park < 7) { vy = 0; s.en = Math.max(0, s.en - 4 * dt); f.leech = 1; } else f.leech = 0;
+      }
+      if (f.k === 'loop' && !f.loop && f.y > H * 0.42) f.loop = { a: 0, cx: f.x, cy: f.y - 45 };
+      if (f.loop && f.loop.a < Math.PI * 2) {
+        // 事後內耗：繞一圈回頭（逆時針 ↺），繞完才繼續往下
+        f.loop.a = Math.min(Math.PI * 2, f.loop.a + dt * Math.PI * 2 / 1.4);
+        f.x = f.loop.cx + Math.sin(-f.loop.a) * 45; f.y = f.loop.cy + Math.cos(f.loop.a) * 45;
+        vy = 0;
+      }
+      f.y += vy * dt;
       if (f.k === 'anx') f.x += Math.sin(f.ph * 9) * 70 * dt;
       if (f.k === 'plz') f.x += Math.max(-45, Math.min(45, s.x - f.x)) * dt;   // 討好：一直黏過來
+      if (f.k === 'eff') f.x += (Math.sin(f.ph * 4) > 0 ? 1 : -1) * 150 * dt;   // 效率陷阱：Z 字形
+      if (f.k === 'two') {   // 言行不一：每 0.8 秒翻面、換方向
+        var side = Math.floor(f.age / 0.8) % 2 ? 1 : -1; f.flip = side; f.x += side * 90 * dt;
+      }
       if (f.vx) f.x += f.vx * dt;
-      if (!f.dead && Math.abs(f.y - shipY) < F.r + 12 && Math.abs(f.x - s.x) < F.r + 10) {
+      if (f.k !== 'orb' && (f.x < r || f.x > W - r)) { f.x = Math.min(Math.max(f.x, r), W - r); if (f.vx) f.vx = -f.vx; }
+      if (!f.dead && Math.abs(f.y - shipY) < r + 12 && Math.abs(f.x - s.x) < r + 10) {
         f.dead = true; s.en = Math.max(0, s.en - DRAIN); s.hit = 0.6; s.slow = 0.7; burst(f.x, f.y, F.color, 6);
         if (!s.drainShown && quiet()) { s.drainShown = true; say('ginni', F.zh ? '被「 ' + F.zh + ' 」碰到了，能量被吸走一點……' : '被星雲的光球吸走能量了……'); }
       }
@@ -194,14 +275,14 @@
     var b = s.boss;
     s.shots.forEach(function (sh) {
       s.foes.forEach(function (f) {
-        var F = FOES[f.k];
-        if (sh.dead || f.dead || Math.abs(sh.x - f.x) > F.r + 3 || Math.abs(sh.y - f.y) > F.r + 8) return;
-        sh.dead = true;
-        if (--f.hp <= 0) { f.dead = true; s.kills++; burst(f.x, f.y, F.color, 10); }
+        var r = rOf(f);
+        if (sh.dead || f.dead || Math.abs(sh.x - f.x) > r + 3 || Math.abs(sh.y - f.y) > r + 8) return;
+        sh.dead = true; s.hits++; f.flash = 0.08;
+        if (--f.hp <= 0) kill(f);
       });
       if (!sh.dead && b && b.on) {
         var p = bossPos(), dx = sh.x - p.x, dy = sh.y - p.y;
-        if (dx * dx + dy * dy < 54 * 54) { sh.dead = true; b.hp--; b.flash = 0.08; burst(sh.x, sh.y, '#f2c46b', 2); }
+        if (dx * dx + dy * dy < 54 * 54) { sh.dead = true; s.hits++; b.hp--; b.flash = 0.08; burst(sh.x, sh.y, '#f2c46b', 2); }
       }
     });
     s.shots = s.shots.filter(function (sh) { return !sh.dead && sh.y > -20; });
@@ -223,7 +304,7 @@
       if (b.t > b.next) {
         b.next = b.t + 1.1 + Math.random() * 0.6;
         var fall = (shipY - p.y) / (FOES.orb.vy + 60 * speed());
-        s.foes.push({ k: 'orb', x: p.x, y: p.y + 30, hp: 1, ph: 0, vx: (s.x - p.x) / Math.max(fall, 0.5) });
+        s.foes.push({ k: 'orb', x: p.x, y: p.y + 30, hp: 1, ph: 0, age: 0, vx: (s.x - p.x) / Math.max(fall, 0.5) });
       }
       if (b.hp <= BOSS_HP / 2 && !b.saidHalf && quiet()) { b.saidHalf = true; say('ginni', '它在縮小了！繼續～'); }
       if (b.hp <= 0) {
@@ -264,10 +345,45 @@
       }
     }
     ctx.font = font; ctx.textAlign = 'center';
+    var shipY = H - 70;
     s.foes.forEach(function (f) {
-      var F = FOES[f.k], r = F.r;
-      ctx.save(); ctx.translate(f.x, f.y); ctx.strokeStyle = ctx.fillStyle = F.color; ctx.lineWidth = 2;
-      if (f.k === 'cmp') {          // 鏡片：轉動的菱形
+      // 背景程式偷吸能量時：一條虛線連到船
+      if (f.leech) {
+        ctx.save(); ctx.strokeStyle = FOES.bg.color; ctx.globalAlpha = 0.35; ctx.lineWidth = 1; ctx.setLineDash([3, 5]);
+        ctx.lineDashOffset = -s.t * 30; ctx.beginPath(); ctx.moveTo(f.x, f.y); ctx.lineTo(s.x, shipY); ctx.stroke(); ctx.restore();
+      }
+    });
+    s.foes.forEach(function (f) {
+      var F = FOES[f.k], r = rOf(f);
+      ctx.save(); ctx.translate(f.x, f.y); ctx.strokeStyle = ctx.fillStyle = f.flash > 0 ? '#ffffff' : F.color; ctx.lineWidth = 2;
+      if (f.flash > 0) f.flash -= 1 / 60;
+      if (f.k === 'fake') {         // 假脆弱：心形＋一道裂痕
+        ctx.beginPath(); ctx.moveTo(0, r * 0.9);
+        ctx.bezierCurveTo(-r * 1.3, -r * 0.1, -r * 0.6, -r * 1.1, 0, -r * 0.35);
+        ctx.bezierCurveTo(r * 0.6, -r * 1.1, r * 1.3, -r * 0.1, 0, r * 0.9);
+        ctx.globalAlpha = 0.25; ctx.fill(); ctx.globalAlpha = 1; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, -r * 0.35); ctx.lineTo(-r * 0.2, 0); ctx.lineTo(r * 0.15, r * 0.25); ctx.lineTo(0, r * 0.6); ctx.stroke();
+      } else if (f.k === 'bg') {    // 背景程式：一直轉的讀取圈
+        ctx.globalAlpha = 0.25; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+        ctx.globalAlpha = 1; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, r, f.ph * 6, f.ph * 6 + 1.8); ctx.stroke();
+      } else if (f.k === 'wait') {  // 再等等看：沙漏，被打一下少一截沙
+        ctx.beginPath(); ctx.moveTo(-r * 0.7, -r); ctx.lineTo(r * 0.7, -r); ctx.lineTo(-r * 0.7, r); ctx.lineTo(r * 0.7, r); ctx.closePath(); ctx.stroke();
+        ctx.globalAlpha = 0.6; var sand = f.hp / F.hp;
+        ctx.beginPath(); ctx.moveTo(-r * 0.7 * sand, r - r * sand); ctx.lineTo(r * 0.7 * sand, r - r * sand); ctx.lineTo(r * 0.7, r); ctx.lineTo(-r * 0.7, r); ctx.closePath(); ctx.fill();
+        ctx.globalAlpha = 1;
+      } else if (f.k === 'eff') {   // 效率陷阱：閃電
+        ctx.beginPath(); ctx.moveTo(r * 0.3, -r); ctx.lineTo(-r * 0.5, r * 0.1); ctx.lineTo(r * 0.1, r * 0.1); ctx.lineTo(-r * 0.3, r); ctx.lineTo(r * 0.5, -r * 0.1); ctx.lineTo(-r * 0.1, -r * 0.1); ctx.closePath();
+        ctx.globalAlpha = 0.35; ctx.fill(); ctx.globalAlpha = 1; ctx.stroke();
+      } else if (f.k === 'two') {   // 言行不一：半黑半白，翻面時左右對調
+        ctx.scale(f.flip || 1, 1);
+        ctx.fillStyle = '#2a2d33'; ctx.beginPath(); ctx.arc(0, 0, r, Math.PI / 2, Math.PI * 1.5); ctx.fill();
+        ctx.fillStyle = f.flash > 0 ? '#ffffff' : F.color; ctx.beginPath(); ctx.arc(0, 0, r, -Math.PI / 2, Math.PI / 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+      } else if (f.k === 'loop') {  // 事後內耗：↺ 繞回原點的箭頭
+        ctx.beginPath(); ctx.arc(0, 0, r * 0.8, -Math.PI * 0.35, Math.PI * 1.45); ctx.stroke();
+        var ax = Math.cos(-Math.PI * 0.35) * r * 0.8, ay = Math.sin(-Math.PI * 0.35) * r * 0.8;
+        ctx.beginPath(); ctx.moveTo(ax - 6, ay - 3); ctx.lineTo(ax, ay); ctx.lineTo(ax - 1, ay + 7); ctx.stroke();
+      } else if (f.k === 'cmp') {          // 鏡片：轉動的菱形
         ctx.rotate(f.ph * 2); ctx.beginPath(); ctx.moveTo(0, -r); ctx.lineTo(r * 0.7, 0); ctx.lineTo(0, r); ctx.lineTo(-r * 0.7, 0); ctx.closePath();
         ctx.globalAlpha = 0.25; ctx.fill(); ctx.globalAlpha = 1; ctx.stroke();
       } else if (f.k === 'anx') {   // 焦慮：每一格都在抖的鋸齒
@@ -282,18 +398,42 @@
         ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(0, 0, r * 0.8, 0, Math.PI * 2); ctx.fill();
       }
       ctx.restore();
-      if (F.zh) { ctx.globalAlpha = 0.8; ctx.fillStyle = F.color; ctx.fillText(F.zh, f.x, f.y + r + 15); ctx.globalAlpha = 1; }
+      if (F.zh && !f.small) { ctx.globalAlpha = 0.8; ctx.fillStyle = F.color; ctx.fillText(F.zh, f.x, f.y + r + 15); ctx.globalAlpha = 1; }
     });
     ctx.strokeStyle = C.accent; ctx.lineWidth = 2.5; ctx.beginPath();
     s.shots.forEach(function (sh) { ctx.moveTo(sh.x, sh.y); ctx.lineTo(sh.x, sh.y + 14); });
     ctx.stroke();
     s.fx.forEach(function (p) { ctx.globalAlpha = Math.min(1, p.life * 2); ctx.fillStyle = p.c; ctx.fillRect(p.x - 1.5, p.y - 1.5, 3, 3); });
     ctx.globalAlpha = 1;
-    // 能量條：左下角；不夠射一發時變紅
-    var ew = 90, low = s.en < SHOT_COST;
-    ctx.font = font; ctx.textAlign = 'left'; ctx.fillStyle = low ? '#d0705c' : C.data; ctx.fillText('能量', 12, H - 22);
+    // 軌道炮：蓄力時船頭的白金光點越來越大（加一條淡淡的瞄準線）；發射後一道貫穿畫面的光柱，外橘內白，慢慢收窄淡掉
+    var R = s.rail;
+    if (R) {
+      var nose = shipY - 34;
+      if (R.t < RAIL_CHARGE) {
+        var c = R.t / RAIL_CHARGE;
+        ctx.globalAlpha = 0.15 + c * 0.2; ctx.strokeStyle = RAIL_GOLD; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(R.x, nose); ctx.lineTo(R.x, 0); ctx.stroke();
+        ctx.globalAlpha = 0.35; ctx.fillStyle = RAIL_GOLD; ctx.beginPath(); ctx.arc(R.x, nose, 6 + c * 16, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 1; ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(R.x, nose, 3 + c * 6, 0, Math.PI * 2); ctx.fill();
+      } else {
+        var a = Math.max(0, 1 - (R.t - RAIL_CHARGE) / RAIL_SHOW);
+        ctx.globalAlpha = a * 0.35; ctx.fillStyle = C.accent; ctx.fillRect(R.x - RAIL_W, 0, RAIL_W * 2, nose);
+        ctx.globalAlpha = a * 0.9; ctx.fillRect(R.x - RAIL_W / 2 * a, 0, RAIL_W * a, nose);
+        ctx.globalAlpha = a; ctx.fillStyle = '#ffffff'; ctx.fillRect(R.x - 5 * a, 0, 10 * a, nose);
+        // 光柱邊緣往外散的火花
+        ctx.fillStyle = RAIL_GOLD;
+        for (var q = 0; q < 14; q++) ctx.fillRect(R.x + (Math.random() < 0.5 ? -1 : 1) * (RAIL_W / 2 + Math.random() * 18 * (1 - a + 0.3)), Math.random() * nose, 2, 2);
+        ctx.globalAlpha = 1;
+      }
+    }
+    // 能量條：左下角；不夠射一發時變紅，集滿時閃金色（軌道炮就緒）
+    var ew = 90, low = s.en < SHOT_COST, full = s.en >= EN_MAX && !R;
+    var ec = low ? '#d0705c' : full ? RAIL_GOLD : C.data;
+    ctx.font = font; ctx.textAlign = 'left'; ctx.fillStyle = ec; ctx.fillText(full ? '能量 · 軌道炮就緒' : '能量', 12, H - 22);
     ctx.fillStyle = 'rgba(255,255,255,.15)'; ctx.fillRect(12, H - 14, ew, 5);
-    ctx.fillStyle = low ? '#d0705c' : C.data; ctx.fillRect(12, H - 14, ew * s.en / EN_MAX, 5);
+    if (full) ctx.globalAlpha = 0.65 + 0.35 * Math.sin(s.t * 8);
+    ctx.fillStyle = ec; ctx.fillRect(12, H - 14, ew * s.en / EN_MAX, 5);
+    ctx.globalAlpha = 1;
   }
 
   function step(dt) {
@@ -903,6 +1043,21 @@
     paint();
   }
 
+  // 戰艦模式的擊落計分卡（Robert 2026-12-03）：九種碎片的擊落數（沒打到的變淡）、雷射和軌道炮的發射／命中、魔王結果
+  function scoreCard(tot) {
+    var b = s.boss, acc = s.fired ? Math.round(s.hits / s.fired * 100) : 0;
+    var boss = s.bossDone === 'win' ? '打散了' : s.bossDone === 'pass' ? '繞過去了（還剩 ' + Math.round(Math.max(0, b.hp) / BOSS_HP * 100) + '%）' : '沒遇到';
+    return '<div class="voy-score"><p class="log">DEBRIEF · 擊落計分卡</p><ul class="voy-score-foes">' +
+      FOE_ORDER.map(function (k) {
+        var n = s.killBy[k] || 0;
+        return '<li' + (n ? '' : ' class="is-zero"') + '><i style="--c:' + FOES[k].color + '"></i>' + FOES[k].zh + '<b>×' + n + '</b></li>';
+      }).join('') + '</ul><dl>' +
+      '<dt>雷射</dt><dd>發射 ' + s.fired + ' 發、命中 ' + s.hits + ' 發（命中率 ' + acc + '%）</dd>' +
+      '<dt>軌道炮</dt><dd>發射 ' + s.railN + ' 發、命中 ' + s.railHit + ' 發，一次清掉碎片共 ' + s.railClear + ' 個</dd>' +
+      '<dt>內耗星雲</dt><dd>' + boss + '</dd></dl>' +
+      '<p class="voy-score-sum">' + (tot ? '這趟航程，你拒絕了 <b>' + tot + '</b> 次無謂消耗。' : '這趟你沒有跟任何碎片耗上，也是一種選擇。') + '</p></div>';
+  }
+
   function finish() {
     s.done = true; draw();
     stage.hidden = true; flying(false);
@@ -915,10 +1070,12 @@
     try { localStorage.setItem(BATTLE_KEY, '1'); } catch (e) {}
     var battleBtn = '<button type="button" class="btn voy-battle-again">戰艦模式出航</button>';
     var battleTalk = '';
+    cv.style.transform = '';
     if (s.battle) {
+      var tot = FOE_ORDER.reduce(function (a, k) { return a + (s.killBy[k] || 0); }, 0);
       battleTalk = '<p class="voy-toast">' + comm('ginni', s.bossDone === 'win'
-        ? '內耗星雲被你打散了！擊落碎片 ' + s.kills + ' 個。省下來的能量，留給值得的事～'
-        : '沒打散也沒關係，你選擇繞過去，這也是本事～（擊落碎片 ' + s.kills + ' 個）') + '</p>';
+        ? '內耗星雲被你打散了！擊落碎片 ' + tot + ' 個。省下來的能量，留給值得的事～'
+        : '沒打散也沒關係，你選擇繞過去，這也是本事～（擊落碎片 ' + tot + ' 個）') + '</p>' + scoreCard(tot);
     } else if (unlockNow) {
       battleTalk = '<p class="voy-toast">' + comm('julian', '第一趟航程完成。偵測到隱藏模式：星羽號可以切換成<b>戰艦模式</b>。') + '</p>' +
         '<div class="actions">' + battleBtn + '</div>';
@@ -962,7 +1119,7 @@
       return;
     }
     stage.hidden = false; flying(true);
-    fireBtn.hidden = !battleMode;
+    fireBtn.hidden = !battleMode; fireBtn.classList.remove('is-rail'); fireBtn.textContent = '按住發射';
     resize(); newFlight(q);
     // 捲到整個遊戲畫面都看得到的位置（扣掉上方固定的導覽列，用實際量到的高度）
     var top = stage.getBoundingClientRect().top + window.pageYOffset - headerH() - 4;

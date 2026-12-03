@@ -1245,6 +1245,21 @@ button.btn.primary { background: var(--accent); }
 /* 戰艦模式的「按住發射」：長按不選字、不跳選單，手指壓著不會捲動頁面 */
 .voy-fire { margin-left: auto; min-height: 44px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .voy-fire[hidden] { display: none; }
+/* 軌道炮就緒（2026-12-03）：按鈕固定寬度，換字時不會跳；外圈金色光暈提示「現在按＝大的」 */
+.voy-fire { min-width: 7.5em; }
+.voy-fire.is-rail { box-shadow: 0 0 0 2px #f2c46b, 0 0 14px rgba(242, 196, 107, .55); }
+/* 戰艦模式擊落計分卡 */
+.voy-score { border: 1px solid var(--rule); border-radius: 12px; padding: 14px 16px; margin: 14px 0 6px; }
+.voy-score .log { margin: 0 0 10px; color: var(--data); }
+.voy-score-foes { list-style: none; padding: 0; margin: 0 0 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5em, 1fr)); gap: 6px 14px; }
+.voy-score-foes li { display: flex; align-items: center; gap: 8px; }
+.voy-score-foes li.is-zero { color: var(--muted); }
+.voy-score-foes i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .3); }
+.voy-score-foes b { margin-left: auto; font-variant-numeric: tabular-nums; }
+.voy-score dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 0; }
+.voy-score dt { color: var(--muted); }
+.voy-score dd { margin: 0; }
+.voy-score-sum { margin: 12px 0 0; font-weight: 600; }
 .voy-pause { white-space: nowrap; flex: none; }
 .voyage canvas { display: block; width: 100%; border-radius: 8px; touch-action: none; cursor: crosshair; background: #0b0d10; }
 .voyage canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
