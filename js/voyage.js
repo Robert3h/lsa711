@@ -329,9 +329,10 @@
         // 打散後化成星光（金羽的金、白羽的白），替星羽號照出往 LSA-711 的路
         burst(p.x, p.y, '#f2c46b', 60); burst(p.x, p.y, '#eef3ff', 30);
         say('julian', '內耗星雲散了。前面的路，亮了。');
-      } else if (b.t >= BOSS_MAX) {
-        b.on = false; b.fade = 1.5; s.bossDone = 'pass';
-        say('julian', '不必跟它耗下去。繞過去，航程繼續。');
+      } else if (b.t >= BOSS_MAX && !b.saidHint && quiet()) {
+        // Robert 2026-12-03：魔王要打完才結束，不再時間到自動繞過；拖太久只給提示
+        b.saidHint = true;
+        say('julian', '先別亂打，等能量環變金色，一發軌道炮對準它。');
       }
     }
     if (b && !b.on && b.fade > 0) b.fade -= dt;
