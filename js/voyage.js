@@ -153,9 +153,9 @@
   // 開場教學（2026-12-03 Robert：子琦和雙宇輪流講、手機電腦說的不一樣）。觸控螢幕且沒有滑鼠游標＝手機、平板
   var TOUCH = !!(window.matchMedia && matchMedia('(hover: none) and (pointer: coarse)').matches);
   var BATTLE_HELLO = '這裡是機長雙宇。星羽號切換為<b>戰艦模式</b>，前方是內耗星雲的碎片帶。';
-  var BATTLE_HOW_TOUCH = '我來說明操作：手指按著拖曳，船會跟著走，同時在蓄能；<b>放開手指，就會開火</b>。';
+  var BATTLE_HOW_TOUCH = '我來說明操作：手指按著拖曳，船會跟著走，同時在蓄能；<b>放開手指，正前方有目標就會開火</b>。';
   var BATTLE_HOW_MOUSE = '我來說明操作：滑鼠左右移動控制方向，<b>按住滑鼠</b>（或 ↑ 鍵）發射雷射。';
-  var BATTLE_RING_TOUCH = '看船身外那一圈：那是能量。集滿變金色時放開手指，會先打出一發<b>軌道炮</b>。';
+  var BATTLE_RING_TOUCH = '看船身外那一圈：那是能量。集滿變金色時對準目標放開手指，會先打出一發<b>軌道炮</b>。';
   var BATTLE_RING_MOUSE = '看船身外那一圈：那是能量。集滿變金色時按下發射，會先打出一發<b>軌道炮</b>。';
   // 軌道炮（Robert 2026-12-03）：能量滿 100 才能打，一發用光；整條直線上的碎片全清，打中魔王扣 RAIL_DMG。
   // 蓄力 RAIL_CHARGE 秒（船頭亮起光點），光柱留 RAIL_SHOW 秒。一直按著雷射的人永遠集不滿：忍住不亂打才有這一發。
@@ -205,9 +205,18 @@
   function bossPos() { var b = s.boss; return { x: W / 2 + Math.sin(b.t * 0.7) * W * 0.22, y: Math.min(120, -80 + b.t * 80) }; }
   function quiet() { return s.t - s.saidAt > 2.5; }   // 剛接到訊號時不要馬上蓋掉那則訊號的標題
 
+  // 船正前方（同一條直線上、在船上面）有沒有碎片或魔王；能量滿時用軌道炮的寬度判斷
+  function aimed(shipY) {
+    var wide = s.en >= EN_MAX ? RAIL_W / 2 : 6, b = s.boss;
+    if (b && b.on && Math.abs(bossPos().x - s.x) < 54 + wide) return true;
+    return s.foes.some(function (f) { return !f.dead && f.y < shipY - 20 && f.y > -10 && Math.abs(f.x - s.x) < rOf(f) + wide; });
+  }
+
   function battleStep(dt, shipY) {
-    // 手機：碰過畫面之後，沒有手指按著＝停下來、開火（見下面「戰艦模式的操作」）
-    var want = s.fire || s.fireKey || (s.touchMode && !touchN()), R = s.rail;
+    // 手機：碰過畫面之後，沒有手指按著＝停下來、開火（見下面「戰艦模式的操作」）。
+    //   只在船正前方有目標時才射（2026-12-03 Robert 手機試玩：放開就一直射，子彈用太兇）：
+    //   前面空的就不浪費能量；軌道炮也一樣，不會因為放開手指想停一下就白白打掉。電腦按住滑鼠照舊是想射就射。
+    var want = s.fire || s.fireKey || (s.touchMode && !touchN() && aimed(shipY)), R = s.rail;
     s.cool -= dt;
     // 能量全滿時按發射＝軌道炮（不是雷射）；蓄力和光柱期間不打雷射
     if (want && !R && s.en >= EN_MAX) { R = s.rail = { t: 0, x: s.x }; s.en = 0; s.railN++; }
@@ -442,7 +451,8 @@
     if (s.hit > 0) { s.hit -= dt; if (s.hit <= 0) s.slow = 1; }
     if (s.key) s.tx = s.x + s.key * 320 * dt;
     s.tx = Math.min(Math.max(s.tx, 20), W - 20);
-    s.x += (s.tx - s.x) * Math.min(1, dt * 10);
+    // 戰艦模式手指拖曳時跟得緊一點（2026-12-03 Robert 手機試玩：比較不好操縱）；其他時候維持原本的滑順
+    s.x += (s.tx - s.x) * Math.min(1, dt * (s.battle && drag ? 20 : 10));
     var shipY = H - 70;
 
     s.stars.forEach(function (st) {
