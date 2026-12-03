@@ -160,6 +160,9 @@
   // 軌道炮（Robert 2026-12-03）：能量滿 100 才能打，一發用光；整條直線上的碎片全清，打中魔王扣 RAIL_DMG。
   // 蓄力 RAIL_CHARGE 秒（船頭亮起光點），光柱留 RAIL_SHOW 秒。一直按著雷射的人永遠集不滿：忍住不亂打才有這一發。
   // 12/03 晚上 Robert：殺傷寬度 28 → 44 → 66（再寬一半），光柱畫出來的寬度＝殺傷寬度（原本外圈光暈畫成 2 倍寬，看起來掃到卻沒打掉）
+  // 2026-12-03 晚上 Robert：軌道炮最多存兩發（能量上限 200＝兩圈，每發用 100），不小心按掉一發還有一發；
+  //   打中魔王的眼睛傷害加重（軌道炮中心對準眼睛 ×2、雷射打中眼睛扣 3）。
+  var EN_CAP = 200, EYE_W = 26, EYE_H = 14;
   var RAIL_DMG = 20, RAIL_W = 66, RAIL_CHARGE = 0.4, RAIL_SHOW = 0.35, RAIL_GOLD = '#f2c46b';
   // 內耗碎片（Robert 2026-12-03 定稿這張表；名字來自 Robert 的文章，形狀和動作各不相同）
   //   比較：轉動的鏡片｜焦慮：抖動的鋸齒｜討好：會黏過來的泡泡，兩下
@@ -204,6 +207,8 @@
   }
   // 魔王從畫面上方滑進來，之後左右慢慢飄
   function bossPos() { var b = s.boss; return { x: W / 2 + Math.sin(b.t * 0.7) * W * 0.22, y: Math.min(120, -80 + b.t * 80) }; }
+  function bossK() { return 0.55 + 0.45 * Math.max(0, s.boss.hp) / BOSS_HP; }   // 魔王越打越小，眼睛也跟著小
+  function eyeHit() { if (!s.eyeTold && quiet()) { s.eyeTold = true; say('ginni', '打中眼睛了！那裡傷害加重～'); } }
   function quiet() { return s.t - s.saidAt > 2.5; }   // 剛接到訊號時不要馬上蓋掉那則訊號的標題
 
   // 船正前方（同一條直線上、在船上面）有沒有碎片或魔王；能量滿時用軌道炮的寬度判斷
@@ -220,7 +225,7 @@
     var want = s.fire || s.fireKey || (s.touchMode && !touchN() && aimed(shipY)), R = s.rail;
     s.cool -= dt;
     // 能量全滿時按發射＝軌道炮（不是雷射）；蓄力和光柱期間不打雷射
-    if (want && !R && s.en >= EN_MAX) { R = s.rail = { t: 0, x: s.x }; s.en = 0; s.railN++; }
+    if (want && !R && s.en >= EN_MAX) { R = s.rail = { t: 0, x: s.x }; s.en -= EN_MAX; s.railN++; }
     if (R) {
       R.t += dt;
       if (R.t < RAIL_CHARGE) R.x = s.x;   // 蓄力時跟著船，發射那一刻定住
@@ -232,7 +237,9 @@
           kill(f, RAIL_GOLD); if (f.k !== 'orb') cleared++;
         });
         if (bb && bb.on && Math.abs(bossPos().x - R.x) < 54 + RAIL_W / 2) {
-          hitBoss = true; bb.hp -= RAIL_DMG; bb.flash = 0.3; var bp = bossPos(); burst(bp.x, bp.y, RAIL_GOLD, 24);
+          var bp = bossPos(), eye = Math.abs(bp.x - R.x) < EYE_W * bossK();
+          hitBoss = true; bb.hp -= eye ? RAIL_DMG * 2 : RAIL_DMG; bb.flash = 0.3; burst(bp.x, bp.y, RAIL_GOLD, eye ? 48 : 24);
+          if (eye) eyeHit();
         }
         s.railClear += cleared;
         if (cleared || hitBoss) s.railHit++;
@@ -240,7 +247,7 @@
     } else if (want && s.en >= SHOT_COST && s.cool <= 0) {
       s.cool = SHOT_GAP; s.en -= SHOT_COST; s.fired++; s.shots.push({ x: s.x, y: shipY - 34 });
     }
-    s.en = Math.min(EN_MAX, s.en + EN_REGEN * dt);
+    s.en = Math.min(EN_CAP, s.en + EN_REGEN * dt);
     if (s.shake > 0) s.shake -= dt;
     cv.style.transform = s.shake > 0 ? 'translate(' + (Math.random() * 6 - 3).toFixed(1) + 'px,' + (Math.random() * 6 - 3).toFixed(1) + 'px)' : '';
     var full = s.en >= EN_MAX && !R;
@@ -299,7 +306,11 @@
       });
       if (!sh.dead && b && b.on) {
         var p = bossPos(), dx = sh.x - p.x, dy = sh.y - p.y;
-        if (dx * dx + dy * dy < 54 * 54) { sh.dead = true; s.hits++; b.hp--; b.flash = 0.08; burst(sh.x, sh.y, '#f2c46b', 2); }
+        if (dx * dx + dy * dy < 54 * 54) {
+          var kk = bossK(), eye = Math.abs(dx) < EYE_W * kk && Math.abs(dy) < EYE_H * kk;
+          sh.dead = true; s.hits++; b.hp -= eye ? 3 : 1; b.flash = 0.08; burst(sh.x, sh.y, '#f2c46b', eye ? 6 : 2);
+          if (eye) eyeHit();
+        }
       }
     });
     s.shots = s.shots.filter(function (sh) { return !sh.dead && sh.y > -20; });
@@ -622,9 +633,14 @@
       ctx.fillStyle = RAIL_GOLD; ctx.globalAlpha = 0.08; ctx.beginPath(); ctx.arc(s.x, y, r, 0, Math.PI * 2); ctx.fill();
       ctx.globalAlpha = 1; ctx.shadowColor = RAIL_GOLD; ctx.shadowBlur = 10 + 6 * Math.sin(s.t * 8); ctx.lineWidth = 4;
     }
-    ctx.strokeStyle = c; ctx.beginPath(); ctx.arc(s.x, y, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0, s.en) / EN_MAX); ctx.stroke();
+    ctx.strokeStyle = c; ctx.beginPath(); ctx.arc(s.x, y, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, Math.max(0, s.en) / EN_MAX)); ctx.stroke();
+    // 第二圈（第二發）：畫在外面一圈，集滿一樣是金色
+    if (s.en > EN_MAX) {
+      ctx.lineWidth = 3; ctx.shadowBlur = s.en >= EN_CAP ? ctx.shadowBlur : 0;
+      ctx.beginPath(); ctx.arc(s.x, y, r + 7, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, (s.en - EN_MAX) / EN_MAX)); ctx.stroke();
+    }
     ctx.restore();
-    if (full) { ctx.font = '12px ' + getComputedStyle(document.body).fontFamily; ctx.textAlign = 'center'; ctx.fillStyle = RAIL_GOLD; ctx.fillText('軌道炮就緒', s.x, y + r + 16); }
+    if (full) { ctx.font = '12px ' + getComputedStyle(document.body).fontFamily; ctx.textAlign = 'center'; ctx.fillStyle = RAIL_GOLD; ctx.fillText(s.en >= EN_CAP ? '軌道炮就緒 ×2' : '軌道炮就緒', s.x, y + r + (s.en > EN_MAX ? 23 : 16)); }
   }
 
   function loop(ts) {
