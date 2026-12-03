@@ -150,7 +150,13 @@
   function battleOpen() { try { return localStorage.getItem(BATTLE_KEY) === '1'; } catch (e) { return false; } }
   // 魔王血量：12/03 先抓 50，加了軌道炮後 Robert 試玩覺得太快打散，調到 70
   var BOSS_AT = 45, BOSS_HP = 70, BOSS_MAX = 30, EN_MAX = 100, SHOT_COST = 3, SHOT_GAP = 0.12, EN_REGEN = 10, DRAIN = 15;
-  var BATTLE_HELLO = '戰艦模式啟動。按住「發射」開雷射（電腦也可以按住滑鼠或 ↑）。雷射會耗能量；能量集滿時按一下，打出<b>軌道炮</b>。';
+  // 開場教學（2026-12-03 Robert：子琦和雙宇輪流講、手機電腦說的不一樣）。觸控螢幕且沒有滑鼠游標＝手機、平板
+  var TOUCH = !!(window.matchMedia && matchMedia('(hover: none) and (pointer: coarse)').matches);
+  var BATTLE_HELLO = '這裡是機長雙宇。星羽號切換為<b>戰艦模式</b>，前方是內耗星雲的碎片帶。';
+  var BATTLE_HOW_TOUCH = '我來說明操作：手指按著拖曳，船會跟著走，同時在蓄能；<b>放開手指，就會開火</b>。';
+  var BATTLE_HOW_MOUSE = '我來說明操作：滑鼠左右移動控制方向，<b>按住滑鼠</b>（或 ↑ 鍵）發射雷射。';
+  var BATTLE_RING_TOUCH = '看船身外那一圈：那是能量。集滿變金色時放開手指，會先打出一發<b>軌道炮</b>。';
+  var BATTLE_RING_MOUSE = '看船身外那一圈：那是能量。集滿變金色時按下發射，會先打出一發<b>軌道炮</b>。';
   // 軌道炮（Robert 2026-12-03）：能量滿 100 才能打，一發用光；整條直線上的碎片全清，打中魔王扣 RAIL_DMG。
   // 蓄力 RAIL_CHARGE 秒（船頭亮起光點），光柱留 RAIL_SHOW 秒。一直按著雷射的人永遠集不滿：忍住不亂打才有這一發。
   var RAIL_DMG = 20, RAIL_W = 28, RAIL_CHARGE = 0.4, RAIL_SHOW = 0.35, RAIL_GOLD = '#f2c46b';
@@ -200,7 +206,8 @@
   function quiet() { return s.t - s.saidAt > 2.5; }   // 剛接到訊號時不要馬上蓋掉那則訊號的標題
 
   function battleStep(dt, shipY) {
-    var want = s.fire || s.fireKey, R = s.rail;
+    // 手機：碰過畫面之後，沒有手指按著＝停下來、開火（見下面「戰艦模式的操作」）
+    var want = s.fire || s.fireKey || (s.touchMode && !touchN()), R = s.rail;
     s.cool -= dt;
     // 能量全滿時按發射＝軌道炮（不是雷射）；蓄力和光柱期間不打雷射
     if (want && !R && s.en >= EN_MAX) { R = s.rail = { t: 0, x: s.x }; s.en = 0; s.railN++; }
@@ -227,9 +234,9 @@
     if (s.shake > 0) s.shake -= dt;
     cv.style.transform = s.shake > 0 ? 'translate(' + (Math.random() * 6 - 3).toFixed(1) + 'px,' + (Math.random() * 6 - 3).toFixed(1) + 'px)' : '';
     var full = s.en >= EN_MAX && !R;
-    if (full && !s.railTold && s.t > 4 && quiet()) { s.railTold = true; say('julian', '能量滿了。別急著亂打——蓄起來，一發清場。'); }
-    if (fireBtn.classList.contains('is-rail') !== full) { fireBtn.classList.toggle('is-rail', full); fireBtn.textContent = full ? '軌道炮就緒' : '按住發射'; }
-    if (want && s.en < SHOT_COST && !s.lowShown && quiet()) { s.lowShown = true; say('ginni', '能量見底了！先閃開，等它回來一點再打～'); }
+    // 能量環的說明在開場教學（step 裡 s.ringShown）；這裡只在之後第一次再集滿時提醒一句
+    if (full && s.ringShown && s.railN && !s.railTold && quiet()) { s.railTold = true; say('julian', '能量又滿了。別急著亂打——蓄起來，一發清場。'); }
+    if (want && s.en < SHOT_COST && !s.lowShown && quiet()) { s.lowShown = true; say('ginni', TOUCH ? '能量見底了！手指按著先閃開，蓄一下再放開～' : '能量見底了！先閃開，等它回來一點再打～'); }
     if (s.en > 60) s.lowShown = false;
     s.shots.forEach(function (b) { b.y -= 640 * dt; });
 
@@ -426,14 +433,7 @@
         ctx.globalAlpha = 1;
       }
     }
-    // 能量條：左下角；不夠射一發時變紅，集滿時閃金色（軌道炮就緒）
-    var ew = 90, low = s.en < SHOT_COST, full = s.en >= EN_MAX && !R;
-    var ec = low ? '#d0705c' : full ? RAIL_GOLD : C.data;
-    ctx.font = font; ctx.textAlign = 'left'; ctx.fillStyle = ec; ctx.fillText(full ? '能量 · 軌道炮就緒' : '能量', 12, H - 22);
-    ctx.fillStyle = 'rgba(255,255,255,.15)'; ctx.fillRect(12, H - 14, ew, 5);
-    if (full) ctx.globalAlpha = 0.65 + 0.35 * Math.sin(s.t * 8);
-    ctx.fillStyle = ec; ctx.fillRect(12, H - 14, ew * s.en / EN_MAX, 5);
-    ctx.globalAlpha = 1;
+    // 能量畫在船身外圈（draw() 的 shipRing），不在畫布角落；2026-12-03 先試過放在左下右下發射鈕的外圈，鈕後來拿掉了
   }
 
   function step(dt) {
@@ -450,8 +450,16 @@
       if (st.y > H) { st.y -= H; st.x = Math.random() * W; }
     });
 
-    if (s.t >= 2.5 && !s.departShown) { s.departShown = true; say('julian', '已脫離 The Loop，常規模式出港。'); }
-    if (warp() && !s.warpShown) { s.warpShown = true; say('julian', '離開地球重力井，曲速泡展開。目標 LSA-711，38 光年。'); }
+    if (s.battle) {
+      // 戰艦模式的開場教學（2026-12-03 Robert：子琦和雙宇輪流講，手機和電腦說的不一樣）：
+      //   0 秒 雙宇開場 → 2.5 秒 子琦教操作 → 7 秒 雙宇講能量環和軌道炮（前一句至少留 2.5 秒讀）
+      if (s.t >= 2.5 && !s.departShown) { s.departShown = true; say('ginni', TOUCH ? BATTLE_HOW_TOUCH : BATTLE_HOW_MOUSE); }
+      if (s.t >= 7 && !s.ringShown && quiet()) { s.ringShown = true; say('julian', TOUCH ? BATTLE_RING_TOUCH : BATTLE_RING_MOUSE); }
+      // 曲速的廣播在戰艦模式省略（頁首已經寫著「曲速」），把時間留給教學
+    } else {
+      if (s.t >= 2.5 && !s.departShown) { s.departShown = true; say('julian', '已脫離 The Loop，常規模式出港。'); }
+      if (warp() && !s.warpShown) { s.warpShown = true; say('julian', '離開地球重力井，曲速泡展開。目標 LSA-711，38 光年。'); }
+    }
     if (s.t >= (WARP_ON + WARP_OFF) / 2 && !s.halfShown) { s.halfShown = true; if (s.t - s.saidAt > 2) say('julian', '航程過半，剩下 19 光年。'); }
     if (s.t >= WARP_OFF && !s.exitShown) { s.exitShown = true; say('julian', '抵達曲速邊界，解除曲速。三環點火，開始減速。'); }
     // 快抵達前，座艙長子琦介紹 LSA-711（Robert 2026-11-07 給的設定：類地行星、和地球差不多大、帶著土星那樣的環、兩顆恆星）
@@ -587,6 +595,23 @@
     }
     if (SHIP.complete && SHIP.naturalWidth) ctx.drawImage(SHIP, -32, -8.5, 64, 17);
     ctx.restore(); ctx.globalAlpha = 1;
+    if (s.battle) shipRing(shipY);
+  }
+
+  // 能量環（2026-12-03 Robert）：船身外一圈，從正上方順時針，一圈＝滿。
+  //   平常青色；不夠射一發變紅；集滿變金色、發亮、下面寫「軌道炮就緒」。手機電腦都一樣。
+  function shipRing(y) {
+    var full = s.en >= EN_MAX && !s.rail, low = s.en < SHOT_COST, r = 40;
+    var c = full ? RAIL_GOLD : low ? '#d0705c' : C.data;
+    ctx.save(); ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.beginPath(); ctx.arc(s.x, y, r, 0, Math.PI * 2); ctx.stroke();
+    if (full) {
+      ctx.fillStyle = RAIL_GOLD; ctx.globalAlpha = 0.08; ctx.beginPath(); ctx.arc(s.x, y, r, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1; ctx.shadowColor = RAIL_GOLD; ctx.shadowBlur = 10 + 6 * Math.sin(s.t * 8); ctx.lineWidth = 4;
+    }
+    ctx.strokeStyle = c; ctx.beginPath(); ctx.arc(s.x, y, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0, s.en) / EN_MAX); ctx.stroke();
+    ctx.restore();
+    if (full) { ctx.font = '12px ' + getComputedStyle(document.body).fontFamily; ctx.textAlign = 'center'; ctx.fillStyle = RAIL_GOLD; ctx.fillText('軌道炮就緒', s.x, y + r + 16); }
   }
 
   function loop(ts) {
@@ -1119,7 +1144,7 @@
       return;
     }
     stage.hidden = false; flying(true);
-    fireBtn.hidden = !battleMode; fireBtn.classList.remove('is-rail'); fireBtn.textContent = '按住發射';
+    touchReset();
     resize(); newFlight(q);
     // 捲到整個遊戲畫面都看得到的位置（扣掉上方固定的導覽列，用實際量到的高度）
     var top = stage.getBoundingClientRect().top + window.pageYOffset - headerH() - 4;
@@ -1150,26 +1175,43 @@
     form.querySelector('.actions').appendChild(b);
   }
   battleEntry();
-  // 「發射」鈕：放在暫停旁邊，手機一指拖船、另一指按住發射；只有戰艦模式才出現
-  var fireBtn = document.createElement('button');
-  fireBtn.type = 'button'; fireBtn.className = 'btn primary voy-fire'; fireBtn.textContent = '按住發射'; fireBtn.hidden = true;
-  pauseBtn.parentNode.insertBefore(fireBtn, pauseBtn);
-  function fireOn(ev) { if (s && s.battle) { s.fire = 1; if (ev) ev.preventDefault(); } }
-  function fireOff() { if (s) s.fire = 0; }
-  fireBtn.addEventListener('pointerdown', function (ev) { fireBtn.setPointerCapture(ev.pointerId); fireOn(ev); });
-  fireBtn.addEventListener('pointerup', fireOff);
-  fireBtn.addEventListener('pointercancel', fireOff);
-  fireBtn.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });   // 手機長按不要跳出選單
-  // 電腦：在畫面上按住滑鼠也能射（手指按畫面是拖船，不算）
-  cv.addEventListener('pointerdown', function (ev) { if (ev.pointerType === 'mouse') fireOn(); });
-  window.addEventListener('pointerup', fireOff);
+  // 戰艦模式的操作（2026-12-03 Robert 定「停下來，才出手」；同一天先試過左下右下兩顆發射鈕，拇指要分心找鈕，換掉）：
+  //   手機：手指按著＝拖曳移動、蓄能（不射）；放開手指＝船停住、自動開火；能量滿時放開，先打出一發軌道炮。
+  //     單手單指就能玩，左右撇子一樣，畫面上沒有按鈕。拖曳是「相對」的：船照手指移動的距離走，不會跳到手指底下被擋住。
+  //     還沒碰過畫面之前不會自己開火（剛起飛、只是在看的人不會被浪費掉能量）。
+  //   電腦：照舊，按住滑鼠或 ↑、W 發射，滑鼠移動控制左右。
+  //   能量畫在船身外一圈（shipRing），手機電腦都一樣，眼睛不用離開船。
+  var touchDown = {}, drag = null;
+  function touchN() { return Object.keys(touchDown).length; }
+  function cvX(ev) { var r = cv.getBoundingClientRect(); return (ev.clientX - r.left) * (W / r.width); }
+  function touchReset() { touchDown = {}; drag = null; if (s) s.fire = 0; }
+  cv.addEventListener('pointerdown', function (ev) {
+    if (!s) return;
+    if (ev.pointerType === 'mouse') { if (s.battle) { s.fire = 1; ev.preventDefault(); } return; }
+    touchDown[ev.pointerId] = 1;
+    if (s.battle) { s.touchMode = true; drag = { id: ev.pointerId, fx: cvX(ev), sx: s.tx }; }
+  });
+  function touchUp(ev) {
+    if (ev.pointerType === 'mouse') { if (s) s.fire = 0; return; }
+    delete touchDown[ev.pointerId];
+    if (drag && drag.id === ev.pointerId) drag = null;
+  }
+  window.addEventListener('pointerup', touchUp);
+  window.addEventListener('pointercancel', touchUp);
+  cv.addEventListener('contextmenu', function (ev) { if (s && s.battle) ev.preventDefault(); });   // 手機長按不要跳出選單
   input.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && !ev.isComposing) { ev.preventDefault(); start(); } });
 
   // 操作：滑鼠移動或手指拖曳 → 船跟著左右；鍵盤 ← → A D；空白鍵暫停
   function pointer(ev) {
     if (!s) return;
-    var r = cv.getBoundingClientRect();
-    s.tx = (ev.clientX - r.left) * (W / r.width);
+    if (s.battle && ev.pointerType !== 'mouse') {
+      // 戰艦模式的手指：相對拖曳（移動距離放大 1.3 倍，拇指不用滑太遠）；按著的手指換人時，從新手指接手
+      if (!touchDown[ev.pointerId]) return;
+      if (!drag || drag.id !== ev.pointerId) drag = { id: ev.pointerId, fx: cvX(ev), sx: s.tx };
+      s.tx = drag.sx + (cvX(ev) - drag.fx) * 1.3;
+      return;
+    }
+    s.tx = cvX(ev);
   }
   cv.addEventListener('pointermove', pointer);
   cv.addEventListener('pointerdown', pointer);
