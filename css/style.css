@@ -1242,6 +1242,9 @@ button.btn.primary { background: var(--accent); }
 .voy-stage[hidden], .voy-start[hidden], .voy-result[hidden] { display: none; }
 .voy-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
 .voy-hud { margin: 0; font-size: .8rem; color: var(--data); }
+/* 戰艦模式的「按住發射」：長按不選字、不跳選單，手指壓著不會捲動頁面 */
+.voy-fire { margin-left: auto; min-height: 44px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.voy-fire[hidden] { display: none; }
 .voy-pause { white-space: nowrap; flex: none; }
 .voyage canvas { display: block; width: 100%; border-radius: 8px; touch-action: none; cursor: crosshair; background: #0b0d10; }
 .voyage canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

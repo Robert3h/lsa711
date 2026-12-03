@@ -90,7 +90,9 @@
     var docs = pickDocs(q), stars = [];
     for (var i = 0; i < 90; i++) stars.push({ x: Math.random() * W, y: Math.random() * H, z: 0.3 + Math.random() * 0.7 });
     s = { t: 0, last: 0, paused: false, done: false, x: W / 2, tx: W / 2, key: 0, hit: 0, slow: 1,
-          stars: stars, noise: [], sig: [], got: [], nextNoise: 6, docs: docs, warpShown: false };
+          stars: stars, noise: [], sig: [], got: [], nextNoise: 6, docs: docs, warpShown: false,
+          // 戰艦模式才用到：能量、雷射、碎片、爆開的光點、魔王、擊落數
+          battle: battleMode, en: EN_MAX, shots: [], foes: [], fx: [], nextFoe: 7, fire: 0, fireKey: 0, cool: 0, kills: 0, boss: null, bossDone: '' };
     // 訊號都排在曲速那一段（第 7 秒到第 44 秒）平均出現，位置隨機但不貼邊
     docs.forEach(function (id, k) {
       s.sig.push({ id: id, at: 7 + k * (37 / (SIGNALS - 1)), x: 40 + Math.random() * (W - 80), y: -30, on: false, taken: false });
@@ -139,8 +141,163 @@
   function warp() { return s.t >= WARP_ON && s.t < WARP_OFF; }
   function speed() { return (warp() ? 1 : s.t < WARP_ON ? 0.25 : 0.35) * s.slow; }
 
+  // ===== 戰艦模式（2026-12-03，讀者許願「戰鬥模式＋大魔頭」；Robert 定反派＝內耗星雲）=====
+  // 第一次飛完才解鎖。主題是「減少內耗」：碎片碰到不扣血、只吸能量；雷射也耗能量，見什麼打什麼反而先耗光。
+  // 魔王打不散也不算失敗：30 秒後雙宇決定繞過去（LSA 不是在比誰比較厲害）。台詞 Claude 草擬，Robert 可改。
+  var BATTLE_KEY = 'voy-battle', battleMode = false;
+  function battleOpen() { try { return localStorage.getItem(BATTLE_KEY) === '1'; } catch (e) { return false; } }
+  var BOSS_AT = 45, BOSS_HP = 50, BOSS_MAX = 30, EN_MAX = 100, SHOT_COST = 3, SHOT_GAP = 0.12, EN_REGEN = 10, DRAIN = 15;
+  var BATTLE_HELLO = '戰艦模式啟動。按住「發射」開雷射（電腦也可以按住滑鼠或 ↑）。雷射會耗能量，別每個都打，留給真正擋路的。';
+  // 三種碎片：比較（鏡片，轉著掉）、焦慮（閃爍的鋸齒，左右抖）、討好（泡泡，會慢慢靠向船，要打兩下）；orb＝魔王吐的吸能光球
+  var FOES = {
+    cmp: { zh: '比較', color: '#c5ccd6', r: 13, hp: 1, vy: 150 },
+    anx: { zh: '焦慮', color: '#d0705c', r: 13, hp: 1, vy: 190 },
+    plz: { zh: '討好', color: '#e3a6b8', r: 14, hp: 2, vy: 110 },
+    orb: { zh: '', color: '#c96a5a', r: 7, hp: 1, vy: 170 }
+  };
+  function burst(x, y, color, n) {
+    for (var i = 0; i < n; i++) {
+      var a = Math.random() * Math.PI * 2, v = 40 + Math.random() * 160;
+      s.fx.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.4 + Math.random() * 0.6, c: color });
+    }
+  }
+  // 魔王從畫面上方滑進來，之後左右慢慢飄
+  function bossPos() { var b = s.boss; return { x: W / 2 + Math.sin(b.t * 0.7) * W * 0.22, y: Math.min(120, -80 + b.t * 80) }; }
+  function quiet() { return s.t - s.saidAt > 2.5; }   // 剛接到訊號時不要馬上蓋掉那則訊號的標題
+
+  function battleStep(dt, shipY) {
+    var want = s.fire || s.fireKey;
+    s.cool -= dt;
+    if (want && s.en >= SHOT_COST && s.cool <= 0) { s.cool = SHOT_GAP; s.en -= SHOT_COST; s.shots.push({ x: s.x, y: shipY - 34 }); }
+    s.en = Math.min(EN_MAX, s.en + EN_REGEN * dt);
+    if (want && s.en < SHOT_COST && !s.lowShown && quiet()) { s.lowShown = true; say('ginni', '能量見底了！先閃開，等它回來一點再打～'); }
+    if (s.en > 60) s.lowShown = false;
+    s.shots.forEach(function (b) { b.y -= 640 * dt; });
+
+    if (!s.boss && s.t > s.nextFoe && s.t < BOSS_AT - 2) {
+      var k = ['cmp', 'anx', 'plz'][Math.floor(Math.random() * 3)];
+      s.foes.push({ k: k, x: 24 + Math.random() * (W - 48), y: -30, hp: FOES[k].hp, ph: Math.random() * 6 });
+      s.nextFoe = s.t + 0.8 + Math.random() * 0.8;
+      if (!s.foeShown && s.t > 9 && quiet()) { s.foeShown = true; say('ginni', '那些碎片是內耗星雲飄出來的：比較、焦慮、討好。碰到不會受傷，只會被吸走能量～'); }
+    }
+    s.foes.forEach(function (f) {
+      var F = FOES[f.k]; f.ph += dt;
+      f.y += (F.vy + 60 * speed()) * dt;
+      if (f.k === 'anx') f.x += Math.sin(f.ph * 9) * 70 * dt;
+      if (f.k === 'plz') f.x += Math.max(-45, Math.min(45, s.x - f.x)) * dt;   // 討好：一直黏過來
+      if (f.vx) f.x += f.vx * dt;
+      if (!f.dead && Math.abs(f.y - shipY) < F.r + 12 && Math.abs(f.x - s.x) < F.r + 10) {
+        f.dead = true; s.en = Math.max(0, s.en - DRAIN); s.hit = 0.6; s.slow = 0.7; burst(f.x, f.y, F.color, 6);
+        if (!s.drainShown && quiet()) { s.drainShown = true; say('ginni', F.zh ? '被「 ' + F.zh + ' 」碰到了，能量被吸走一點……' : '被星雲的光球吸走能量了……'); }
+      }
+    });
+    var b = s.boss;
+    s.shots.forEach(function (sh) {
+      s.foes.forEach(function (f) {
+        var F = FOES[f.k];
+        if (sh.dead || f.dead || Math.abs(sh.x - f.x) > F.r + 3 || Math.abs(sh.y - f.y) > F.r + 8) return;
+        sh.dead = true;
+        if (--f.hp <= 0) { f.dead = true; s.kills++; burst(f.x, f.y, F.color, 10); }
+      });
+      if (!sh.dead && b && b.on) {
+        var p = bossPos(), dx = sh.x - p.x, dy = sh.y - p.y;
+        if (dx * dx + dy * dy < 54 * 54) { sh.dead = true; b.hp--; b.flash = 0.08; burst(sh.x, sh.y, '#f2c46b', 2); }
+      }
+    });
+    s.shots = s.shots.filter(function (sh) { return !sh.dead && sh.y > -20; });
+    s.foes = s.foes.filter(function (f) { return !f.dead && f.y < H + 40 && f.x > -40 && f.x < W + 40; });
+    s.fx.forEach(function (p) { p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; });
+    s.fx = s.fx.filter(function (p) { return p.life > 0; });
+
+    // 魔王：最後一則訊號過去之後出現；出現期間航程時間停住，等這一戰結束
+    if (!b && s.t >= BOSS_AT) {
+      b = s.boss = { on: true, t: 0, hp: BOSS_HP, next: 2.5, flash: 0, fade: 0 };
+      say('julian', '前方偵測到<b>內耗星雲</b>。它不攻擊，只會把能量吸走。');
+    }
+    if (b && b.on) {
+      b.t += dt; b.flash -= dt;
+      if (b.t > 4 && !b.said2) { b.said2 = true; say('ginni', '它不是要打敗你，是要你累到放棄。瞄準中間那隻眼睛！'); }
+      var p = bossPos();
+      // 星雲的吸力：船會被慢慢拉到它正下方（光球最好瞄的位置）
+      var pull = (p.x - s.x) * 0.35 * dt; s.x += pull; s.tx += pull;
+      if (b.t > b.next) {
+        b.next = b.t + 1.1 + Math.random() * 0.6;
+        var fall = (shipY - p.y) / (FOES.orb.vy + 60 * speed());
+        s.foes.push({ k: 'orb', x: p.x, y: p.y + 30, hp: 1, ph: 0, vx: (s.x - p.x) / Math.max(fall, 0.5) });
+      }
+      if (b.hp <= BOSS_HP / 2 && !b.saidHalf && quiet()) { b.saidHalf = true; say('ginni', '它在縮小了！繼續～'); }
+      if (b.hp <= 0) {
+        b.on = false; s.bossDone = 'win'; s.foes = [];
+        // 打散後化成星光（金羽的金、白羽的白），替星羽號照出往 LSA-711 的路
+        burst(p.x, p.y, '#f2c46b', 60); burst(p.x, p.y, '#eef3ff', 30);
+        say('julian', '內耗星雲散了。前面的路，亮了。');
+      } else if (b.t >= BOSS_MAX) {
+        b.on = false; b.fade = 1.5; s.bossDone = 'pass';
+        say('julian', '不必跟它耗下去。繞過去，航程繼續。');
+      }
+    }
+    if (b && !b.on && b.fade > 0) b.fade -= dt;
+  }
+
+  function battleDraw(font) {
+    var b = s.boss;
+    if (b && (b.on || b.fade > 0)) {
+      var p = bossPos(), k = 0.55 + 0.45 * Math.max(0, b.hp) / BOSS_HP;   // 越打越小
+      ctx.save(); ctx.globalAlpha = b.on ? 1 : Math.max(0, b.fade / 1.5); ctx.translate(p.x, p.y);
+      // 漩渦：幾道往中心捲的暗色弧線，慢慢轉
+      for (var i = 0; i < 6; i++) {
+        ctx.rotate(Math.PI / 3);
+        ctx.strokeStyle = i % 2 ? '#3b3f4a' : '#5a5f6a'; ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.arc(0, 0, (40 + i * 10) * k, b.t * 1.4, b.t * 1.4 + 2.2); ctx.stroke();
+      }
+      ctx.fillStyle = '#050608'; ctx.beginPath(); ctx.arc(0, 0, 40 * k, 0, Math.PI * 2); ctx.fill();
+      // 半閉的眼：被打到時閃白
+      ctx.fillStyle = b.flash > 0 ? '#ffffff' : '#c96a5a';
+      ctx.beginPath(); ctx.moveTo(-26 * k, 0); ctx.quadraticCurveTo(0, -12 * k, 26 * k, 0); ctx.quadraticCurveTo(0, 12 * k, -26 * k, 0); ctx.fill();
+      ctx.fillStyle = '#050608'; ctx.beginPath(); ctx.arc(Math.sin(b.t * 2) * 7 * k, 0, 5 * k, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      if (b.on) {
+        var bw = W - 40;
+        ctx.fillStyle = 'rgba(255,255,255,.15)'; ctx.fillRect(20, 12, bw, 4);
+        ctx.fillStyle = '#c96a5a'; ctx.fillRect(20, 12, bw * Math.max(0, b.hp) / BOSS_HP, 4);
+        ctx.font = font; ctx.textAlign = 'left'; ctx.fillStyle = C.ink; ctx.fillText('內耗星雲', 20, 32);
+      }
+    }
+    ctx.font = font; ctx.textAlign = 'center';
+    s.foes.forEach(function (f) {
+      var F = FOES[f.k], r = F.r;
+      ctx.save(); ctx.translate(f.x, f.y); ctx.strokeStyle = ctx.fillStyle = F.color; ctx.lineWidth = 2;
+      if (f.k === 'cmp') {          // 鏡片：轉動的菱形
+        ctx.rotate(f.ph * 2); ctx.beginPath(); ctx.moveTo(0, -r); ctx.lineTo(r * 0.7, 0); ctx.lineTo(0, r); ctx.lineTo(-r * 0.7, 0); ctx.closePath();
+        ctx.globalAlpha = 0.25; ctx.fill(); ctx.globalAlpha = 1; ctx.stroke();
+      } else if (f.k === 'anx') {   // 焦慮：每一格都在抖的鋸齒
+        ctx.beginPath();
+        for (var j = 0; j < 7; j++) { var x = -r + j * r / 3, y = (j % 2 ? -1 : 1) * (5 + Math.random() * 5); if (j) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
+        ctx.stroke();
+      } else if (f.k === 'plz') {   // 討好：泡泡＋反光；被打一下會變淡
+        ctx.globalAlpha = f.hp < F.hp ? 0.15 : 0.3; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 1; ctx.stroke(); ctx.beginPath(); ctx.arc(-r * 0.35, -r * 0.35, r * 0.25, Math.PI, Math.PI * 1.6); ctx.stroke();
+      } else {                      // 光球
+        ctx.globalAlpha = 0.3; ctx.beginPath(); ctx.arc(0, 0, r * 1.8, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(0, 0, r * 0.8, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+      if (F.zh) { ctx.globalAlpha = 0.8; ctx.fillStyle = F.color; ctx.fillText(F.zh, f.x, f.y + r + 15); ctx.globalAlpha = 1; }
+    });
+    ctx.strokeStyle = C.accent; ctx.lineWidth = 2.5; ctx.beginPath();
+    s.shots.forEach(function (sh) { ctx.moveTo(sh.x, sh.y); ctx.lineTo(sh.x, sh.y + 14); });
+    ctx.stroke();
+    s.fx.forEach(function (p) { ctx.globalAlpha = Math.min(1, p.life * 2); ctx.fillStyle = p.c; ctx.fillRect(p.x - 1.5, p.y - 1.5, 3, 3); });
+    ctx.globalAlpha = 1;
+    // 能量條：左下角；不夠射一發時變紅
+    var ew = 90, low = s.en < SHOT_COST;
+    ctx.font = font; ctx.textAlign = 'left'; ctx.fillStyle = low ? '#d0705c' : C.data; ctx.fillText('能量', 12, H - 22);
+    ctx.fillStyle = 'rgba(255,255,255,.15)'; ctx.fillRect(12, H - 14, ew, 5);
+    ctx.fillStyle = low ? '#d0705c' : C.data; ctx.fillRect(12, H - 14, ew * s.en / EN_MAX, 5);
+  }
+
   function step(dt) {
-    s.t += dt;
+    if (!(s.boss && s.boss.on)) s.t += dt;   // 魔王戰期間航程時間停住
     var sp = speed();
     if (s.hit > 0) { s.hit -= dt; if (s.hit <= 0) s.slow = 1; }
     if (s.key) s.tx = s.x + s.key * 320 * dt;
@@ -162,7 +319,7 @@
     if (s.t >= WARP_OFF + 7 && !s.planetShown) { s.planetShown = true; say('ginni', '前面就是 LSA-711：和地球差不多大的類地行星，還帶著一圈像土星那樣的環～'); }
 
     // 雜訊：撞到不會結束航程，只會減速 1 秒（LSA 不是在比誰比較厲害）
-    if (s.t > s.nextNoise && s.t < WARP_OFF - 2) {
+    if (!s.battle && s.t > s.nextNoise && s.t < WARP_OFF - 2) {   // 戰艦模式改由內耗碎片取代雜訊
       var w = 26 + Math.random() * 40;
       s.noise.push({ x: Math.random() * (W - w), y: -40, w: w, h: 14 + Math.random() * 18 });
       s.nextNoise = s.t + 0.7 + Math.random() * 0.9;
@@ -176,6 +333,7 @@
       }
     });
     s.noise = s.noise.filter(function (n) { return n.y < H + 40; });
+    if (s.battle) battleStep(dt, shipY);
 
     s.sig.forEach(function (g) {
       if (!g.on && s.t >= g.at) g.on = true;
@@ -190,7 +348,7 @@
     });
 
     var ly = Math.min(38, Math.max(0, 38 * (s.t - WARP_ON) / (WARP_OFF - WARP_ON)));
-    hud.textContent = (warp() ? '曲速 ' : s.t < WARP_ON ? '常規 出港 ' : '常規 減速 ') + ly.toFixed(1) + '/38 光年 · 訊號 ' + s.got.length + '/' + SIGNALS;
+    hud.textContent = (s.boss && s.boss.on ? '交戰中 ' : warp() ? '曲速 ' : s.t < WARP_ON ? '常規 出港 ' : '常規 減速 ') + ly.toFixed(1) + '/38 光年 · 訊號 ' + s.got.length + '/' + SIGNALS;
     if (s.t >= FLIGHT) finish();
   }
 
@@ -268,6 +426,7 @@
       ctx.beginPath(); ctx.arc(g.x, g.y, 14 * p, 0, Math.PI * 2); ctx.stroke();
       ctx.fillStyle = C.data; ctx.beginPath(); ctx.arc(g.x, g.y, 4, 0, Math.PI * 2); ctx.fill();
     });
+    if (s.battle) battleDraw(font);
 
     // 星羽號：素材是機頭朝右的側視圖，轉 90 度讓機頭朝上
     var shipY = H - 70, blink = s.hit > 0 && Math.floor(s.t * 12) % 2;
@@ -283,6 +442,9 @@
       ctx.fillRect(-32 - f, -5, f, 2.4); ctx.fillRect(-32 - f * 0.8, 1.5, f * 0.8, 2.4);
     }
     ctx.globalAlpha = blink ? 0.4 : 1;
+    if (s.battle) {   // 戰艦模式：機身兩側多出兩管雷射砲（網站橘）
+      ctx.fillStyle = C.accent; ctx.fillRect(2, -13, 18, 3); ctx.fillRect(2, 10, 18, 3);
+    }
     if (SHIP.complete && SHIP.naturalWidth) ctx.drawImage(SHIP, -32, -8.5, 64, 17);
     ctx.restore(); ctx.globalAlpha = 1;
   }
@@ -748,9 +910,22 @@
     var first = n ? window.LSA_FINDER.docs[s.got[0]] : null;
     // 目的地 TO＝第一則接到的訊號的原稿編號（LSA_013、A46…）；一則都沒接到，就是這班船本來的終點 LSA-711
     var T = { t: t, n: n, to: first && first.c ? first.c : 'LSA-711', seat: seatOf(t), date: today(), name: '', card: pickCard(t) };
+    // 第一次飛完就解鎖戰艦模式（記在這台裝置）；解鎖那一次由雙宇宣布，之後抵達畫面和起飛畫面都有入口
+    var unlockNow = !battleOpen();
+    try { localStorage.setItem(BATTLE_KEY, '1'); } catch (e) {}
+    var battleBtn = '<button type="button" class="btn voy-battle-again">戰艦模式出航</button>';
+    var battleTalk = '';
+    if (s.battle) {
+      battleTalk = '<p class="voy-toast">' + comm('ginni', s.bossDone === 'win'
+        ? '內耗星雲被你打散了！擊落碎片 ' + s.kills + ' 個。省下來的能量，留給值得的事～'
+        : '沒打散也沒關係，你選擇繞過去，這也是本事～（擊落碎片 ' + s.kills + ' 個）') + '</p>';
+    } else if (unlockNow) {
+      battleTalk = '<p class="voy-toast">' + comm('julian', '第一趟航程完成。偵測到隱藏模式：星羽號可以切換成<b>戰艦模式</b>。') + '</p>' +
+        '<div class="actions">' + battleBtn + '</div>';
+    }
     result.innerHTML = '<p class="log">ARRIVED · LSA-711 軌道站</p><h2>抵達 LSA-711</h2>' +
       '<p class="voy-toast">' + comm('julian', '抵達 LSA-711 軌道站。') + '</p>' +
-      '<p class="voy-toast">' + comm('ginni', tierLine(t, n)) + '</p>' +
+      '<p class="voy-toast">' + comm('ginni', tierLine(t, n)) + '</p>' + battleTalk +
       // 抽到稀有款：子琦多說一句（台詞 Claude 草擬，照「子琦的個性」寫得調皮一點，Robert 可改）
       (T.card.rare ? '<p class="voy-toast">' + comm('ginni', '咦，等一下……這張是<b>稀有卡面</b>！我可不是每次都發這張的喔，好好收著～') + '</p>' : '') +
       ticketHtml(T) +
@@ -760,10 +935,13 @@
       '<p class="voy-toast">' + comm('ginni', '想知道 LSA-711 星球和星羽號的內裝長什麼樣嗎？請參考最新的設定集，放在賽博創界的設定集相簿裡。' +
         '<br><a href="../../cybertron/index.html#album-01">看設定集相簿 →</a>') + '</p>' +
       '<div class="actions"><button type="button" class="btn primary voy-again">再飛一次</button>' +
+      (unlockNow && !s.battle ? '' : battleBtn) +
       '<a class="btn" href="../../archive/index.html">看全部傳訊</a></div>';
     result.hidden = false;
     bindTicket(T);
     result.querySelector('.voy-again').addEventListener('click', reset);
+    [].forEach.call(result.querySelectorAll('.voy-battle-again'), function (b) { b.addEventListener('click', goBattle); });
+    battleEntry();
     result.querySelector('h2').focus();
   }
 
@@ -784,13 +962,14 @@
       return;
     }
     stage.hidden = false; flying(true);
+    fireBtn.hidden = !battleMode;
     resize(); newFlight(q);
     // 捲到整個遊戲畫面都看得到的位置（扣掉上方固定的導覽列，用實際量到的高度）
     var top = stage.getBoundingClientRect().top + window.pageYOffset - headerH() - 4;
     window.scrollTo(0, Math.max(0, top));
     toast.innerHTML = ''; pauseBtn.textContent = '暫停'; pauseBtn.setAttribute('aria-pressed', 'false');
     s.saidAt = -9;
-    say('julian', HELLO);
+    say('julian', s.battle ? BATTLE_HELLO : HELLO);
     if (!raf) raf = requestAnimationFrame(loop);
     cv.focus();
   }
@@ -799,9 +978,34 @@
   // 改成一般按鈕＋在輸入框按 Enter（注音選字中的 Enter 不算）
   function start() {
     var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    battleMode = false;
     launch(input.value.trim(), !reduce);
   }
   form.querySelector('.actions button').addEventListener('click', start);
+  // 戰艦模式一定要有動畫（讀者自己選的），所以不看「減少動態效果」
+  function goBattle() { battleMode = true; launch(input.value.trim(), true); }
+  // 解鎖後，起飛畫面的「起飛」旁邊多一顆「戰艦模式」
+  function battleEntry() {
+    if (!battleOpen() || form.querySelector('.voy-battle-go')) return;
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'btn voy-battle-go'; b.textContent = '戰艦模式';
+    b.addEventListener('click', goBattle);
+    form.querySelector('.actions').appendChild(b);
+  }
+  battleEntry();
+  // 「發射」鈕：放在暫停旁邊，手機一指拖船、另一指按住發射；只有戰艦模式才出現
+  var fireBtn = document.createElement('button');
+  fireBtn.type = 'button'; fireBtn.className = 'btn primary voy-fire'; fireBtn.textContent = '按住發射'; fireBtn.hidden = true;
+  pauseBtn.parentNode.insertBefore(fireBtn, pauseBtn);
+  function fireOn(ev) { if (s && s.battle) { s.fire = 1; if (ev) ev.preventDefault(); } }
+  function fireOff() { if (s) s.fire = 0; }
+  fireBtn.addEventListener('pointerdown', function (ev) { fireBtn.setPointerCapture(ev.pointerId); fireOn(ev); });
+  fireBtn.addEventListener('pointerup', fireOff);
+  fireBtn.addEventListener('pointercancel', fireOff);
+  fireBtn.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });   // 手機長按不要跳出選單
+  // 電腦：在畫面上按住滑鼠也能射（手指按畫面是拖船，不算）
+  cv.addEventListener('pointerdown', function (ev) { if (ev.pointerType === 'mouse') fireOn(); });
+  window.addEventListener('pointerup', fireOff);
   input.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && !ev.isComposing) { ev.preventDefault(); start(); } });
 
   // 操作：滑鼠移動或手指拖曳 → 船跟著左右；鍵盤 ← → A D；空白鍵暫停
@@ -817,10 +1021,12 @@
     var k = ev.key;
     if (k === 'ArrowLeft' || k === 'a' || k === 'A') { s.key = -1; ev.preventDefault(); }
     else if (k === 'ArrowRight' || k === 'd' || k === 'D') { s.key = 1; ev.preventDefault(); }
+    else if (s.battle && (k === 'ArrowUp' || k === 'w' || k === 'W')) { s.fireKey = 1; ev.preventDefault(); }
     else if (k === ' ' && document.activeElement !== pauseBtn) { setPause(!s.paused); ev.preventDefault(); }
   });
   document.addEventListener('keyup', function (ev) {
     if (s && /^(ArrowLeft|ArrowRight|a|A|d|D)$/.test(ev.key)) s.key = 0;
+    if (s && /^(ArrowUp|w|W)$/.test(ev.key)) s.fireKey = 0;
   });
   pauseBtn.addEventListener('click', function () { if (s) setPause(!s.paused); });
   // 切到別的分頁或 App 時自動暫停，回來不會發現已經飛完了
