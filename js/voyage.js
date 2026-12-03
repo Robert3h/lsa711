@@ -159,7 +159,8 @@
   var BATTLE_RING_MOUSE = '看船身外那一圈：那是能量。集滿變金色時按下發射，會先打出一發<b>軌道炮</b>。';
   // 軌道炮（Robert 2026-12-03）：能量滿 100 才能打，一發用光；整條直線上的碎片全清，打中魔王扣 RAIL_DMG。
   // 蓄力 RAIL_CHARGE 秒（船頭亮起光點），光柱留 RAIL_SHOW 秒。一直按著雷射的人永遠集不滿：忍住不亂打才有這一發。
-  var RAIL_DMG = 20, RAIL_W = 28, RAIL_CHARGE = 0.4, RAIL_SHOW = 0.35, RAIL_GOLD = '#f2c46b';
+  // 12/03 晚上 Robert：殺傷寬度 28 → 44，光柱畫出來的寬度＝殺傷寬度（原本外圈光暈畫成 2 倍寬，看起來掃到卻沒打掉）
+  var RAIL_DMG = 20, RAIL_W = 44, RAIL_CHARGE = 0.4, RAIL_SHOW = 0.35, RAIL_GOLD = '#f2c46b';
   // 內耗碎片（Robert 2026-12-03 定稿這張表；名字來自 Robert 的文章，形狀和動作各不相同）
   //   比較：轉動的鏡片｜焦慮：抖動的鋸齒｜討好：會黏過來的泡泡，兩下
   //   假脆弱（〈假脆弱〉）：有裂痕的心，慢慢飄，打中裂成兩個小的
@@ -433,8 +434,9 @@
         ctx.globalAlpha = 1; ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(R.x, nose, 3 + c * 6, 0, Math.PI * 2); ctx.fill();
       } else {
         var a = Math.max(0, 1 - (R.t - RAIL_CHARGE) / RAIL_SHOW);
-        ctx.globalAlpha = a * 0.35; ctx.fillStyle = C.accent; ctx.fillRect(R.x - RAIL_W, 0, RAIL_W * 2, nose);
-        ctx.globalAlpha = a * 0.9; ctx.fillRect(R.x - RAIL_W / 2 * a, 0, RAIL_W * a, nose);
+        // 外圈＝殺傷範圍（整段光柱期間都維持這個寬度），內圈亮帶從同寬慢慢收窄
+        ctx.globalAlpha = a * 0.45; ctx.fillStyle = C.accent; ctx.fillRect(R.x - RAIL_W / 2, 0, RAIL_W, nose);
+        ctx.globalAlpha = a * 0.9; ctx.fillRect(R.x - RAIL_W / 2 * (0.4 + 0.6 * a), 0, RAIL_W * (0.4 + 0.6 * a), nose);
         ctx.globalAlpha = a; ctx.fillStyle = '#ffffff'; ctx.fillRect(R.x - 5 * a, 0, 10 * a, nose);
         // 光柱邊緣往外散的火花
         ctx.fillStyle = RAIL_GOLD;
