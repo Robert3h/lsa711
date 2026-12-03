@@ -148,8 +148,8 @@
   // 魔王打不散也不算失敗：30 秒後雙宇決定繞過去（LSA 不是在比誰比較厲害）。台詞 Claude 草擬，Robert 可改。
   var BATTLE_KEY = 'voy-battle', battleMode = false;
   function battleOpen() { try { return localStorage.getItem(BATTLE_KEY) === '1'; } catch (e) { return false; } }
-  // 魔王血量：12/03 先抓 50，加了軌道炮後 Robert 試玩覺得太快打散，調到 70
-  var BOSS_AT = 45, BOSS_HP = 70, BOSS_MAX = 30, EN_MAX = 100, SHOT_COST = 3, SHOT_GAP = 0.12, EN_REGEN = 10, DRAIN = 15;
+  // 魔王血量：12/03 先抓 50，加了軌道炮後 Robert 試玩覺得太快打散，調到 70；12/03 晚上軌道炮加寬到 66 後再調到 90
+  var BOSS_AT = 45, BOSS_HP = 90, BOSS_MAX = 30, EN_MAX = 100, SHOT_COST = 3, SHOT_GAP = 0.12, EN_REGEN = 10, DRAIN = 15;
   // 開場教學（2026-12-03 Robert：子琦和雙宇輪流講、手機電腦說的不一樣）。觸控螢幕且沒有滑鼠游標＝手機、平板
   var TOUCH = !!(window.matchMedia && matchMedia('(hover: none) and (pointer: coarse)').matches);
   var BATTLE_HELLO = '這裡是機長雙宇。星羽號切換為<b>戰艦模式</b>，前方是內耗星雲的碎片帶。';
