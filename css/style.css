@@ -2055,3 +2055,26 @@ button.cal-day.off .cal-dots { display: none; }   /* 圓點都被篩掉時不佔
 .qa-emoji .fi { width: 1em; height: 1em; margin: 0; vertical-align: -0.1em; }
 /* 橘底的按鈕上，圖示的橘色點會和底色混在一起：整個圖示改用按鈕文字的顏色 */
 .btn.primary .fi, .qa-filter[aria-pressed="true"] .fi { color: inherit; --accent: currentColor; }
+
+/* ---------- 小遊戲試作「五道星門」lsa/lab/gates/（2026-12-04，隱藏頁）：沿用 38 光年航程的 .voy-* 樣式 ---------- */
+.gates-pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.gates-pick[hidden] { display: none; }
+.gates-pick .btn { min-height: 44px; cursor: pointer; font: inherit; line-height: 1.3; padding: 6px 8px; }
+.gates-pick .btn small { display: block; font-size: .78rem; color: var(--muted); }
+.stargates .gates-route { list-style: none; padding: 0; margin: 12px 0 20px; display: grid; gap: 16px; }
+.gates-route .log { display: block; color: var(--data); margin-bottom: 2px; }
+.gates-route b { display: block; margin-bottom: 4px; }
+.gates-route a { font-weight: 600; }
+.gates-route .voy-mood, .gates-route .gates-src { display: block; font-size: .85rem; }
+.gates-route .gates-src { color: var(--muted); }
+.stargates .voy-result .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 14px; }
+.gates-copy-msg:empty { display: none; }
+/* 五道星門的角色圖（2026-12-04）：出發畫面一張兩人照、抵達時子琦、最下面雙宇當五層除錯練習的入口 */
+.gates-hero { margin: 0 0 6px; }
+.gates-hero img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: 50% 18%; border-radius: 8px; }
+.gates-end { display: grid; grid-template-columns: 88px 1fr; gap: 12px; align-items: center; margin: 8px 0 4px; }
+.gates-end img, .gates-next img { width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; object-position: 50% 22%; border-radius: 6px; }
+.gates-end p { margin: 0; border-left: 3px solid var(--accent); padding: 4px 0 4px 10px; }
+.gates-next { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: center; margin: 18px 0 10px; padding: 10px; border: 1px solid var(--rule); border-left: 3px solid var(--data); border-radius: 8px; color: inherit; text-decoration: none; }
+.gates-next b { display: block; margin-top: 2px; color: var(--accent); }
+.gates-next:hover b, .gates-next:focus-visible b { text-decoration: underline; }
