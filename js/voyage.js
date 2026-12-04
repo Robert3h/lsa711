@@ -154,9 +154,9 @@
   var TOUCH = !!(window.matchMedia && matchMedia('(hover: none) and (pointer: coarse)').matches);
   var BATTLE_HELLO = '這裡是機長雙宇。星羽號切換為<b>戰艦模式</b>，前方是內耗星雲的碎片帶。';
   var BATTLE_HOW_TOUCH = '我來說明操作：手指按著拖曳，船會跟著走，同時在蓄能；<b>放開手指，正前方有目標就會開火</b>。';
-  var BATTLE_HOW_MOUSE = '我來說明操作：滑鼠左右移動控制方向，<b>按住滑鼠</b>（或 ↑ 鍵）發射雷射。';
+  var BATTLE_HOW_MOUSE = '我來說明操作：滑鼠左右移動控制方向，<b>按住左鍵</b>（或 ↑ 鍵）發射雷射。';
   var BATTLE_RING_TOUCH = '看船身外那一圈：那是能量。集滿變金色時，<b>手指往上一滑</b>，打出一發<b>軌道炮</b>。';
-  var BATTLE_RING_MOUSE = '看船身外那一圈：那是能量。集滿變金色時按下發射，會先打出一發<b>軌道炮</b>。';
+  var BATTLE_RING_MOUSE = '看船身外那一圈：那是能量。集滿變金色時按<b>滑鼠右鍵</b>（或 R 鍵），打出一發<b>軌道炮</b>。';
   // 軌道炮（Robert 2026-12-03）：能量滿 100 才能打，一發用光；整條直線上的碎片全清，打中魔王扣 RAIL_DMG。
   // 蓄力 RAIL_CHARGE 秒（船頭亮起光點），光柱留 RAIL_SHOW 秒。一直按著雷射的人永遠集不滿：忍住不亂打才有這一發。
   // 12/03 晚上 Robert：殺傷寬度 28 → 44 → 66（再寬一半），光柱畫出來的寬度＝殺傷寬度（原本外圈光暈畫成 2 倍寬，看起來掃到卻沒打掉）
@@ -218,10 +218,10 @@
     return s.foes.some(function (f) { return !f.dead && f.y < shipY - 20 && f.y > -10 && Math.abs(f.x - s.x) < rOf(f) + wide; });
   }
 
-  // 手機的雷射不動用已經存好的軌道炮：只用整發以外多出來的能量（兩發都存滿時雷射不耗能，反正再多也存不下）。
-  //   不然放開手指打雷射，金色的那一發會被慢慢吃掉，等於還是白白浪費。電腦照舊，想射就射。
+  // 雷射不動用已經存好的軌道炮：只用整發以外多出來的能量（兩發都存滿時雷射不耗能，反正再多也存不下）。
+  //   不然打雷射時，金色的那一發會被慢慢吃掉，等於還是白白浪費。（12/04 先做手機，同一天電腦也改成右鍵打軌道炮，一起適用）
   function laserOk() {
-    if (!s.touchMode || s.en >= EN_CAP) return true;
+    if (s.en >= EN_CAP) return true;
     return s.en - SHOT_COST >= Math.floor(s.en / EN_MAX) * EN_MAX;
   }
 
@@ -232,7 +232,8 @@
     var want = s.fire || s.fireKey || (s.touchMode && !touchN() && aimed(shipY)), R = s.rail;
     // 軌道炮：電腦是能量全滿時按發射；手機只有「手指往上一滑」才打（2026-12-04 Robert：
     //   光柱加寬後放開手指幾乎都算對準，軌道炮常被白白打掉 → 改成自己決定什麼時候打）
-    var railGo = s.touchMode ? s.flick : (s.fire || s.fireKey);
+    //   電腦也一樣（同一天 Robert：「電腦版依然放開就直接發射軌道炮好浪費」）→ 改成滑鼠右鍵或 R 鍵；左鍵、↑ 只打雷射
+    var railGo = s.flick;
     s.flick = false;
     s.cool -= dt;
     // 蓄力和光柱期間不打雷射
@@ -256,14 +257,14 @@
         if (cleared || hitBoss) s.railHit++;
       } else if (R.t > RAIL_CHARGE + RAIL_SHOW) R = s.rail = null;
     } else if (want && s.en >= SHOT_COST && s.cool <= 0 && laserOk()) {
-      s.cool = SHOT_GAP; if (!(s.touchMode && s.en >= EN_CAP)) s.en -= SHOT_COST; s.fired++; s.shots.push({ x: s.x, y: shipY - 34 });
+      s.cool = SHOT_GAP; if (s.en < EN_CAP) s.en -= SHOT_COST; s.fired++; s.shots.push({ x: s.x, y: shipY - 34 });
     }
     s.en = Math.min(EN_CAP, s.en + EN_REGEN * dt);
     if (s.shake > 0) s.shake -= dt;
     cv.style.transform = s.shake > 0 ? 'translate(' + (Math.random() * 6 - 3).toFixed(1) + 'px,' + (Math.random() * 6 - 3).toFixed(1) + 'px)' : '';
     var full = s.en >= EN_MAX && !R;
     // 能量環的說明在開場教學（step 裡 s.ringShown）；這裡只在之後第一次再集滿時提醒一句
-    if (full && s.ringShown && s.railN && !s.railTold && quiet()) { s.railTold = true; say('julian', s.touchMode ? '能量又滿了。等碎片排成一排，手指往上一滑——一發清場。' : '能量又滿了。別急著亂打——蓄起來，一發清場。'); }
+    if (full && s.ringShown && s.railN && !s.railTold && quiet()) { s.railTold = true; say('julian', s.touchMode ? '能量又滿了。等碎片排成一排，手指往上一滑——一發清場。' : '能量又滿了。等碎片排成一排，按右鍵——一發清場。'); }
     if (want && s.en < SHOT_COST && !s.lowShown && quiet()) { s.lowShown = true; say('ginni', TOUCH ? '能量見底了！手指按著先閃開，蓄一下再放開～' : '能量見底了！先閃開，等它回來一點再打～'); }
     if (s.en > 60) s.lowShown = false;
     s.shots.forEach(function (b) { b.y -= 640 * dt; });
@@ -354,7 +355,7 @@
       } else if (b.t >= BOSS_MAX && !b.saidHint && quiet()) {
         // Robert 2026-12-03：魔王要打完才結束，不再時間到自動繞過；拖太久只給提示
         b.saidHint = true;
-        say('julian', s.touchMode ? '先別亂打，等能量環變金色，對準它，手指往上一滑。' : '先別亂打，等能量環變金色，一發軌道炮對準它。');
+        say('julian', s.touchMode ? '先別亂打，等能量環變金色，對準它，手指往上一滑。' : '先別亂打，等能量環變金色，對準它，按右鍵。');
       }
     }
     if (b && !b.on && b.fade > 0) b.fade -= dt;
@@ -651,7 +652,7 @@
       ctx.beginPath(); ctx.arc(s.x, y, r + 7, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, (s.en - EN_MAX) / EN_MAX)); ctx.stroke();
     }
     ctx.restore();
-    if (full) { ctx.font = '12px ' + getComputedStyle(document.body).fontFamily; ctx.textAlign = 'center'; ctx.fillStyle = RAIL_GOLD; ctx.fillText((s.en >= EN_CAP ? '軌道炮就緒 ×2' : '軌道炮就緒') + (s.touchMode || TOUCH ? ' ↑上滑' : ''), s.x, y + r + (s.en > EN_MAX ? 23 : 16)); }
+    if (full) { ctx.font = '12px ' + getComputedStyle(document.body).fontFamily; ctx.textAlign = 'center'; ctx.fillStyle = RAIL_GOLD; ctx.fillText((s.en >= EN_CAP ? '軌道炮就緒 ×2' : '軌道炮就緒') + (s.touchMode || TOUCH ? ' ↑上滑' : ' 右鍵'), s.x, y + r + (s.en > EN_MAX ? 23 : 16)); }
   }
 
   function loop(ts) {
@@ -1220,7 +1221,7 @@
   //     能量滿時手指快速往上一滑＝軌道炮（2026-12-04 改，之前是放開就先打軌道炮，常被浪費）。
   //     單手單指就能玩，左右撇子一樣，畫面上沒有按鈕。拖曳是「相對」的：船照手指移動的距離走，不會跳到手指底下被擋住。
   //     還沒碰過畫面之前不會自己開火（剛起飛、只是在看的人不會被浪費掉能量）。
-  //   電腦：照舊，按住滑鼠或 ↑、W 發射，滑鼠移動控制左右。
+  //   電腦：按住左鍵或 ↑、W 打雷射，滑鼠移動控制左右；右鍵或 R 鍵＝軌道炮（12/04 改，之前能量滿時按下就先打軌道炮）。
   //   能量畫在船身外一圈（shipRing），手機電腦都一樣，眼睛不用離開船。
   var touchDown = {}, drag = null;
   function touchN() { return Object.keys(touchDown).length; }
@@ -1228,7 +1229,10 @@
   function touchReset() { touchDown = {}; drag = null; if (s) { s.fire = 0; s.flick = false; } }
   cv.addEventListener('pointerdown', function (ev) {
     if (!s) return;
-    if (ev.pointerType === 'mouse') { if (s.battle) { s.fire = 1; ev.preventDefault(); } return; }
+    if (ev.pointerType === 'mouse') {
+      if (s.battle) { if (ev.button === 2) s.flick = true; else if (ev.button === 0) s.fire = 1; ev.preventDefault(); }   // 右鍵＝軌道炮
+      return;
+    }
     touchDown[ev.pointerId] = 1;
     if (s.battle) { s.touchMode = true; drag = newDrag(ev); }
   });
@@ -1240,7 +1244,7 @@
     if (!drag.flicked && drag.ry - ev.clientY > 36) { drag.flicked = true; s.flick = true; }
   }
   function touchUp(ev) {
-    if (ev.pointerType === 'mouse') { if (s) s.fire = 0; return; }
+    if (ev.pointerType === 'mouse') { if (s && ev.button === 0) s.fire = 0; return; }
     delete touchDown[ev.pointerId];
     if (drag && drag.id === ev.pointerId) drag = null;
   }
@@ -1270,6 +1274,7 @@
     if (k === 'ArrowLeft' || k === 'a' || k === 'A') { s.key = -1; ev.preventDefault(); }
     else if (k === 'ArrowRight' || k === 'd' || k === 'D') { s.key = 1; ev.preventDefault(); }
     else if (s.battle && (k === 'ArrowUp' || k === 'w' || k === 'W')) { s.fireKey = 1; ev.preventDefault(); }
+    else if (s.battle && (k === 'r' || k === 'R') && !ev.repeat) { s.flick = true; ev.preventDefault(); }
     else if (k === ' ' && document.activeElement !== pauseBtn) { setPause(!s.paused); ev.preventDefault(); }
   });
   document.addEventListener('keyup', function (ev) {
