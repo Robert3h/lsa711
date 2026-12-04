@@ -162,7 +162,9 @@
   // 12/03 晚上 Robert：殺傷寬度 28 → 44 → 66（再寬一半），光柱畫出來的寬度＝殺傷寬度（原本外圈光暈畫成 2 倍寬，看起來掃到卻沒打掉）
   // 2026-12-03 晚上 Robert：軌道炮最多存兩發（能量上限 200＝兩圈，每發用 100），不小心按掉一發還有一發；
   //   打中魔王的眼睛傷害加重（軌道炮中心對準眼睛 ×2、雷射打中眼睛扣 3）。
-  var EN_CAP = 200, EYE_W = 26, EYE_H = 14;
+  // 2026-12-04 Robert：能量存到三圈（300）＝「滿載」：這時發射，光柱跟畫面一樣寬，一次清空場上所有碎片（訊號不受影響），
+  //   打中魔王扣三發的量（RAIL_DMG × 3，不分眼睛）；一次用掉三圈。
+  var EN_CAP = 300, EYE_W = 26, EYE_H = 14;
   var RAIL_DMG = 20, RAIL_W = 66, RAIL_CHARGE = 0.4, RAIL_SHOW = 0.35, RAIL_GOLD = '#f2c46b';
   // 內耗碎片（Robert 2026-12-03 定稿這張表；名字來自 Robert 的文章，形狀和動作各不相同）
   //   比較：轉動的鏡片｜焦慮：抖動的鋸齒｜討好：會黏過來的泡泡，兩下
@@ -237,18 +239,24 @@
     s.flick = false;
     s.cool -= dt;
     // 蓄力和光柱期間不打雷射
-    if (railGo && !R && s.en >= EN_MAX) { R = s.rail = { t: 0, x: s.x }; s.en -= EN_MAX; s.railN++; }
+    if (railGo && !R && s.en >= EN_MAX) {
+      var max = s.en >= EN_CAP;
+      R = s.rail = { t: 0, x: s.x, full: max }; s.en -= max ? EN_CAP : EN_MAX; s.railN++;
+      if (max) s.fullN = (s.fullN || 0) + 1;
+    }
     if (R) {
       R.t += dt;
       if (R.t < RAIL_CHARGE) R.x = s.x;   // 蓄力時跟著船，發射那一刻定住
       else if (!R.fired) {
-        R.fired = true; s.shake = 0.25;
+        R.fired = true; s.shake = R.full ? 0.6 : 0.25;
         var cleared = 0, hitBoss = false, bb = s.boss;
         s.foes.forEach(function (f) {
-          if (f.dead || f.y > shipY || Math.abs(f.x - R.x) > RAIL_W / 2 + rOf(f)) return;
+          if (f.dead || f.y > shipY || (!R.full && Math.abs(f.x - R.x) > RAIL_W / 2 + rOf(f))) return;
           kill(f, RAIL_GOLD); if (f.k !== 'orb') cleared++;
         });
-        if (bb && bb.on && Math.abs(bossPos().x - R.x) < 54 + RAIL_W / 2) {
+        if (bb && bb.on && R.full) {
+          var bq = bossPos(); hitBoss = true; bb.hp -= RAIL_DMG * 3; bb.flash = 0.5; burst(bq.x, bq.y, RAIL_GOLD, 70);
+        } else if (bb && bb.on && Math.abs(bossPos().x - R.x) < 54 + RAIL_W / 2) {
           var bp = bossPos(), eye = Math.abs(bp.x - R.x) < EYE_W * bossK();
           hitBoss = true; bb.hp -= eye ? RAIL_DMG * 2 : RAIL_DMG; bb.flash = 0.3; burst(bp.x, bp.y, RAIL_GOLD, eye ? 48 : 24);
           if (eye) eyeHit();
@@ -270,6 +278,10 @@
     if (full && s.ringShown && !s.railN && !s.railHint && (s.goldT > 6 || want) && quiet()) {
       s.railHint = true;
       say('ginni', s.touchMode || TOUCH ? '找不到大招？金色亮著的時候，<b>手指往上一滑</b>就對了～' : '找不到大招？金色亮著的時候，<b>按滑鼠右鍵</b>就對了～');
+    }
+    if (s.en >= EN_CAP && !R && !s.maxTold && quiet()) {
+      s.maxTold = true;
+      say('ginni', '三圈都滿了！這時候' + (s.touchMode || TOUCH ? '<b>往上一滑</b>' : '<b>按右鍵</b>') + '是<b>滿載軌道炮</b>，整個畫面一次清空～');
     }
     if (full && s.ringShown && s.railN && !s.railTold && quiet()) { s.railTold = true; say('julian', s.touchMode ? '能量又滿了。等碎片排成一排，手指往上一滑——一發清場。' : '能量又滿了。等碎片排成一排，按右鍵——一發清場。'); }
     if (want && s.en < SHOT_COST && !s.lowShown && quiet()) { s.lowShown = true; say('ginni', TOUCH ? '能量見底了！手指按著先閃開，蓄一下再放開～' : '能量見底了！先閃開，等它回來一點再打～'); }
@@ -457,7 +469,20 @@
     var R = s.rail;
     if (R) {
       var nose = shipY - 34;
-      if (R.t < RAIL_CHARGE) {
+      if (R.full) {
+        // 滿載：蓄力時整個畫面慢慢染金；發射後一道和畫面一樣寬的光牆，外金內白，從上往下淡掉
+        if (R.t < RAIL_CHARGE) {
+          var cf = R.t / RAIL_CHARGE;
+          ctx.globalAlpha = 0.18 * cf; ctx.fillStyle = RAIL_GOLD; ctx.fillRect(0, 0, W, nose);
+          ctx.globalAlpha = 1; ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(R.x, nose, 4 + cf * 10, 0, Math.PI * 2); ctx.fill();
+        } else {
+          var af = Math.max(0, 1 - (R.t - RAIL_CHARGE) / RAIL_SHOW);
+          ctx.globalAlpha = af * 0.55; ctx.fillStyle = RAIL_GOLD; ctx.fillRect(0, 0, W, nose);
+          ctx.globalAlpha = af * 0.8; ctx.fillStyle = C.accent; ctx.fillRect(W * 0.08 * (1 - af), 0, W * (1 - 0.16 * (1 - af)), nose);
+          ctx.globalAlpha = af * 0.9; ctx.fillStyle = '#ffffff'; ctx.fillRect(W / 2 - W * 0.2 * af, 0, W * 0.4 * af, nose);
+        }
+        ctx.globalAlpha = 1;
+      } else if (R.t < RAIL_CHARGE) {
         var c = R.t / RAIL_CHARGE;
         ctx.globalAlpha = 0.15 + c * 0.2; ctx.strokeStyle = RAIL_GOLD; ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(R.x, nose); ctx.lineTo(R.x, 0); ctx.stroke();
@@ -653,13 +678,22 @@
       ctx.globalAlpha = 1; ctx.shadowColor = RAIL_GOLD; ctx.shadowBlur = 10 + 6 * Math.sin(s.t * 8); ctx.lineWidth = 4;
     }
     ctx.strokeStyle = c; ctx.beginPath(); ctx.arc(s.x, y, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, Math.max(0, s.en) / EN_MAX)); ctx.stroke();
-    // 第二圈（第二發）：畫在外面一圈，集滿一樣是金色
-    if (s.en > EN_MAX) {
-      ctx.lineWidth = 3; ctx.shadowBlur = s.en >= EN_CAP ? ctx.shadowBlur : 0;
-      ctx.beginPath(); ctx.arc(s.x, y, r + 7, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, (s.en - EN_MAX) / EN_MAX)); ctx.stroke();
+    // 第二圈、第三圈（第二發、滿載）：一圈一圈往外畫，集滿一樣是金色；三圈全滿時最外圈加粗、呼吸得更快
+    var glow = ctx.shadowBlur, rings = 1;
+    for (var i = 1; i < EN_CAP / EN_MAX; i++) {
+      if (s.en <= i * EN_MAX) break;
+      rings = i + 1;
+      var done = s.en >= (i + 1) * EN_MAX, top = s.en >= EN_CAP;
+      ctx.lineWidth = top && i === 2 ? 4 + 1.5 * Math.sin(s.t * 14) : 3;
+      ctx.shadowBlur = done ? (top ? 16 + 10 * Math.sin(s.t * 14) : glow) : 0;
+      ctx.beginPath(); ctx.arc(s.x, y, r + 7 * i, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, (s.en - i * EN_MAX) / EN_MAX)); ctx.stroke();
     }
     ctx.restore();
-    if (full) { ctx.font = '12px ' + getComputedStyle(document.body).fontFamily; ctx.textAlign = 'center'; ctx.fillStyle = RAIL_GOLD; ctx.fillText((s.en >= EN_CAP ? '軌道炮就緒 ×2' : '軌道炮就緒') + (s.touchMode || TOUCH ? '・往上滑' : '・按右鍵'), s.x, y + r + (s.en > EN_MAX ? 23 : 16)); }
+    if (full) {
+      var nr = Math.floor(s.en / EN_MAX), word = nr >= 3 ? '滿載！' : nr === 2 ? '軌道炮就緒 ×2' : '軌道炮就緒';
+      ctx.font = (nr >= 3 ? 'bold 13px ' : '12px ') + getComputedStyle(document.body).fontFamily; ctx.textAlign = 'center'; ctx.fillStyle = RAIL_GOLD;
+      ctx.fillText(word + (s.touchMode || TOUCH ? '・往上滑' : '・按右鍵'), s.x, y + r + 16 + 7 * (rings - 1));
+    }
   }
 
   function loop(ts) {
@@ -1131,6 +1165,76 @@
       '<p class="voy-score-sum">' + (tot ? '這趟航程，你拒絕了 <b>' + tot + '</b> 次無謂消耗。' : '這趟你沒有跟任何碎片耗上，也是一種選擇。') + '</p></div>';
   }
 
+  // ===== 總分與排行榜（Robert 2026-12-04）=====
+  // 成績寫進 Robert 記按讚的那份 Google 試算表（同一個 Apps Script，新分頁「戰艦排行」），只有 Robert 看得到全部紀錄。
+  //   不記 IP、不用 Cookie：只送名字（讀者自己填，可空白）、總分、各種碎片擊落數、命中率等。排序看總分。
+  //   TOP10 只在打完、抵達畫面才去問，所以只有飛完一趟的人看得到。Apps Script 會用同一套公式重算總分，不直接相信網頁送來的總分。
+  //   公式改了，`工具/LSA傳訊_AppsScript.gs` 的 score_() 也要一起改。
+  var RANK_URL = 'https://script.google.com/macros/s/AKfycbxPF7zOsSah8MmHhBUXHvIFPNYMO0_fBYdG4oM2G9egW3bruhN4yqBLVe8m13TqyZ1t/exec';
+  function battleScore(tot) {
+    var b = s.boss, win = s.bossDone === 'win', bt = win ? b.t : 0, acc = s.fired ? s.hits / s.fired : 0;
+    var parts = [
+      ['擊落碎片 ' + tot + ' 個 × 10', tot * 10],
+      ['接收訊號 ' + s.got.length + ' 則 × 50', s.got.length * 50],
+      ['打散內耗星雲', win ? 300 : 0],
+      ['速戰速決（' + Math.round(bt) + ' 秒打散）', win ? Math.max(0, Math.round((60 - bt) * 5)) : 0],
+      ['雷射命中率 ' + Math.round(acc * 100) + '%', Math.round(acc * 200 * Math.min(1, s.fired / 20))]
+    ];
+    return { parts: parts, total: parts.reduce(function (a, p) { return a + p[1]; }, 0), bt: bt, acc: acc };
+  }
+  function rankHtml(sc) {
+    return '<div class="voy-rank"><p class="log">LEADERBOARD · 戰艦排行</p>' +
+      '<dl>' + sc.parts.map(function (p) { return '<dt>' + p[0] + '</dt><dd>' + p[1] + '</dd>'; }).join('') +
+      '</dl><p class="voy-rank-total">總分 <b>' + sc.total + '</b></p>' +
+      '<form class="voy-rank-form"><label>留下你的名字（最多 12 字；空白就是「自由座乘客」）<input type="text" maxlength="12" autocomplete="nickname"></label>' +
+      '<div class="actions"><button type="submit" class="btn primary">登上排行榜</button><button type="button" class="btn voy-rank-peek">只看排行榜</button></div>' +
+      '<p class="voy-rank-note">只記名字和這趟的成績，不記 IP、不用 Cookie。</p></form>' +
+      '<div class="voy-rank-list" aria-live="polite"></div></div>';
+  }
+  // 排行榜的樣式直接由這支程式加上（不動 style.css：改它要重算全站每一頁的快取指紋）
+  function rankCss() {
+    if (document.getElementById('voy-rank-css')) return;
+    var st = document.createElement('style'); st.id = 'voy-rank-css';
+    st.textContent = '.voy-rank{border:1px solid var(--rule);border-radius:12px;padding:14px 16px;margin:14px 0 6px}' +
+      '.voy-rank .log{margin:0 0 10px;color:var(--data)}' +
+      '.voy-rank dl{display:grid;grid-template-columns:1fr auto;gap:4px 14px;margin:0}.voy-rank dt{color:var(--muted)}.voy-rank dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}' +
+      '.voy-rank-total{margin:10px 0 12px;font-weight:600;text-align:right}.voy-rank-total b{font-size:1.4em;color:#f2c46b;margin-left:6px}' +
+      '.voy-rank-form label{display:block}.voy-rank-form input{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:10px 12px;border:1px solid var(--rule);border-radius:8px;background:transparent;color:inherit;font:inherit}' +
+      '.voy-rank-note{color:var(--muted);font-size:.9em;margin:8px 0 0}' +
+      '.voy-rank-list ol{margin:8px 0 0;padding-left:2em}.voy-rank-list li{padding:3px 0}.voy-rank-list li span{display:inline-block;min-width:60%}' +
+      '.voy-rank-list li b{float:right;font-variant-numeric:tabular-nums}.voy-rank-list li.is-me{color:#f2c46b;font-weight:600}';
+    document.head.appendChild(st);
+  }
+  function bindRank(sc, tot) {
+    rankCss();
+    var box = result.querySelector('.voy-rank');
+    if (!box || !window.fetch || !window.URLSearchParams) { if (box) box.hidden = true; return; }
+    var form = box.querySelector('form'), list = box.querySelector('.voy-rank-list'), mine = null, S = s;   // 按「再飛一次」會清掉 s，先留一份
+    function show(top) {
+      if (!top || !top.length) { list.innerHTML = '<p class="voy-rank-note">排行榜還沒有人，或暫時連不上。</p>'; return; }
+      list.innerHTML = '<ol>' + top.map(function (r) {
+        var me = mine && r.id === mine;
+        return '<li' + (me ? ' class="is-me"' : '') + '><span>' + esc(r.n || '自由座乘客') + (me ? '（你）' : '') + '</span><b>' + r.p + '</b></li>';
+      }).join('') + '</ol>' + (mine && !top.some(function (r) { return r.id === mine; }) ? '<p class="voy-rank-note">這次 ' + sc.total + ' 分，差一點就進前十了～</p>' : '');
+    }
+    function load() {
+      list.innerHTML = '<p class="voy-rank-note">讀取排行榜……</p>';
+      fetch(RANK_URL + '?top=10').then(function (r) { return r.json(); })
+        .then(function (j) { show(j && j.top); }).catch(function () { show(null); });
+    }
+    box.querySelector('.voy-rank-peek').addEventListener('click', function () { form.hidden = true; load(); });
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var name = form.querySelector('input').value.replace(/\s+/g, ' ').trim().slice(0, 12);
+      var d = { score: '1', name: name, kills: tot, sig: S.got.length, win: S.bossDone === 'win' ? 1 : 0, bt: sc.bt.toFixed(1),
+                fired: S.fired, hits: S.hits, railN: S.railN, railHit: S.railHit, railClear: S.railClear, fullN: S.fullN || 0, total: sc.total };
+      FOE_ORDER.forEach(function (k) { d['k_' + k] = S.killBy[k] || 0; });
+      form.hidden = true; list.innerHTML = '<p class="voy-rank-note">登記中……</p>';
+      fetch(RANK_URL, { method: 'POST', body: new URLSearchParams(d) }).then(function (r) { return r.json(); })
+        .then(function (j) { if (j && j.ok && j.id) mine = j.id; load(); }).catch(function () { load(); });
+    });
+  }
+
   function finish() {
     s.done = true; draw();
     stage.hidden = true; flying(false);
@@ -1149,6 +1253,8 @@
       battleTalk = '<p class="voy-toast">' + comm('ginni', s.bossDone === 'win'
         ? '內耗星雲被你打散了！擊落碎片 ' + tot + ' 個。省下來的能量，留給值得的事～'
         : '沒打散也沒關係，你選擇繞過去，這也是本事～（擊落碎片 ' + tot + ' 個）') + '</p>' + scoreCard(tot);
+      var sc = battleScore(tot);
+      battleTalk += rankHtml(sc);
     } else if (unlockNow) {
       battleTalk = '<p class="voy-toast">' + comm('julian', '第一趟航程完成。偵測到隱藏模式：星羽號可以切換成<b>戰艦模式</b>。') + '</p>' +
         '<div class="actions">' + battleBtn + '</div>';
@@ -1169,6 +1275,7 @@
       '<a class="btn" href="../../archive/index.html">看全部傳訊</a></div>';
     result.hidden = false;
     bindTicket(T);
+    if (s.battle) bindRank(sc, tot);
     result.querySelector('.voy-again').addEventListener('click', reset);
     [].forEach.call(result.querySelectorAll('.voy-battle-again'), function (b) { b.addEventListener('click', goBattle); });
     battleEntry();
