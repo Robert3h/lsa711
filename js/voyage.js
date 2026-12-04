@@ -264,6 +264,13 @@
     cv.style.transform = s.shake > 0 ? 'translate(' + (Math.random() * 6 - 3).toFixed(1) + 'px,' + (Math.random() * 6 - 3).toFixed(1) + 'px)' : '';
     var full = s.en >= EN_MAX && !R;
     // 能量環的說明在開場教學（step 裡 s.ringShown）；這裡只在之後第一次再集滿時提醒一句
+    // 還沒打過軌道炮的人：雙宇講完能量環之後，金色亮著 6 秒沒用，或金色時還在打雷射，子琦直接說按哪裡
+    //   （2026-12-04 Robert 電腦試玩：「我剛開始還在找軌道炮的開關在哪裡」）
+    if (full && s.ringShown && !s.railN) s.goldT = (s.goldT || 0) + dt;
+    if (full && s.ringShown && !s.railN && !s.railHint && (s.goldT > 6 || want) && quiet()) {
+      s.railHint = true;
+      say('ginni', s.touchMode || TOUCH ? '找不到大招？金色亮著的時候，<b>手指往上一滑</b>就對了～' : '找不到大招？金色亮著的時候，<b>按滑鼠右鍵</b>就對了～');
+    }
     if (full && s.ringShown && s.railN && !s.railTold && quiet()) { s.railTold = true; say('julian', s.touchMode ? '能量又滿了。等碎片排成一排，手指往上一滑——一發清場。' : '能量又滿了。等碎片排成一排，按右鍵——一發清場。'); }
     if (want && s.en < SHOT_COST && !s.lowShown && quiet()) { s.lowShown = true; say('ginni', TOUCH ? '能量見底了！手指按著先閃開，蓄一下再放開～' : '能量見底了！先閃開，等它回來一點再打～'); }
     if (s.en > 60) s.lowShown = false;
@@ -652,7 +659,7 @@
       ctx.beginPath(); ctx.arc(s.x, y, r + 7, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, (s.en - EN_MAX) / EN_MAX)); ctx.stroke();
     }
     ctx.restore();
-    if (full) { ctx.font = '12px ' + getComputedStyle(document.body).fontFamily; ctx.textAlign = 'center'; ctx.fillStyle = RAIL_GOLD; ctx.fillText((s.en >= EN_CAP ? '軌道炮就緒 ×2' : '軌道炮就緒') + (s.touchMode || TOUCH ? ' ↑上滑' : ' 右鍵'), s.x, y + r + (s.en > EN_MAX ? 23 : 16)); }
+    if (full) { ctx.font = '12px ' + getComputedStyle(document.body).fontFamily; ctx.textAlign = 'center'; ctx.fillStyle = RAIL_GOLD; ctx.fillText((s.en >= EN_CAP ? '軌道炮就緒 ×2' : '軌道炮就緒') + (s.touchMode || TOUCH ? '・往上滑' : '・按右鍵'), s.x, y + r + (s.en > EN_MAX ? 23 : 16)); }
   }
 
   function loop(ts) {
