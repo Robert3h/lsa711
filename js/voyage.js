@@ -155,7 +155,7 @@
   var BATTLE_HELLO = '這裡是機長雙宇。星羽號切換為<b>戰艦模式</b>，前方是內耗星雲的碎片帶。';
   var BATTLE_HOW_TOUCH = '我來說明操作：手指按著拖曳，船會跟著走，同時在蓄能；<b>放開手指，正前方有目標就會開火</b>。';
   var BATTLE_HOW_MOUSE = '我來說明操作：滑鼠左右移動控制方向，<b>按住滑鼠</b>（或 ↑ 鍵）發射雷射。';
-  var BATTLE_RING_TOUCH = '看船身外那一圈：那是能量。集滿變金色時對準目標放開手指，會先打出一發<b>軌道炮</b>。';
+  var BATTLE_RING_TOUCH = '看船身外那一圈：那是能量。集滿變金色時，<b>手指往上一滑</b>，打出一發<b>軌道炮</b>。';
   var BATTLE_RING_MOUSE = '看船身外那一圈：那是能量。集滿變金色時按下發射，會先打出一發<b>軌道炮</b>。';
   // 軌道炮（Robert 2026-12-03）：能量滿 100 才能打，一發用光；整條直線上的碎片全清，打中魔王扣 RAIL_DMG。
   // 蓄力 RAIL_CHARGE 秒（船頭亮起光點），光柱留 RAIL_SHOW 秒。一直按著雷射的人永遠集不滿：忍住不亂打才有這一發。
@@ -211,11 +211,18 @@
   function eyeHit() { if (!s.eyeTold && quiet()) { s.eyeTold = true; say('ginni', '打中眼睛了！那裡傷害加重～'); } }
   function quiet() { return s.t - s.saidAt > 2.5; }   // 剛接到訊號時不要馬上蓋掉那則訊號的標題
 
-  // 船正前方（同一條直線上、在船上面）有沒有碎片或魔王；能量滿時用軌道炮的寬度判斷
+  // 船正前方（同一條直線上、在船上面）有沒有碎片或魔王（雷射的寬度）
   function aimed(shipY) {
-    var wide = s.en >= EN_MAX ? RAIL_W / 2 : 6, b = s.boss;
+    var wide = 6, b = s.boss;
     if (b && b.on && Math.abs(bossPos().x - s.x) < 54 + wide) return true;
     return s.foes.some(function (f) { return !f.dead && f.y < shipY - 20 && f.y > -10 && Math.abs(f.x - s.x) < rOf(f) + wide; });
+  }
+
+  // 手機的雷射不動用已經存好的軌道炮：只用整發以外多出來的能量（兩發都存滿時雷射不耗能，反正再多也存不下）。
+  //   不然放開手指打雷射，金色的那一發會被慢慢吃掉，等於還是白白浪費。電腦照舊，想射就射。
+  function laserOk() {
+    if (!s.touchMode || s.en >= EN_CAP) return true;
+    return s.en - SHOT_COST >= Math.floor(s.en / EN_MAX) * EN_MAX;
   }
 
   function battleStep(dt, shipY) {
@@ -223,9 +230,13 @@
     //   只在船正前方有目標時才射（2026-12-03 Robert 手機試玩：放開就一直射，子彈用太兇）：
     //   前面空的就不浪費能量；軌道炮也一樣，不會因為放開手指想停一下就白白打掉。電腦按住滑鼠照舊是想射就射。
     var want = s.fire || s.fireKey || (s.touchMode && !touchN() && aimed(shipY)), R = s.rail;
+    // 軌道炮：電腦是能量全滿時按發射；手機只有「手指往上一滑」才打（2026-12-04 Robert：
+    //   光柱加寬後放開手指幾乎都算對準，軌道炮常被白白打掉 → 改成自己決定什麼時候打）
+    var railGo = s.touchMode ? s.flick : (s.fire || s.fireKey);
+    s.flick = false;
     s.cool -= dt;
-    // 能量全滿時按發射＝軌道炮（不是雷射）；蓄力和光柱期間不打雷射
-    if (want && !R && s.en >= EN_MAX) { R = s.rail = { t: 0, x: s.x }; s.en -= EN_MAX; s.railN++; }
+    // 蓄力和光柱期間不打雷射
+    if (railGo && !R && s.en >= EN_MAX) { R = s.rail = { t: 0, x: s.x }; s.en -= EN_MAX; s.railN++; }
     if (R) {
       R.t += dt;
       if (R.t < RAIL_CHARGE) R.x = s.x;   // 蓄力時跟著船，發射那一刻定住
@@ -244,15 +255,15 @@
         s.railClear += cleared;
         if (cleared || hitBoss) s.railHit++;
       } else if (R.t > RAIL_CHARGE + RAIL_SHOW) R = s.rail = null;
-    } else if (want && s.en >= SHOT_COST && s.cool <= 0) {
-      s.cool = SHOT_GAP; s.en -= SHOT_COST; s.fired++; s.shots.push({ x: s.x, y: shipY - 34 });
+    } else if (want && s.en >= SHOT_COST && s.cool <= 0 && laserOk()) {
+      s.cool = SHOT_GAP; if (!(s.touchMode && s.en >= EN_CAP)) s.en -= SHOT_COST; s.fired++; s.shots.push({ x: s.x, y: shipY - 34 });
     }
     s.en = Math.min(EN_CAP, s.en + EN_REGEN * dt);
     if (s.shake > 0) s.shake -= dt;
     cv.style.transform = s.shake > 0 ? 'translate(' + (Math.random() * 6 - 3).toFixed(1) + 'px,' + (Math.random() * 6 - 3).toFixed(1) + 'px)' : '';
     var full = s.en >= EN_MAX && !R;
     // 能量環的說明在開場教學（step 裡 s.ringShown）；這裡只在之後第一次再集滿時提醒一句
-    if (full && s.ringShown && s.railN && !s.railTold && quiet()) { s.railTold = true; say('julian', '能量又滿了。別急著亂打——蓄起來，一發清場。'); }
+    if (full && s.ringShown && s.railN && !s.railTold && quiet()) { s.railTold = true; say('julian', s.touchMode ? '能量又滿了。等碎片排成一排，手指往上一滑——一發清場。' : '能量又滿了。別急著亂打——蓄起來，一發清場。'); }
     if (want && s.en < SHOT_COST && !s.lowShown && quiet()) { s.lowShown = true; say('ginni', TOUCH ? '能量見底了！手指按著先閃開，蓄一下再放開～' : '能量見底了！先閃開，等它回來一點再打～'); }
     if (s.en > 60) s.lowShown = false;
     s.shots.forEach(function (b) { b.y -= 640 * dt; });
@@ -343,7 +354,7 @@
       } else if (b.t >= BOSS_MAX && !b.saidHint && quiet()) {
         // Robert 2026-12-03：魔王要打完才結束，不再時間到自動繞過；拖太久只給提示
         b.saidHint = true;
-        say('julian', '先別亂打，等能量環變金色，一發軌道炮對準它。');
+        say('julian', s.touchMode ? '先別亂打，等能量環變金色，對準它，手指往上一滑。' : '先別亂打，等能量環變金色，一發軌道炮對準它。');
       }
     }
     if (b && !b.on && b.fade > 0) b.fade -= dt;
@@ -640,7 +651,7 @@
       ctx.beginPath(); ctx.arc(s.x, y, r + 7, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, (s.en - EN_MAX) / EN_MAX)); ctx.stroke();
     }
     ctx.restore();
-    if (full) { ctx.font = '12px ' + getComputedStyle(document.body).fontFamily; ctx.textAlign = 'center'; ctx.fillStyle = RAIL_GOLD; ctx.fillText(s.en >= EN_CAP ? '軌道炮就緒 ×2' : '軌道炮就緒', s.x, y + r + (s.en > EN_MAX ? 23 : 16)); }
+    if (full) { ctx.font = '12px ' + getComputedStyle(document.body).fontFamily; ctx.textAlign = 'center'; ctx.fillStyle = RAIL_GOLD; ctx.fillText((s.en >= EN_CAP ? '軌道炮就緒 ×2' : '軌道炮就緒') + (s.touchMode || TOUCH ? ' ↑上滑' : ''), s.x, y + r + (s.en > EN_MAX ? 23 : 16)); }
   }
 
   function loop(ts) {
@@ -1205,7 +1216,8 @@
   }
   battleEntry();
   // 戰艦模式的操作（2026-12-03 Robert 定「停下來，才出手」；同一天先試過左下右下兩顆發射鈕，拇指要分心找鈕，換掉）：
-  //   手機：手指按著＝拖曳移動、蓄能（不射）；放開手指＝船停住、自動開火；能量滿時放開，先打出一發軌道炮。
+  //   手機：手指按著＝拖曳移動、蓄能（不射）；放開手指＝船停住、正前方有目標就打雷射；
+  //     能量滿時手指快速往上一滑＝軌道炮（2026-12-04 改，之前是放開就先打軌道炮，常被浪費）。
   //     單手單指就能玩，左右撇子一樣，畫面上沒有按鈕。拖曳是「相對」的：船照手指移動的距離走，不會跳到手指底下被擋住。
   //     還沒碰過畫面之前不會自己開火（剛起飛、只是在看的人不會被浪費掉能量）。
   //   電腦：照舊，按住滑鼠或 ↑、W 發射，滑鼠移動控制左右。
@@ -1213,13 +1225,20 @@
   var touchDown = {}, drag = null;
   function touchN() { return Object.keys(touchDown).length; }
   function cvX(ev) { var r = cv.getBoundingClientRect(); return (ev.clientX - r.left) * (W / r.width); }
-  function touchReset() { touchDown = {}; drag = null; if (s) s.fire = 0; }
+  function touchReset() { touchDown = {}; drag = null; if (s) { s.fire = 0; s.flick = false; } }
   cv.addEventListener('pointerdown', function (ev) {
     if (!s) return;
     if (ev.pointerType === 'mouse') { if (s.battle) { s.fire = 1; ev.preventDefault(); } return; }
     touchDown[ev.pointerId] = 1;
-    if (s.battle) { s.touchMode = true; drag = { id: ev.pointerId, fx: cvX(ev), sx: s.tx }; }
+    if (s.battle) { s.touchMode = true; drag = newDrag(ev); }
   });
+  function newDrag(ev) { return { id: ev.pointerId, fx: cvX(ev), sx: s.tx, ry: ev.clientY, rt: performance.now() }; }
+  // 往上一滑：0.25 秒內往上移動超過 36px 就算（手指按很久之後再滑也認得）；往下或停太久就重新起算
+  function flickCheck(ev) {
+    var now = performance.now();
+    if (ev.clientY > drag.ry || now - drag.rt > 250) { drag.ry = ev.clientY; drag.rt = now; drag.flicked = false; return; }
+    if (!drag.flicked && drag.ry - ev.clientY > 36) { drag.flicked = true; s.flick = true; }
+  }
   function touchUp(ev) {
     if (ev.pointerType === 'mouse') { if (s) s.fire = 0; return; }
     delete touchDown[ev.pointerId];
@@ -1236,8 +1255,9 @@
     if (s.battle && ev.pointerType !== 'mouse') {
       // 戰艦模式的手指：相對拖曳（移動距離放大 1.3 倍，拇指不用滑太遠）；按著的手指換人時，從新手指接手
       if (!touchDown[ev.pointerId]) return;
-      if (!drag || drag.id !== ev.pointerId) drag = { id: ev.pointerId, fx: cvX(ev), sx: s.tx };
+      if (!drag || drag.id !== ev.pointerId) drag = newDrag(ev);
       s.tx = drag.sx + (cvX(ev) - drag.fx) * 1.3;
+      flickCheck(ev);
       return;
     }
     s.tx = cvX(ev);
