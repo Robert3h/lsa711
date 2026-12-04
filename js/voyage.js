@@ -1172,7 +1172,8 @@
   //   公式改了，`工具/LSA傳訊_AppsScript.gs` 的 score_() 也要一起改。
   var RANK_URL = 'https://script.google.com/macros/s/AKfycbxPF7zOsSah8MmHhBUXHvIFPNYMO0_fBYdG4oM2G9egW3bruhN4yqBLVe8m13TqyZ1t/exec';
   function battleScore(tot) {
-    var b = s.boss, win = s.bossDone === 'win', bt = win ? b.t : 0, acc = s.fired ? s.hits / s.fired : 0;
+    // 秒數取到小數一位：和送給 Apps Script 的一樣，兩邊算出來的總分才不會差 1 分（12/04 實測 1092 vs 1093）
+    var b = s.boss, win = s.bossDone === 'win', bt = win ? Math.round(b.t * 10) / 10 : 0, acc = s.fired ? s.hits / s.fired : 0;
     var parts = [
       ['擊落碎片 ' + tot + ' 個 × 10', tot * 10],
       ['接收訊號 ' + s.got.length + ' 則 × 50', s.got.length * 50],
@@ -1229,9 +1230,21 @@
       var d = { score: '1', name: name, kills: tot, sig: S.got.length, win: S.bossDone === 'win' ? 1 : 0, bt: sc.bt.toFixed(1),
                 fired: S.fired, hits: S.hits, railN: S.railN, railHit: S.railHit, railClear: S.railClear, fullN: S.fullN || 0, total: sc.total };
       FOE_ORDER.forEach(function (k) { d['k_' + k] = S.killBy[k] || 0; });
-      form.hidden = true; list.innerHTML = '<p class="voy-rank-note">登記中……</p>';
+      form.hidden = true; list.innerHTML = '<p class="voy-rank-note">登記中……（Google 那邊有時要 5～10 秒）</p>';
+      // 12/04 Robert 手機實測：Google 忙線（鎖定逾時）時一直停在「登記中」。最多等 25 秒；沒成功就讓讀者再按一次
+      var done = false, again = function (msg) {
+        if (done) return; done = true;
+        form.hidden = false; form.querySelector('button[type=submit]').textContent = '再試一次';
+        list.innerHTML = '<p class="voy-rank-note">' + msg + '</p>';
+      };
+      var timer = setTimeout(function () { again('Google 那邊有點忙，這次沒登記上，可以再按一次～'); }, 25000);
       fetch(RANK_URL, { method: 'POST', body: new URLSearchParams(d) }).then(function (r) { return r.json(); })
-        .then(function (j) { if (j && j.ok && j.id) mine = j.id; load(); }).catch(function () { load(); });
+        .then(function (j) {
+          if (done) return;
+          if (!(j && j.ok && j.id)) throw new Error('not ok');
+          done = true; clearTimeout(timer); mine = j.id; load();
+        })
+        .catch(function () { clearTimeout(timer); again('Google 那邊有點忙，這次沒登記上，可以再按一次～'); });
     });
   }
 
