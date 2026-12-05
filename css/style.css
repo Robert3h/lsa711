@@ -524,6 +524,9 @@ main h2[id] { scroll-margin-top: var(--toc-offset, 52px); }
   margin: 2.4em 0 .75em; padding-top: 1.05em;
   border-top: 1px solid var(--rule);
 }
+/* 小標只在標點、空格處換行（2026-12-05 Robert 手機截圖：「商業賽局的邏／輯，套不進…」斷在詞中間很怪）；
+   整句沒有標點又太長時才退回任意處換行，不會撐破畫面 */
+.prose h2, .prose h3 { word-break: keep-all; overflow-wrap: anywhere; }
 .prose h2::before { content: "✦ "; color: var(--accent); }
 .prose h2.no-star::before { content: none; }   /* 原稿小標本身是 emoji 開頭（💖、🤔）時不再加 ✦，免得兩個符號疊在一起（build_site.render_body 加 class） */
 .prose h3 { font-size: 1.12em; line-height: 1.5; margin: 2em 0 .7em; }
