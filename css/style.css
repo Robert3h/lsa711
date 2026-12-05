@@ -528,6 +528,10 @@ main h2[id] { scroll-margin-top: var(--toc-offset, 52px); }
    整句沒有標點又太長時才退回任意處換行，不會撐破畫面 */
 .prose h2, .prose h3 { word-break: keep-all; overflow-wrap: anywhere; }
 .prose h2::before { content: "✦ "; color: var(--accent); }
+/* English Note（2026-12-05）：中文內文最後的英文摘要。字小一階、次要顏色，中文讀者自然略過，外國讀者滑到底就看得到 */
+.en-note { margin: 2.4em 0 0; padding-top: 1.05em; border-top: 1px solid var(--rule); font-size: .92em; line-height: 1.7; color: var(--muted); }
+.en-note .log { margin: 0 0 .6em; }
+.en-note p + p { margin-top: .8em; }
 .prose h2.no-star::before { content: none; }   /* 原稿小標本身是 emoji 開頭（💖、🤔）時不再加 ✦，免得兩個符號疊在一起（build_site.render_body 加 class） */
 .prose h3 { font-size: 1.12em; line-height: 1.5; margin: 2em 0 .7em; }
 .prose hr { border: 0; border-top: 1px solid var(--rule); margin: 2em 0; }
