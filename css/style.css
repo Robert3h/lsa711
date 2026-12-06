@@ -2091,3 +2091,7 @@ button.cal-day.off .cal-dots { display: none; }   /* 圓點都被篩掉時不佔
 .gates-next { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: center; margin: 18px 0 10px; padding: 10px; border: 1px solid var(--rule); border-left: 3px solid var(--data); border-radius: 8px; color: inherit; text-decoration: none; }
 .gates-next b { display: block; margin-top: 2px; color: var(--accent); }
 .gates-next:hover b, .gates-next:focus-visible b { text-decoration: underline; }
+
+/* 觀點聲明（2026-12-06）：文章正文最後的聲明字小一階、退後；頁尾的聲明每一頁都有，用一般字色讓它比隱私說明顯眼一點 */
+.prose .disclaimer { margin-top: 2em; font-size: 0.85rem; color: var(--muted); }
+.site-footer .disclaimer { margin-top: 10px; color: var(--ink); font-size: 0.85rem; }
