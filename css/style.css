@@ -2095,3 +2095,20 @@ button.cal-day.off .cal-dots { display: none; }   /* 圓點都被篩掉時不佔
 /* 觀點聲明（2026-12-06）：文章正文最後的聲明字小一階、退後；頁尾的聲明每一頁都有，用一般字色讓它比隱私說明顯眼一點 */
 .prose .disclaimer { margin-top: 2em; font-size: 0.85rem; color: var(--muted); }
 .site-footer .disclaimer { margin-top: 10px; color: var(--ink); font-size: 0.85rem; }
+/* 維修日誌「依主題看」＋清單／月曆（2026-12-07，參考 market_weather 的維修紀錄分類）：
+   篩選卡和全部傳訊同一套（.arc-browse、.arc-filter 膠囊、.arc-view 分頁、傳訊月曆的格子），這裡只補圖示和月曆的單一顏色 */
+.lb-browse { margin: 28px 0 0; }
+.lb-browse[hidden] { display: none; }
+.lb-browse .arc-filter { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; }
+.lb-ti { width: 20px; height: 20px; flex: none; }
+.arc-filter[aria-pressed="true"] .lb-ti { --accent: var(--on-accent); }   /* 橘底按鈕上的橘色重點改成和字同色，才看得見 */
+.mx-ico { display: inline-flex; vertical-align: -3px; margin-right: 6px; color: var(--muted); }
+.mx-ico .lb-ti { width: 16px; height: 16px; }
+.lb-cal { margin-top: 24px; }
+.lb-cal .cal-bar i, .lb-cal .cal-dots i { background: var(--accent); }
+.lb-cal .cal-picked .mx-list { grid-template-columns: minmax(0, 1fr); margin-top: 10px; }
+.lb-listview[hidden], .lb-cal[hidden] { display: none; }
+/* 清單／月曆分頁：全部傳訊的分頁樣式寫在星海圖程式產生的 <style>，維修日誌頁沒有，照抄一份（同樣的長相） */
+.lb-browse .arc-view { display: flex; gap: 4px; margin: 10px 0 0; border-bottom: 1px solid var(--rule); }
+.lb-browse .arc-view button { font: inherit; font-size: 1rem; color: var(--muted); background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; padding: 10px 16px; min-height: 44px; cursor: pointer; }
+.lb-browse .arc-view button[aria-pressed="true"] { color: var(--ink); font-weight: 700; border-bottom-color: var(--accent); }
