@@ -1,17 +1,20 @@
 // 維修日誌「依主題看」＋清單／月曆（2026-12-07，Robert：「把維修與升級紀錄的篩選器，可以直接全局操控列表 view、年月曆 view」）
 // 主題按鈕管兩種看法：清單只留那一類的卡（沒有卡的初衷整段收起來），月曆只算那一類（每月幾次、哪幾天有、最新是哪天）。
 // 卡片和格子由 工具/logbook_page.py 產生；這裡只負責點選。月曆列出的卡片從清單複製，內容和清單一模一樣。
-// 網址：#calendar、#calendar-game、#list-game 會回到同一個畫面；點清單裡的 #mx-…、#read 這類錨點時，自動回到「全部＋清單」。
+// 2026-12-08 加第三種看法「比例」（甜甜圈＋圖例）：點扇形或圖例＝選那個主題（再點一次回到全部），月曆的月份細條照主題上色。
+// 網址：#calendar、#calendar-game、#list-game、#stats 會回到同一個畫面；點清單裡的 #mx-…、#read 這類錨點時，自動回到「全部＋清單」。
 (function () {
   var box = document.querySelector('.lb-browse');
   if (!box) return;
   var pills = box.querySelectorAll('.arc-filter'), tabs = box.querySelectorAll('.arc-view button');
-  var list = document.querySelector('.lb-listview'), cal = document.querySelector('.lb-cal');
+  var list = document.querySelector('.lb-listview'), cal = document.querySelector('.lb-cal'), st = document.querySelector('.lb-stats');
+  var slices = st ? st.querySelectorAll('path[data-t]') : [], legend = st ? st.querySelectorAll('.lb-lg[data-t]') : [], tip = st && st.querySelector('.lb-tip');
   var items = list.querySelectorAll('.mx-list > li');
   var tiles = cal.querySelectorAll('.cal-mo[data-ym]'), months = cal.querySelectorAll('.cal-month');
   var days = cal.querySelectorAll('.cal-day.has'), head = cal.querySelector('.cal-pick-h'), out = cal.querySelector('.cal-picked ul');
   var topic = '', view = 'list', newest = '';
   var keys = [].map.call(pills, function (b) { return b.dataset.t; });
+  var TOPICS = keys.filter(Boolean);
 
   function ok(li) { return !topic || li.dataset.t === topic; }
 
@@ -25,17 +28,21 @@
 
   // 照目前的主題重算月曆：月份格子的次數和細條、哪幾天可以點、最新那天
   function recount() {
-    var perM = {}, perD = {}, top = 1;
+    var perM = {}, perD = {}, perT = {}, top = 1;
     items.forEach(function (li) {
       if (!ok(li)) return;
-      var d = li.dataset.date;
-      perM[d.slice(0, 7)] = (perM[d.slice(0, 7)] || 0) + 1; perD[d] = (perD[d] || 0) + 1;
+      var d = li.dataset.date, ym = d.slice(0, 7), t = li.dataset.t;
+      perM[ym] = (perM[ym] || 0) + 1; perD[d] = (perD[d] || 0) + 1;
+      perT[ym] = perT[ym] || {}; perT[ym][t] = (perT[ym][t] || 0) + 1;
     });
     for (var k in perM) if (perM[k] > top) top = perM[k];
     tiles.forEach(function (t) {
       var n = perM[t.dataset.ym] || 0, p = t.dataset.ym.split('-');
       t.querySelector('.cal-n').textContent = n;
-      t.querySelector('.cal-bar i').style.width = (n / top * 100) + '%';
+      var bar = t.querySelector('.cal-bar'), m = perT[t.dataset.ym] || {};
+      bar.innerHTML = TOPICS.concat('care').filter(function (k) { return m[k]; }).map(function (k) {
+        return '<i style="width:' + (m[k] / top * 100) + '%;--tc:var(--t-' + k + ')"></i>';
+      }).join('');
       t.classList.toggle('zero', !n); t.disabled = !n;
       t.setAttribute('aria-label', p[0] + ' 年 ' + +p[1] + ' 月，改裝 ' + n + ' 次');
     });
@@ -85,19 +92,21 @@
   function startCal() { recount(); if (newest) { showMonth(newest.slice(0, 7)); showDay(newest); } else showDay(''); }
 
   function hash() {
-    var h = (view === 'cal' ? 'calendar' : topic ? 'list' : '') + (topic ? '-' + topic : '');
+    var h = (view === 'cal' ? 'calendar' : view === 'stats' ? 'stats' : topic ? 'list' : '') + (topic ? '-' + topic : '');
     history.replaceState(null, '', location.pathname + location.search + (h ? '#' + h : ''));
   }
   function setTopic(t, push) {
     topic = t;
     pills.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.t === t)); });
+    legend.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.t === t)); });
+    slices.forEach(function (s) { s.classList.toggle('dim', !!t && s.dataset.t !== t); });
     filterList(); startCal();
     if (view === 'cal') flash();
     if (push) hash();
   }
   function setView(v, push) {
     view = v;
-    list.hidden = v !== 'list'; cal.hidden = v !== 'cal';
+    list.hidden = v !== 'list'; cal.hidden = v !== 'cal'; if (st) st.hidden = v !== 'stats';
     tabs.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.view === v)); });
     if (v === 'cal') flash();
     if (push) hash();
@@ -109,13 +118,25 @@
     t.addEventListener('click', function () { showMonth(t.dataset.ym); showDay(lastDayOf(t.dataset.ym)); flash(); });
   });
   days.forEach(function (b) { b.addEventListener('click', function () { showDay(b.dataset.date); }); });
+  // 比例：點扇形或圖例選主題，再點一次回到全部；滑過扇形顯示名稱、次數、百分比
+  function pick(t) { setTopic(topic === t ? '' : t, true); }
+  legend.forEach(function (b) { b.addEventListener('click', function () { pick(b.dataset.t); }); });
+  slices.forEach(function (s) {
+    if (s.dataset.t !== 'care') s.addEventListener('click', function () { pick(s.dataset.t); });
+    s.addEventListener('pointermove', function (e) {
+      var r = st.getBoundingClientRect();
+      tip.textContent = s.dataset.tip; tip.hidden = false;
+      tip.style.left = (e.clientX - r.left + 14) + 'px'; tip.style.top = (e.clientY - r.top + 14) + 'px';
+    });
+    s.addEventListener('pointerleave', function () { tip.hidden = true; });
+  });
 
   // 從網址還原；錨點指到清單裡被藏起來的東西（例：首頁最新消息連到 #mx-1204-06）時，回到「全部＋清單」再讓瀏覽器跳過去
   function fromHash() {
-    var h = decodeURIComponent(location.hash.slice(1)), m = /^(calendar|list)(?:-(\w+))?$/.exec(h);
+    var h = decodeURIComponent(location.hash.slice(1)), m = /^(calendar|list|stats)(?:-(\w+))?$/.exec(h);
     if (m) {
       setTopic(keys.indexOf(m[2] || '') >= 0 ? (m[2] || '') : '', false);
-      setView(m[1] === 'calendar' ? 'cal' : 'list', false);
+      setView(m[1] === 'calendar' ? 'cal' : m[1] === 'stats' ? 'stats' : 'list', false);
       return;
     }
     var el = h && document.getElementById(h);

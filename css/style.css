@@ -2112,3 +2112,68 @@ button.cal-day.off .cal-dots { display: none; }   /* 圓點都被篩掉時不佔
 .lb-browse .arc-view { display: flex; gap: 4px; margin: 10px 0 0; border-bottom: 1px solid var(--rule); }
 .lb-browse .arc-view button { font: inherit; font-size: 1rem; color: var(--muted); background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; padding: 10px 16px; min-height: 44px; cursor: pointer; }
 .lb-browse .arc-view button[aria-pressed="true"] { color: var(--ink); font-weight: 700; border-bottom-color: var(--accent); }
+
+/* 維修日誌「比例」＋月份細條照主題上色（2026-12-08）：主題色深淺色各一組，跑過色盲檢查（相鄰兩塊、甜甜圈頭尾相接都分得開）。
+   不用橘色：橘色在全站代表「可以點」。淺色裡水綠、黃、粉紅對白底不到 3:1，所以圖例一定寫出名稱、次數、百分比。 */
+:root, :root[data-theme="dark"] { --t-ux: #3987e5; --t-media: #199e70; --t-search: #c98500; --t-nav: #d55181; --t-game: #9085e9; --t-talk: #0ca30c; --t-care: #5f6368; }
+:root[data-theme="light"] { --t-ux: #2a78d6; --t-media: #1baf7a; --t-search: #eda100; --t-nav: #e87ba4; --t-game: #6250d6; --t-talk: #008300; --t-care: #a2a6aa; }
+.lb-sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--tc); flex: none; }
+.lb-browse .arc-filter[aria-pressed="true"] .lb-sw { box-shadow: 0 0 0 1.5px var(--on-accent); }
+.lb-cal .cal-bar { gap: 2px; }
+.lb-cal .cal-bar i { background: var(--tc, var(--accent)); }
+.lb-stats { position: relative; margin-top: 24px; display: grid; gap: 20px 40px; align-items: center; }
+@media (min-width: 700px) { .lb-stats { grid-template-columns: 260px minmax(0, 1fr); } }
+.lb-stats[hidden] { display: none; }
+.lb-donut { margin: 0; text-align: center; }
+.lb-donut svg { display: block; width: 100%; max-width: 260px; height: auto; margin: 0 auto; }
+.lb-donut path { stroke: var(--bg); stroke-width: 2; cursor: pointer; transition: opacity .2s; }
+.lb-donut path[data-t="care"] { cursor: default; }
+.lb-donut path.dim { opacity: .22; }
+.lb-donut-n { font-size: 40px; font-weight: 800; fill: var(--ink); text-anchor: middle; }
+.lb-donut-u { font-size: 14px; fill: var(--muted); text-anchor: middle; }
+.lb-donut figcaption { margin-top: 8px; color: var(--muted); }
+.lb-legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.lb-lg { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 6px 12px; font: inherit; color: var(--ink);
+  background: none; border: 1px solid var(--rule); border-radius: 4px; text-align: left; cursor: pointer; }
+.lb-lg:hover, .lb-lg:focus-visible { border-color: var(--accent); }
+.lb-lg[aria-pressed="true"] { border-color: var(--accent); background: var(--surface); }
+.lb-lg.care { cursor: default; border-style: dashed; color: var(--muted); }
+.lb-lg-n { flex: 1; }
+.lb-lg .log { color: var(--muted); }
+.lb-lg .lb-ti { width: 18px; height: 18px; }
+.lb-tip { position: absolute; z-index: 2; margin: 0; padding: 6px 10px; background: var(--surface); border: 1px solid var(--rule); border-radius: 4px;
+  pointer-events: none; white-space: nowrap; font-size: .85rem; color: var(--ink); }
+.lb-tip[hidden] { display: none; }
+.lb-browse .arc-filters { gap: 6px; }
+.lb-browse .arc-filter { padding: 6px 11px; gap: 5px; }   /* 多了主題色點，電腦上 7 顆還是排一行 */
+.lb-cal .cal-bar { gap: 1px; }
+
+/* 工作頁「30 秒認識我」（2026-12-08）：分頁長相和維修日誌一樣；證據用 Tron 青（紀錄資料），橘色只給能點的連結。四張卡等高、連結對齊底部。 */
+.vm .arc-view { display: flex; gap: 4px; margin: 6px 0 0; border-bottom: 1px solid var(--rule); }
+.vm .arc-view button { font: inherit; font-size: 1rem; color: var(--muted); background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; padding: 10px 16px; min-height: 44px; cursor: pointer; }
+.vm .arc-view button[aria-pressed="true"] { color: var(--ink); font-weight: 700; border-bottom-color: var(--accent); }
+.vm .arc-view[hidden], .vm [data-panel][hidden] { display: none; }
+.vm-pitch { max-width: 46rem; margin-top: 18px; }
+.vm-pitch p { line-height: 1.85; margin: 0 0 12px; }
+.vm-pitch .vm-core { margin-top: 18px; padding: 6px 0 6px 14px; border-left: 3px solid var(--data); font-weight: 700; }
+.vm-map { margin-top: 18px; }
+.vm-cards { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 14px; }
+@media (min-width: 760px) { .vm-cards { grid-template-columns: repeat(2, 1fr); } }
+.vm-card { display: flex; flex-direction: column; padding: 16px 18px; border: 1px solid var(--rule); border-radius: 4px; }
+.vm-card .log { margin: 0; }
+.vm-card h3 { margin: 2px 0 12px; font-size: 1.12rem; }
+.vm-card dl { margin: 0 0 12px; display: grid; gap: 10px; }
+.vm-card dt { font-size: .8rem; color: var(--muted); }
+.vm-card dd { margin: 2px 0 0; }
+.vm-card .vm-ev dd { color: var(--data); font-weight: 700; }
+.vm-card a { margin-top: auto; display: inline-flex; align-items: center; min-height: 44px; }
+
+/* 能力地圖的航線（2026-12-08 Robert：「加上淡淡的分隔線，有點類似機票的航點與虛線，把四欄垂直串起來……偷偷放入我喜歡的世界觀與 UI」）：
+   每一欄是一個航點（空心圈），中間用淡淡的虛線連起來；最後的「成果」是目的地，實心青色。 */
+.vm-card dl { gap: 14px; }
+.vm-card dl > div { position: relative; padding-left: 24px; }
+.vm-card dl > div::before { content: ""; position: absolute; left: 2px; top: 5px; width: 10px; height: 10px; box-sizing: border-box; border-radius: 50%;
+  border: 1.5px solid var(--muted); background: var(--bg); z-index: 1; }
+.vm-card dl > div:not(:last-child)::after { content: ""; position: absolute; left: 6.25px; top: 15px; bottom: -19px;
+  border-left: 1.5px dashed color-mix(in srgb, var(--muted) 55%, transparent); }
+.vm-card dl > .vm-ev::before { background: var(--data); border-color: var(--data); box-shadow: 0 0 0 3px color-mix(in srgb, var(--data) 22%, transparent); }
