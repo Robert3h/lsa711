@@ -9,6 +9,7 @@
   var pills = box.querySelectorAll('.arc-filter'), tabs = box.querySelectorAll('.arc-view button');
   var list = document.querySelector('.lb-listview'), cal = document.querySelector('.lb-cal'), st = document.querySelector('.lb-stats');
   var slices = st ? st.querySelectorAll('path[data-t]') : [], legend = st ? st.querySelectorAll('.lb-lg[data-t]') : [], tip = st && st.querySelector('.lb-tip');
+  var sHead = st && st.querySelector('.lb-pick-h'), sOut = st && st.querySelector('.lb-stats-picked ul'), sHint = sHead && sHead.textContent;
   var items = list.querySelectorAll('.mx-list > li');
   var tiles = cal.querySelectorAll('.cal-mo[data-ym]'), months = cal.querySelectorAll('.cal-month');
   var days = cal.querySelectorAll('.cal-day.has'), head = cal.querySelector('.cal-pick-h'), out = cal.querySelector('.cal-picked ul');
@@ -100,6 +101,7 @@
     pills.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.t === t)); });
     legend.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.t === t)); });
     slices.forEach(function (s) { s.classList.toggle('dim', !!t && s.dataset.t !== t); });
+    if (sOut) statsList();
     filterList(); startCal();
     if (view === 'cal') flash();
     if (push) hash();
@@ -118,6 +120,21 @@
     t.addEventListener('click', function () { showMonth(t.dataset.ym); showDay(lastDayOf(t.dataset.ym)); flash(); });
   });
   days.forEach(function (b) { b.addEventListener('click', function () { showDay(b.dataset.date); }); });
+  // 比例畫面也列出卡片（2026-12-08 Robert：「圓餅圖似乎不會連動所有的卡片」）：選了主題就在圖下面列出那一類，新到舊；和月曆點日子列卡片同一招
+  function statsList() {
+    sOut.innerHTML = '';
+    if (!topic) { sHead.textContent = sHint; return; }
+    var picked = [].filter.call(items, function (li) { return li.dataset.t === topic; })
+      .sort(function (a, b) { return a.dataset.date < b.dataset.date ? 1 : -1; });
+    picked.forEach(function (li) {
+      var c = li.cloneNode(true);
+      c.hidden = false;
+      c.querySelectorAll('[id]').forEach(function (e) { e.removeAttribute('id'); });
+      sOut.appendChild(c);
+    });
+    var lg = st.querySelector('.lb-lg[data-t="' + topic + '"] .lb-lg-n');
+    sHead.textContent = (lg ? lg.textContent : '') + ' · ' + picked.length + ' 次改裝（新到舊）';
+  }
   // 比例：點扇形或圖例選主題，再點一次回到全部；滑過扇形顯示名稱、次數、百分比
   function pick(t) { setTopic(topic === t ? '' : t, true); }
   legend.forEach(function (b) { b.addEventListener('click', function () { pick(b.dataset.t); }); });
