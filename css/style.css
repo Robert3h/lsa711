@@ -248,18 +248,20 @@ a[target="_blank"]::after { content: " ↗"; font-size: 0.85em; }
 .gate:hover .route-code--to, .gate:focus-within .route-code--to { color: var(--accent); }  /* 跟 h2 同一條 hover 規則，維持「橘色只代表可以點」 */
 
 /* 飛船飛過去：借用文章頁閱讀進度條本來就在用的那艘船（.toc-ship），同一個意象——那邊代表讀到哪裡，這裡代表飛去哪裡 */
-.route-path { flex: 1 1 auto; position: relative; height: 14px; }
-.route-path::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px dashed var(--rule); }
+.route-path { flex: 1 1 auto; position: relative; height: 30px; }
+/* 2026-12-08 改成往上凸的對稱弧（Robert：「像上凸的圓弧與粗一些」），和工作頁 .vm-arc 同一條；線比 .vm-arc 粗一點，首頁的票比較大 */
+.route-arc { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.route-arc path { fill: none; stroke: color-mix(in srgb, var(--muted) 75%, transparent); stroke-width: 2.25; stroke-dasharray: 5 6; stroke-linecap: round; }
 .route-ship {
   /* 2026-11-16 改：Robert 覺得飛得不夠遠。改成飛船停在接近 TO 那端（快抵達的感覺），
-     起點拉到路徑左邊，整段飛行距離拉長（原本只飛自己機身寬度的 0.8 倍，現在飛 6 倍） */
-  position: absolute; top: 50%; left: 92%; width: 34px; height: auto; transform: translate(-100%, -50%);
+     起點拉到路徑左邊，整段飛行距離拉長。2026-12-08 改成停在弧頂、從左邊飛進來 */
+  position: absolute; top: 10px; left: 50%; width: 34px; height: auto; transform: translate(-50%, -50%);   /* 停在弧頂（12-08 起） */
   animation: ship-fly 1.3s cubic-bezier(.2, .7, .2, 1) backwards; animation-delay: .3s;
 }
 .gate-lsa .route-ship { animation-delay: .45s; }  /* 第二張卡晚一點出發，兩艘船不會同時到，比較自然，跟 gate-focus 的做法一樣 */
 @keyframes ship-fly {
-  from { transform: translate(-700%, -50%); opacity: 0; }
-  to   { transform: translate(-100%, -50%); opacity: 1; }
+  from { transform: translate(-450%, -50%); opacity: 0; }
+  to   { transform: translate(-50%, -50%); opacity: 1; }
 }
 :root[data-theme="light"] .route-ship { filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, .35)); }   /* 白色機身在白底上要有一點影子才看得到，跟 .toc-ship 同一招 */
 
@@ -282,7 +284,7 @@ a[target="_blank"]::after { content: " ↗"; font-size: 0.85em; }
 .gate-stats { position: relative; z-index: 2; margin: 0 0 14px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .route-ship { animation: none; transform: translate(-100%, -50%); }
+  .route-ship { animation: none; transform: translate(-50%, -50%); }
 }
 
 .motto { margin: 28px 0 0; color: var(--muted); font-size: 0.95rem; }
