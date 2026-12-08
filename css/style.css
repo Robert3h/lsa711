@@ -2177,3 +2177,39 @@ button.cal-day.off .cal-dots { display: none; }   /* 圓點都被篩掉時不佔
 .vm-card dl > div:not(:last-child)::after { content: ""; position: absolute; left: 6.25px; top: 15px; bottom: -19px;
   border-left: 1.5px dashed color-mix(in srgb, var(--muted) 55%, transparent); }
 .vm-card dl > .vm-ev::before { background: var(--data); border-color: var(--data); box-shadow: 0 0 0 3px color-mix(in srgb, var(--data) 22%, transparent); }
+.lb-stats-picked { grid-column: 1 / -1; }
+.lb-stats-picked .mx-list { grid-template-columns: minmax(0, 1fr); margin-top: 10px; }
+
+/* 登機證票根（2026-12-08）：能力地圖卡＝標題＋FROM→TO，下面虛線撕線、左右半圓缺口；CASE 卡只在圖和標題之間撕一條線。缺口用頁面底色畫，看起來像被打掉。 */
+.vm-stub { position: relative; display: flex; align-items: flex-end; gap: 12px; margin: 0 -18px 16px; padding: 0 18px 14px;
+  border-bottom: 1.5px dashed color-mix(in srgb, var(--muted) 55%, transparent); }
+.vm-stub span:not(.vm-path) { display: flex; flex-direction: column; line-height: 1.2; }
+.vm-stub span:last-child { text-align: right; align-items: flex-end; }
+.vm-stub small { font-size: .75rem; color: var(--muted); letter-spacing: .08em; }
+.vm-stub b { font-size: 1.15rem; color: var(--ink); letter-spacing: .04em; white-space: nowrap; }
+.vm-path { flex: 1; position: relative; height: 18px; margin-bottom: 2px; }
+.vm-path::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1.5px dotted color-mix(in srgb, var(--muted) 70%, transparent); }
+.vm-plane { position: absolute; left: 50%; top: 0; width: 18px; height: 18px; margin-left: -9px; fill: var(--data); background: var(--bg); padding: 0 3px; box-sizing: content-box; }
+.vm-stub::before, .vm-stub::after, .case-card-title::before, .case-card-title::after { content: ""; position: absolute; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--bg); border: 1px solid var(--rule); box-sizing: border-box; }
+.vm-stub::before { left: -9px; bottom: -9px; clip-path: inset(0 0 0 50%); }
+.vm-stub::after { right: -9px; bottom: -9px; clip-path: inset(0 50% 0 0); }
+.vm-card { position: relative; }
+.case-card-title { position: relative; margin-top: 16px; padding-top: 14px; border-top: 1.5px dashed color-mix(in srgb, var(--muted) 55%, transparent); }
+.case-card-title::before { left: -27px; top: -9px; clip-path: inset(0 0 0 50%); }
+.case-card-title::after { right: -27px; top: -9px; clip-path: inset(0 50% 0 0); }
+.vm-card .vm-stub { margin: 0 -18px 16px; }   /* .vm-card .log 會把 margin 歸零，這裡要寫得比它具體，撕線才會碰到卡片兩邊 */
+.vm-plane { width: 20px; height: 20px; margin-left: -10px; }
+.case-card-title { margin-left: -18px; margin-right: -18px; padding-left: 18px; padding-right: 18px; }   /* 撕線拉到卡片兩邊 */
+.case-card-title::before { left: -9px; }
+.case-card-title::after { right: -9px; }
+@media (min-width: 760px) { .case-cards .case-art { min-height: 172px; box-sizing: border-box; } }   /* 兩張 CASE 的圖一樣高，撕線才會對齊 */
+/* 航線弧＋星羽號（2026-12-08）：取代點線＋小飛機 */
+.vm-path { height: 28px; margin-bottom: 4px; }
+.vm-path::before { content: none; }
+.vm-arc { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.vm-arc path { fill: none; stroke: color-mix(in srgb, var(--muted) 75%, transparent); stroke-width: 1.5; stroke-dasharray: 4 5; }
+.vm-ship { position: absolute; left: 50%; top: 8px; width: 44px; height: 12px; transform: translate(-50%, -50%); }
+:root[data-theme="light"] .vm-ship { filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, .35)); }   /* 白色機身在白底上要有影子，和 .toc-ship 同一招 */
+.vm-card { background: var(--surface); }   /* 和 CASE 卡同一個底色（Robert：淺色下要有存在感）；缺口照樣用頁面底色，像被打掉 */
+.vm-card dl > div::before { background: var(--surface); }   /* 航點空心圈跟著卡片底色 */
