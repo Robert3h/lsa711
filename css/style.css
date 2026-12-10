@@ -2572,3 +2572,17 @@ html.pp-lock, html.pp-lock body { overflow: hidden; }
 }
 @media (max-width: 759px) { .passport .pp-spread > .pp-across { display: none; } }   /* 手機一次一頁，橫跨兩頁的星羽號沒有地方放；飛入動畫那條規則把它又打開了，會疊在每一頁同一個位置（12/10 晚發現） */
 .passport.pp-fit .pp-page > * { flex-shrink: 0; }   /* 固定頁高後，合照帶這種自己有高度的區塊不要被壓扁；放不下就整段搬到下一頁 */
+/* 封面翻開方向改回符合物理（12/10 晚 Robert：「一般來說會是右邊比較高，左邊連著裝訂邊的會比較矮」）：
+   封面以左邊裝訂線為軸，右邊朝讀者抬起來（離眼睛近＝看起來較高）；視角放在書的右前方，抬起的封面右緣會往左偏，後面那疊紙邊從縫裡露出來 */
+.pp-solo { perspective: 1300px; perspective-origin: 165% 50%; }
+.pp-solo > .pp-cover:not(.pp-back) { transform: rotateY(-16deg); box-shadow: 18px 10px 26px rgba(0, 0, 0, .35); }
+.pp-solo > .pp-cover:not(.pp-back):hover, .pp-solo > .pp-cover:not(.pp-back):focus-visible { transform: rotateY(-24deg); }
+@keyframes pp-ajar { 0% { transform: none; } 55% { transform: rotateY(-28deg); } 100% { transform: rotateY(-16deg); } }
+.pp-peek { transform: none; }
+@media (max-width: 759px) { .pp-solo > .pp-cover:not(.pp-back) { transform: none; box-shadow: none; } }
+/* 開的幅度調小：靜止時右邊高約 8%、露出一條紙邊；滑鼠移上去再開一點 */
+.pp-solo { perspective: 1000px; perspective-origin: 100% 50%; }
+.pp-solo > .pp-cover:not(.pp-back) { transform: rotateY(-12deg); box-shadow: 10px 8px 22px rgba(0, 0, 0, .32); }
+.pp-solo > .pp-cover:not(.pp-back):hover, .pp-solo > .pp-cover:not(.pp-back):focus-visible { transform: rotateY(-20deg); }
+@keyframes pp-ajar { 0% { transform: none; } 55% { transform: rotateY(-26deg); } 100% { transform: rotateY(-12deg); } }
+.pp-peek { transform: translateX(4px); }
