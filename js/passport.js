@@ -10,8 +10,17 @@
   var en = document.documentElement.lang === 'en', nextLabel = next.getAttribute('aria-label'), atEnd = false;
   function units() { return box.querySelectorAll(phone.matches ? '.pp-page' : '.pp-spread'); }
   function index() { return Math.round(track.scrollLeft / track.clientWidth); }
+  // 蓋章動畫（2026-12-10 Robert：只放紀念版）：第一次翻到的那一頁（電腦是那一組攤開頁），章一枚一枚蓋下去；系統設定減少動態時不播
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function stamp(i) {
+    if (box.dataset.ed !== 'special' || calm.matches) return;
+    var u = units()[i]; if (!u) return;
+    var list = [].filter.call(u.querySelectorAll('.pp-stamp'), function (s) { return !s.classList.contains('pp-stamped'); });
+    list.forEach(function (s, k) { s.style.animationDelay = (0.25 + k * 0.22) + 's'; s.classList.add('pp-stamped'); });
+  }
   function update() {
     var n = units().length, i = Math.min(index(), n - 1);
+    stamp(i);
     count.textContent = (i + 1) + ' / ' + n;
     prev.disabled = i <= 0;
     atEnd = i >= n - 1;
@@ -37,6 +46,7 @@
   var ed = box.querySelector('.pp-ed'), KEY = 'lsa711-passport-ed'   // 12/10 改名：預設改一般版後，舊的存檔不沿用;
   function setEd(v) {
     box.dataset.ed = v;
+    if (v === 'special') setTimeout(function () { stamp(Math.min(index(), units().length - 1)); }, 30);
     ed.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.ed === v)); });
   }
   if (ed) {
@@ -50,14 +60,14 @@
   var ginni = box.querySelector('.pp-ginni');
   function hint() {
     if (!ginni || box.dataset.ed !== 'std') return;
-    try { if (sessionStorage.getItem('lsa711-pp-hint')) return; sessionStorage.setItem('lsa711-pp-hint', '1'); } catch (e) {}
+    try { if (sessionStorage.getItem('lsa711-pp-hint')) return; } catch (e) {}   // 12/10 改：只有按 ✕ 才記住，重新整理也會再出來
     ginni.hidden = false;
   }
   if (ginni) {
     ginni.querySelector('.pp-try').addEventListener('click', function () {
       setEd('special'); try { sessionStorage.setItem(KEY, 'special'); } catch (e) {} ginni.hidden = true; rewind();
     });
-    ginni.querySelector('.pp-x').addEventListener('click', function () { ginni.hidden = true; });
+    ginni.querySelector('.pp-x').addEventListener('click', function () { ginni.hidden = true; try { sessionStorage.setItem('lsa711-pp-hint', '1'); } catch (e) {} });
   }
   // 全螢幕（2026-12-10 Robert：「希望可以有全螢幕的功能，比較有沉靜感」）：
   //   支援的瀏覽器用真的全螢幕；iPhone 的 Safari 不支援，就用 .pp-full 把護照鋪滿整個畫面，看起來一樣。

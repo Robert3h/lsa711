@@ -2498,3 +2498,15 @@ html.pp-lock, html.pp-lock body { overflow: hidden; }
 /* 手機：子琦的提示浮在下方按鈕列上面，不被蓋住 */
 @media (max-width: 759px) { .pp-ginni { position: sticky; bottom: 118px; z-index: 5; } }
 .pp-nav .pp-ed button { width: auto; height: auto; min-height: 34px; padding: 4px 14px; border: 0; border-radius: 999px; }   /* 版本鈕不要套到圓形翻頁鈕的樣子 */
+
+/* 蓋章動畫（12/10，只有紀念版）：章從稍大、稍淡「咚」一下落到定位，邊緣暈開一點墨色。角度改用變數，動畫才不會把原本的傾斜蓋掉 */
+.pp-stamp { --r: -8deg; transform: rotate(var(--r)); }
+.pp-write { --r: 6deg; } .pp-note { --r: -4deg; } .pp-pending { --r: 5deg; }
+.pp-flip-front .pp-stamp, .pp-visa .pp-stamp, .pp-special .pp-stamp { transform: rotate(var(--r)); }
+.passport[data-ed="special"] .pp-stamp.pp-stamped { animation: pp-stamp .45s cubic-bezier(.2, .8, .3, 1) both; }
+@keyframes pp-stamp {
+  0% { opacity: 0; transform: rotate(var(--r)) scale(1.7); }
+  60% { opacity: 1; transform: rotate(var(--r)) scale(.94); box-shadow: 0 0 0 6px color-mix(in srgb, var(--stc) 28%, transparent); }
+  100% { opacity: 1; transform: rotate(var(--r)) scale(1); box-shadow: 0 0 0 0 transparent; }
+}
+@media (prefers-reduced-motion: reduce) { .passport[data-ed="special"] .pp-stamp.pp-stamped { animation: none; } }
