@@ -17,6 +17,7 @@
     atEnd = i >= n - 1;
     next.textContent = atEnd ? '↺' : '→';
     next.setAttribute('aria-label', atEnd ? (en ? 'Back to the cover' : '回到封面') : nextLabel);
+    if (atEnd) hint();
   }
   function go(d) { track.scrollBy({ left: d * track.clientWidth, behavior: 'smooth' }); }
   prev.addEventListener('click', function () { go(-1); });
@@ -33,7 +34,7 @@
   track.addEventListener('scroll', function () { clearTimeout(t); t = setTimeout(update, 80); });
   window.addEventListener('resize', update);
   // 一般版／紀念版（2026-12-10）：記在讀者自己的瀏覽器（localStorage），網站不收任何資料
-  var ed = box.querySelector('.pp-ed'), KEY = 'lsa711-passport-edition';
+  var ed = box.querySelector('.pp-ed'), KEY = 'lsa711-passport-ed'   // 12/10 改名：預設改一般版後，舊的存檔不沿用;
   function setEd(v) {
     box.dataset.ed = v;
     ed.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.ed === v)); });
@@ -45,6 +46,46 @@
     });
     ed.hidden = false;
   }
+  // 讀到最後一頁、還在一般版：子琦跳出來提示可以看看紀念版（每次開啟網頁只提示一次）
+  var ginni = box.querySelector('.pp-ginni');
+  function hint() {
+    if (!ginni || box.dataset.ed !== 'std') return;
+    try { if (sessionStorage.getItem('lsa711-pp-hint')) return; sessionStorage.setItem('lsa711-pp-hint', '1'); } catch (e) {}
+    ginni.hidden = false;
+  }
+  if (ginni) {
+    ginni.querySelector('.pp-try').addEventListener('click', function () {
+      setEd('special'); try { localStorage.setItem(KEY, 'special'); } catch (e) {} ginni.hidden = true; rewind();
+    });
+    ginni.querySelector('.pp-x').addEventListener('click', function () { ginni.hidden = true; });
+  }
+  // 全螢幕（2026-12-10 Robert：「希望可以有全螢幕的功能，比較有沉靜感」）：
+  //   支援的瀏覽器用真的全螢幕；iPhone 的 Safari 不支援，就用 .pp-full 把護照鋪滿整個畫面，看起來一樣。
+  var fullBtn = box.querySelector('.pp-full-btn'), fullLabel = fullBtn && fullBtn.getAttribute('aria-label');
+  function setFull(on) {
+    var i = index();
+    box.classList.toggle('pp-full', on);
+    document.documentElement.classList.toggle('pp-lock', on);
+    fullBtn.setAttribute('aria-label', on ? fullBtn.dataset.exit : fullLabel);
+    track.style.scrollBehavior = 'auto'; track.scrollLeft = i * track.clientWidth; track.style.scrollBehavior = '';
+    update();
+  }
+  if (fullBtn) {
+    fullBtn.addEventListener('click', function () {
+      var on = !box.classList.contains('pp-full');
+      if (on && box.requestFullscreen) box.requestFullscreen().catch(function () {});
+      if (!on && document.fullscreenElement) document.exitFullscreen().catch(function () {});
+      setFull(on);
+    });
+    document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement && box.classList.contains('pp-full')) setFull(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && box.classList.contains('pp-full')) setFull(false); });
+  }
+  // 全螢幕時頁首被蓋住，在翻頁列放一顆深淺色切換（太陽／月亮），按了等於按頁首的「切換淺色」
+  var themeBtn = box.querySelector('.pp-theme-btn'), siteToggle = document.querySelector('.theme-toggle');
+  if (themeBtn) themeBtn.addEventListener('click', function () {
+    if (siteToggle) siteToggle.click();
+    else { var r = document.documentElement, n = r.getAttribute('data-theme') === 'light' ? 'dark' : 'light'; r.setAttribute('data-theme', n); try { localStorage.setItem('theme', n); } catch (e) {} }
+  });
   nav.hidden = false;
   update();
 })();

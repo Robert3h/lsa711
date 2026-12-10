@@ -2400,3 +2400,70 @@ svg.pp-chip { position: absolute; bottom: 30px; left: 50%; width: 44px; height: 
 @media (max-width: 759px) { .pp-duo { margin: -4px -20px 8px; height: 180px; } }
 .pp-duo img { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 25%, #000 70%, transparent), linear-gradient(to right, transparent 8%, #000 30%, #000 70%, transparent 92%);
   -webkit-mask-composite: source-in; mask-image: linear-gradient(to bottom, transparent, #000 25%, #000 70%, transparent), linear-gradient(to right, transparent 8%, #000 30%, #000 70%, transparent 92%); mask-composite: intersect; }   /* 四邊都淡出，看不到照片的邊 */
+
+/* ===== 護照：全螢幕、手機滿版、拇指區按鈕、子琦提示（2026-12-10）===== */
+.pp-nav { gap: 14px; }
+.pp-full-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+.passport.pp-full { position: fixed; inset: 0; z-index: 1000; margin: 0; overflow-y: auto; overscroll-behavior: contain;
+  background: radial-gradient(circle at 30% 10%, #1a2a3c, #070b10 70%); padding: max(12px, env(safe-area-inset-top)) 16px 0; box-sizing: border-box;
+  display: flex; flex-direction: column; }
+.passport.pp-full .pp-top { color: #c9cfd6; }
+.passport.pp-full .pp-track { width: 100%; max-width: 1180px; margin: 0 auto; }
+.passport.pp-full .pp-nav { position: sticky; bottom: 0; margin-top: auto; padding: 10px 0 max(12px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, #070b10 40%); }
+.passport.pp-full .pp-nav button { color: #ececea; border-color: rgba(255, 255, 255, .25); }
+.passport.pp-full .pp-count { color: #a9b3bd; }
+html.pp-lock, html.pp-lock body { overflow: hidden; }
+/* 子琦提示 */
+.pp-ginni { position: relative; display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 6px 12px; align-items: center; max-width: 520px; margin: 12px auto 0;
+  padding: 12px 40px 12px 12px; border: 1px solid var(--accent); border-radius: 12px; background: var(--surface); animation: pp-pop .35s ease; }
+.pp-ginni[hidden] { display: none; }
+.pp-ginni img { width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--accent); grid-row: span 2; }
+.pp-ginni p { margin: 0; font-size: .92rem; line-height: 1.6; }
+.pp-try { justify-self: start; min-height: 36px; padding: 4px 14px; border: 0; border-radius: 999px; background: var(--accent); color: var(--on-accent); font: inherit; font-size: .88rem; cursor: pointer; }
+.pp-x { position: absolute; top: 4px; right: 4px; width: 36px; height: 36px; border: 0; background: none; color: var(--muted); font: inherit; cursor: pointer; }
+.passport.pp-full .pp-ginni { position: sticky; bottom: 72px; z-index: 3; }
+@keyframes pp-pop { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+/* 手機：護照左右滿版、靠上；翻頁、全螢幕按鈕固定在畫面下方（拇指按得到） */
+@media (max-width: 759px) {
+  .passport { margin-left: calc(-1 * var(--gutter)); margin-right: calc(-1 * var(--gutter)); }
+  .passport .pp-top { padding: 0 var(--gutter); }
+  .pp-track { padding-bottom: 8px; }
+  .pp-page { border-radius: 0 !important; box-shadow: none !important; min-height: 0; }
+  .pp-nav { position: sticky; bottom: 0; z-index: 4; padding: 8px 0 max(10px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--bg) 35%); }
+  .passport.pp-full { padding: max(8px, env(safe-area-inset-top)) 0 0; }
+  .pp-ginni { margin: 10px var(--gutter) 0; }
+}
+
+/* 封面微微翻開（2026-12-10）：以左邊為軸往右翻開一點，右邊露出一疊內頁紙邊；載入時輕輕掀一下，滑鼠移上去再多開一點 */
+.pp-solo { position: relative; perspective: 1800px; }
+.pp-peek { position: absolute; top: 1.2%; bottom: 1.2%; left: 25%; width: 50%; border-radius: 6px 14px 14px 6px; z-index: 0;
+  background: repeating-linear-gradient(to left, var(--pp-paper) 0 2px, color-mix(in srgb, var(--pp-paper) 70%, #000) 2px 3px) right / 14px 100% no-repeat, var(--pp-paper);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .35); }
+:root[data-theme="light"] .pp-peek { background-color: #f4efe4; }
+.pp-solo > .pp-cover { position: relative; z-index: 1; transform-origin: left center; transform: rotateY(-9deg); transition: transform .6s cubic-bezier(.2, .7, .2, 1);
+  animation: pp-ajar 1.4s cubic-bezier(.2, .7, .2, 1) .5s both; }
+.pp-solo > .pp-cover:hover, .pp-solo > .pp-cover:focus-visible { transform: rotateY(-16deg); }
+@keyframes pp-ajar { 0% { transform: none; } 55% { transform: rotateY(-18deg); } 100% { transform: rotateY(-9deg); } }
+@media (prefers-reduced-motion: reduce) { .pp-solo > .pp-cover { animation: none; transition: none; } }
+@media (max-width: 759px) { .pp-peek { display: none; } .pp-solo > .pp-cover { transform: none; animation: none; } }
+/* 方向修正：右邊往後退（變窄），後面的紙邊才露得出來 */
+.pp-solo > .pp-cover { transform: rotateY(14deg); }
+.pp-solo > .pp-cover:hover, .pp-solo > .pp-cover:focus-visible { transform: rotateY(22deg); }
+@keyframes pp-ajar { 0% { transform: none; } 55% { transform: rotateY(26deg); } 100% { transform: rotateY(14deg); } }
+.pp-peek { transform: translateX(6px); }
+@media (max-width: 759px) { .pp-solo > .pp-cover { transform: none; } }
+
+/* 全螢幕的深淺色切換（12/10）：只在全螢幕顯示；深色時顯示太陽（按了變淺色），淺色時顯示月亮 */
+.pp-theme-btn { display: none; }
+.passport.pp-full .pp-theme-btn { display: inline-block; }
+.pp-theme-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+.pp-moon { display: none; }
+:root[data-theme="light"] .pp-sun { display: none; }
+:root[data-theme="light"] .pp-moon { display: inline; }
+:root[data-theme="light"] .passport.pp-full { background: radial-gradient(circle at 30% 10%, #fbf8f2, #e6dfd2 75%); }
+:root[data-theme="light"] .passport.pp-full .pp-top { color: #5f6368; }
+:root[data-theme="light"] .passport.pp-full .pp-nav { background: linear-gradient(transparent, #e6dfd2 40%); }
+:root[data-theme="light"] .passport.pp-full .pp-nav button { color: #1b1c1e; border-color: rgba(0, 0, 0, .2); }
+:root[data-theme="light"] .passport.pp-full .pp-count { color: #5f6368; }
+/* 備註裡的引文粗一點（12/10 Robert） */
+.pp-remarks .pp-q { font-weight: 700; color: var(--pp-ink); }
