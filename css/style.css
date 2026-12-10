@@ -2586,3 +2586,6 @@ html.pp-lock, html.pp-lock body { overflow: hidden; }
 .pp-solo > .pp-cover:not(.pp-back):hover, .pp-solo > .pp-cover:not(.pp-back):focus-visible { transform: rotateY(-20deg); }
 @keyframes pp-ajar { 0% { transform: none; } 55% { transform: rotateY(-26deg); } 100% { transform: rotateY(-12deg); } }
 .pp-peek { transform: translateX(4px); }
+/* 簽名改成 SVG 字型輪廓（12/10 晚）：手機沒有 Segoe Script 也是同一個手寫簽名；顏色、寫出來的動畫照舊 */
+.pp-hand svg { display: block; height: 1.9rem; width: auto; fill: currentColor; overflow: visible; }
+.pp-sig { align-items: center; }

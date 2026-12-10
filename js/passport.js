@@ -72,16 +72,21 @@
   var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { layout(); update(); }, 150); });
   // 一般版／紀念版（2026-12-10）：只記到關掉網頁為止（sessionStorage），每次新來都從一般版開始；網站不收任何資料
   var ed = box.querySelector('.pp-ed'), KEY = 'lsa711-passport-ed'   // 12/10 改名：預設改一般版後，舊的存檔不沿用;
-  function setEd(v) {
+  function setEd(v, fromCover) {
     box.dataset.ed = v;
     layout();   // 紀念版多了合照帶，頁數可能不一樣
-    if (v === 'special') setTimeout(function () { stamp(Math.min(index(), units().length - 1)); }, 30);
+    if (v === 'special' && !fromCover) setTimeout(function () { stamp(Math.min(index(), units().length - 1)); }, 30);
     ed.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.ed === v)); });
   }
   if (ed) {
     try { var saved = sessionStorage.getItem(KEY); if (saved === 'std' || saved === 'special') setEd(saved); } catch (e) {}
     ed.querySelectorAll('button').forEach(function (b) {
-      b.addEventListener('click', function () { setEd(b.dataset.ed); try { sessionStorage.setItem(KEY, b.dataset.ed); } catch (e) {} });
+      b.addEventListener('click', function () {
+        // 切到紀念版就回到封面，動畫從第一頁開始播（12/10 晚 Robert：「改成紀念版的時候，沒有自動回到第一頁」）
+        var toSpecial = b.dataset.ed === 'special' && box.dataset.ed !== 'special';
+        setEd(b.dataset.ed, toSpecial); try { sessionStorage.setItem(KEY, b.dataset.ed); } catch (e) {}
+        if (toSpecial) { rewind(); setTimeout(update, 60); }   // 本來就在封面時不會觸發捲動，自己補一次
+      });
     });
     ed.hidden = false;
   }
@@ -94,7 +99,7 @@
   }
   if (ginni) {
     ginni.querySelector('.pp-try').addEventListener('click', function () {
-      setEd('special'); try { sessionStorage.setItem(KEY, 'special'); } catch (e) {} ginni.hidden = true; rewind();
+      setEd('special', true); try { sessionStorage.setItem(KEY, 'special'); } catch (e) {} ginni.hidden = true; rewind();
     });
     ginni.querySelector('.pp-x').addEventListener('click', function () { ginni.hidden = true; try { sessionStorage.setItem('lsa711-pp-hint', '1'); } catch (e) {} });
   }
