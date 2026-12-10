@@ -18,6 +18,12 @@
     var list = [].filter.call(u.querySelectorAll('.pp-stamp'), function (s) { return !s.classList.contains('pp-stamped'); });
     list.forEach(function (s, k) { s.style.animationDelay = (0.25 + k * 0.22) + 's'; s.classList.add('pp-stamped'); });
     // 簽名像手寫一樣，從左到右慢慢寫出來（12/10 Robert：「紀念版的 Robert 簽名，應該也要像書寫一樣慢慢出現」），也是只寫一次
+    // 封面的雙星：小金星繞著白星轉一圈半，再停回原位（12/10 Robert：「封面的雙星會稍微像是環繞一下，最後停下來，可可愛愛」）
+    var orbit = u.querySelector('.pp-cover:not(.pp-back) .pp-orbit:not(.pp-orbited)');
+    if (orbit) orbit.classList.add('pp-orbited');
+    // 星羽號噴著藍色光圈飛進來停住（12/10），也是只飛一次
+    var ship = u.querySelector('.pp-across:not(.pp-flown)');
+    if (ship) ship.classList.add('pp-flown');
     var sig = u.querySelector('.pp-hand:not(.pp-signed)');
     if (sig) sig.classList.add('pp-signed');
     // 備註像湯姆．瑞斗的日記：墨水一段一段滲出來（12/10 Robert），標題先在，內文依序浮現，只寫一次
@@ -35,11 +41,17 @@
     atEnd = i >= n - 1;
     next.textContent = atEnd ? '↺' : '→';
     next.setAttribute('aria-label', atEnd ? (en ? 'Back to the cover' : '回到封面') : nextLabel);
-    if (atEnd) hint();
+    var cur = units()[i];
+    if (atEnd || (cur && (cur.classList.contains('pp-last') || cur.querySelector('.pp-last')))) hint();
   }
   function go(d) { track.scrollBy({ left: d * track.clientWidth, behavior: 'smooth' }); }
   prev.addEventListener('click', function () { go(-1); });
-  function rewind() { track.scrollTo({ left: 0, behavior: 'smooth' }); }
+  function replay() {
+    box.querySelectorAll('.pp-stamped, .pp-signed, .pp-inked, .pp-flown, .pp-orbited').forEach(function (el) {
+      el.classList.remove('pp-stamped', 'pp-signed', 'pp-inked', 'pp-flown', 'pp-orbited');
+    });
+  }
+  function rewind() { replay(); track.scrollTo({ left: 0, behavior: 'smooth' }); }
   next.addEventListener('click', function () { if (atEnd) rewind(); else go(1); });
   track.addEventListener('keydown', function (e) {
     if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }

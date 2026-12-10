@@ -2523,3 +2523,30 @@ html.pp-lock, html.pp-lock body { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .passport[data-ed="special"] .pp-remarks.pp-inked p:not(.log) { animation: none; } }
 .pp-delay { margin: 0 0 6px; font-size: .9rem; line-height: 1.75; }   /* 延誤通知（12/10） */
 .pp-last .pp-delay { font-weight: 400; color: var(--pp-ink); opacity: .88; }   /* 一般字重，不跟備註的引文搶 */
+
+/* 星羽號飛進來（12/10，只有紀念版）：外層只管位置和飛行，淡淡的全彩照片放在裡面的 img；引擎光圈另外放，才不會跟著照片一起變淡 */
+.passport .pp-spread > .pp-across { opacity: 1; -webkit-mask-image: none; mask-image: none; filter: none; display: block; }
+.passport[data-ed="std"] .pp-spread > .pp-across { display: none; }
+.pp-across img { display: block; width: 100%; height: auto; opacity: .13;
+  -webkit-mask-image: radial-gradient(closest-side, #000 50%, transparent 100%); mask-image: radial-gradient(closest-side, #000 50%, transparent 100%); }
+:root[data-theme="light"] .pp-across img { opacity: .16; }
+.pp-thrust { position: absolute; width: 7%; aspect-ratio: 1; border-radius: 50%; opacity: 0; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(circle, rgba(200, 235, 255, .95) 0, rgba(90, 170, 255, .7) 30%, rgba(40, 110, 255, .25) 55%, transparent 72%); }
+.pp-t1 { left: 89.5%; top: 37%; } .pp-t2 { left: 90.5%; top: 50%; }
+:root[data-theme="light"] .pp-thrust { mix-blend-mode: normal; }
+.passport[data-ed="special"] .pp-across.pp-flown { animation: pp-fly 2.8s cubic-bezier(.12, .7, .22, 1) .3s both; }
+.passport[data-ed="special"] .pp-across.pp-flown .pp-thrust { animation: pp-thrust 3.8s ease-out .3s both; }
+@keyframes pp-fly { from { transform: translateX(55%); } to { transform: none; } }
+@keyframes pp-thrust {
+  0% { opacity: 0; transform: scale(.6); } 10% { opacity: .95; transform: scale(1.15); } 25% { opacity: .75; transform: scale(.95); }
+  40% { opacity: .95; transform: scale(1.1); } 55% { opacity: .7; transform: scale(.95); } 72% { opacity: .55; transform: scale(1); }
+  100% { opacity: .12; transform: scale(.85); }
+}
+@media (prefers-reduced-motion: reduce) { .passport[data-ed="special"] .pp-across.pp-flown, .passport[data-ed="special"] .pp-across.pp-flown .pp-thrust { animation: none; } }
+
+/* 封面雙星環繞（12/10，只有紀念版）：以白星為圓心，小金星繞一圈半，越轉越慢，停回右上角 */
+.pp-orbit { transform-box: view-box; transform-origin: 50% 50%; }
+.passport[data-ed="special"] .pp-orbit.pp-orbited { animation: pp-orbit 2.6s cubic-bezier(.25, .6, .2, 1) .5s both; }
+@keyframes pp-orbit { from { transform: rotate(-540deg); } to { transform: rotate(0); } }
+@media (prefers-reduced-motion: reduce) { .passport[data-ed="special"] .pp-orbit.pp-orbited { animation: none; } }
+.pp-orbit { transform-origin: 0 0; }   /* view-box 的參考框從 (0,0) 起算，圓心就是白星中心 (0,0)，不是 50% */
