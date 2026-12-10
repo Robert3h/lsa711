@@ -2510,3 +2510,16 @@ html.pp-lock, html.pp-lock body { overflow: hidden; }
   100% { opacity: 1; transform: rotate(var(--r)) scale(1); box-shadow: 0 0 0 0 transparent; }
 }
 @media (prefers-reduced-motion: reduce) { .passport[data-ed="special"] .pp-stamp.pp-stamped { animation: none; } }
+
+/* 簽名手寫動畫（12/10，只有紀念版）：從左到右露出，像筆慢慢寫過去 */
+.pp-hand { display: inline-block; }
+.passport[data-ed="special"] .pp-hand.pp-signed { animation: pp-sign 1.8s cubic-bezier(.45, .05, .35, 1) .6s both; }
+@keyframes pp-sign { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 -4% 0 0); } }
+@media (prefers-reduced-motion: reduce) { .passport[data-ed="special"] .pp-hand.pp-signed { animation: none; } }
+
+/* 備註像湯姆．瑞斗的日記（12/10，只有紀念版）：墨水從模糊、淡淡的，慢慢滲成清楚的字，一段接一段 */
+.passport[data-ed="special"] .pp-remarks.pp-inked p:not(.log) { animation: pp-ink 1.6s ease-out both; }
+@keyframes pp-ink { 0% { opacity: 0; filter: blur(5px); transform: translateY(2px); } 60% { opacity: .75; filter: blur(1px); } 100% { opacity: 1; filter: none; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .passport[data-ed="special"] .pp-remarks.pp-inked p:not(.log) { animation: none; } }
+.pp-delay { margin: 0 0 6px; font-size: .9rem; line-height: 1.75; }   /* 延誤通知（12/10） */
+.pp-last .pp-delay { font-weight: 400; color: var(--pp-ink); opacity: .88; }   /* 一般字重，不跟備註的引文搶 */

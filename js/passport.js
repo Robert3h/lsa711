@@ -17,6 +17,15 @@
     var u = units()[i]; if (!u) return;
     var list = [].filter.call(u.querySelectorAll('.pp-stamp'), function (s) { return !s.classList.contains('pp-stamped'); });
     list.forEach(function (s, k) { s.style.animationDelay = (0.25 + k * 0.22) + 's'; s.classList.add('pp-stamped'); });
+    // 簽名像手寫一樣，從左到右慢慢寫出來（12/10 Robert：「紀念版的 Robert 簽名，應該也要像書寫一樣慢慢出現」），也是只寫一次
+    var sig = u.querySelector('.pp-hand:not(.pp-signed)');
+    if (sig) sig.classList.add('pp-signed');
+    // 備註像湯姆．瑞斗的日記：墨水一段一段滲出來（12/10 Robert），標題先在，內文依序浮現，只寫一次
+    var rm = u.querySelector('.pp-remarks:not(.pp-inked)');
+    if (rm) {
+      rm.classList.add('pp-inked');
+      [].forEach.call(rm.querySelectorAll('p:not(.log)'), function (p, k) { p.style.animationDelay = (0.8 + k * 1.15) + 's'; });
+    }
   }
   function update() {
     var n = units().length, i = Math.min(index(), n - 1);
