@@ -2467,3 +2467,12 @@ html.pp-lock, html.pp-lock body { overflow: hidden; }
 :root[data-theme="light"] .passport.pp-full .pp-count { color: #5f6368; }
 /* 備註裡的引文粗一點（12/10 Robert） */
 .pp-remarks .pp-q { font-weight: 700; color: var(--pp-ink); }
+/* 星羽號放到這組攤開頁下方的大片空白（12/10 Robert：「這一頁的星羽號如果放在底下很大片空曠的地方就更好了」） */
+.pp-across { top: auto; bottom: 7%; transform: none; }
+.pp-across { bottom: 1%; }   /* 再往下一點，不碰到上面的連結 */
+/* 手機：每頁底部多留一個翻頁列的高度，最後一行字不會被下方固定的按鈕列蓋住（12/10 Robert：「最下方一行字，下方 1/3 會被切掉」）；資料頁的機讀碼本來就貼底，跟著往下 */
+@media (max-width: 759px) {
+  .pp-page { padding-bottom: 84px; }
+  .pp-mrz { margin-bottom: -84px; padding-bottom: 84px; }
+  .pp-nav { background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 92%, transparent) 45%); }
+}
