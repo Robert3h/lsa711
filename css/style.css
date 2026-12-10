@@ -2550,3 +2550,25 @@ html.pp-lock, html.pp-lock body { overflow: hidden; }
 @keyframes pp-orbit { from { transform: rotate(-540deg); } to { transform: rotate(0); } }
 @media (prefers-reduced-motion: reduce) { .passport[data-ed="special"] .pp-orbit.pp-orbited { animation: none; } }
 .pp-orbit { transform-origin: 0 0; }   /* view-box 的參考框從 (0,0) 起算，圓心就是白星中心 (0,0)，不是 50% */
+
+/* ===== 自動分頁（2026-12-10 晚）=====
+   Robert：「只要選了特別版，就會拉得很長，電腦都要縮放才能看完整，手機下面絕對會被切掉」。
+   js/passport.js 加上 .pp-fit 後，每頁固定剛好一個螢幕高（--pp-h），放不下的段落搬到「續」頁；沒有 JS 時不套用，維持原本的長頁。 */
+.passport.pp-fit .pp-page { height: var(--pp-h); min-height: 0; }
+.passport.pp-fit .pp-page.pp-scroll { overflow-y: auto; overscroll-behavior: contain; }   /* 保險：單獨一段就比一頁長時，頁內上下捲 */
+.pp-cont .pp-ph + .pp-remarks { margin-top: 0; }   /* 續頁一開始就是備註時，不要被推到頁底 */
+.pp-solo > .pp-back { transform: none !important; animation: none !important; }   /* 封底單獨一組時，不套封面「微微翻開」 */
+@media (max-width: 759px) {
+  /* 頁高已經扣掉下方按鈕列，按鈕列不會再蓋到字，原本預留的 128px 收回來 */
+  .passport.pp-fit .pp-page { padding-bottom: 20px; }
+  .passport.pp-fit .pp-mrz { margin-bottom: -20px; padding-bottom: 10px; }
+}
+.pp-fields-cont { margin-bottom: 12px; }   /* 資料頁「續」：接過來的欄位和下面的到期、簽名隔開一點 */
+/* 手機：簽證章改靠右、文字繞著排（和第 03 頁特別章同一種排法），省下章獨佔的一整列，一頁放得下（12/10 晚） */
+@media (max-width: 759px) {
+  .pp-visa { display: block; }
+  .pp-visa > .pp-stamp, .pp-visa > .pp-flip:not([open]) { float: right; margin: 0 2px 8px 12px; }
+  .pp-visa::after { content: ""; display: block; clear: both; }
+}
+@media (max-width: 759px) { .passport .pp-spread > .pp-across { display: none; } }   /* 手機一次一頁，橫跨兩頁的星羽號沒有地方放；飛入動畫那條規則把它又打開了，會疊在每一頁同一個位置（12/10 晚發現） */
+.passport.pp-fit .pp-page > * { flex-shrink: 0; }   /* 固定頁高後，合照帶這種自己有高度的區塊不要被壓扁；放不下就整段搬到下一頁 */
