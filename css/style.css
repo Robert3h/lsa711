@@ -2589,3 +2589,30 @@ html.pp-lock, html.pp-lock body { overflow: hidden; }
 /* 簽名改成 SVG 字型輪廓（12/10 晚）：手機沒有 Segoe Script 也是同一個手寫簽名；顏色、寫出來的動畫照舊 */
 .pp-hand svg { display: block; height: 1.9rem; width: auto; fill: currentColor; overflow: visible; }
 .pp-sig { align-items: center; }
+
+/* 艙位配置圖：航站加「護照查驗」（2026-12-10 晚，Robert 看完試作圖：「可以耶，好看，依照您的建議做」）
+   航站 3 格 → 4 格；格子右半放機長和座艙長的全身合照（duo-lounge，從頭到膝蓋），往左淡出接到文字。
+   照片不用 overflow: hidden 裁，「您在這裡」標籤才不會被切掉。 */
+.dp-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.dp-passport { padding-right: 44%; }
+.dp-passport > * { position: relative; z-index: 1; }
+.dp-passport > .dp-pair { position: absolute; z-index: 0; top: 0; right: 0; bottom: 0; width: 52%; height: 100%; object-fit: cover; object-position: 50% 4%;
+  border-radius: 0 9px 9px 0; opacity: .92; pointer-events: none;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 38%); mask-image: linear-gradient(to right, transparent, #000 38%); }
+.dp-passport:hover > .dp-pair, .dp-passport:focus-visible > .dp-pair { opacity: 1; }
+@media (max-width: 759px) {
+  .dp-row { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 10px; }
+  .dp-row::before { display: none; }   /* 兩排時中心線會穿過格子 */
+  .dp-passport { padding-right: 40%; }
+  .dp-passport > .dp-pair { width: 50%; }
+}
+/* 文字欄和照片不重疊（截圖檢查：手機「一般版 · 紀念版」、英文「Special edition」會壓到照片） */
+.dp-passport { padding-right: 47%; }
+.dp-passport > .dp-pair { width: 50%; -webkit-mask-image: linear-gradient(to right, transparent, #000 30%); mask-image: linear-gradient(to right, transparent, #000 30%); }
+@media (max-width: 759px) { .dp-passport { padding-right: 46%; } .dp-passport > .dp-pair { width: 48%; } }
+@media (max-width: 759px) { .dp-row .dp-passport { padding-right: 46%; } }   /* 手機的 .dp-row .dp-room { padding: 10px 8px } 權重比較高，要寫到同一層才蓋得過 */
+@media (max-width: 759px) { .dp-row .dp-passport { padding-right: 38%; } .dp-row .dp-passport > .dp-pair { width: 42%; } .dp-row .dp-passport .dp-n .nw { white-space: nowrap; } }   /* 手機格子窄：「護照查驗」不拆行，「一般版／紀念版」各自不斷開，只在 · 換行 */
+/* 淺色的機讀碼帶像貼上去的紙條（12/10 晚 Robert：「在淺色模式下變成很像紙條XD」）：
+   原本是不透明米白、把底紋整片蓋掉 → 改成很淡的半透明，底紋透得過來；上緣用和頁首一樣的金色細線，像印在同一張紙上 */
+:root[data-theme="light"] .passport { --pp-mrz: rgba(140, 105, 45, .07); }
+.pp-mrz { border-top: 1px solid var(--pp-line); }
