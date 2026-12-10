@@ -2476,3 +2476,25 @@ html.pp-lock, html.pp-lock body { overflow: hidden; }
   .pp-mrz { margin-bottom: -84px; padding-bottom: 84px; }
   .pp-nav { background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 92%, transparent) 45%); }
 }
+
+/* 下方按鈕列兩排（12/10 Robert：「改深淺跟一般特別的按鈕，希望都集中在手機螢幕的下方」）：上排版本＋深淺色，下排翻頁＋全螢幕 */
+.pp-nav { flex-direction: column; gap: 8px; }
+.pp-tools, .pp-pager { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.pp-theme-btn { display: inline-block; }
+.pp-tools .pp-theme-btn { width: 40px; height: 40px; }
+.pp-ed button { min-height: 34px; }
+.passport.pp-full .pp-ed { border-color: rgba(255, 255, 255, .25); }
+.passport.pp-full .pp-ed button { color: #c9cfd6; }
+.passport.pp-full .pp-ed button[aria-pressed="true"] { color: var(--on-accent); }
+:root[data-theme="light"] .passport.pp-full .pp-ed { border-color: rgba(0, 0, 0, .2); }
+:root[data-theme="light"] .passport.pp-full .pp-ed button { color: #5f6368; }
+@media (max-width: 759px) {
+  .pp-page { padding-bottom: 128px; }
+  .pp-mrz { margin-bottom: -128px; padding-bottom: 128px; }
+  .pp-nav { gap: 6px; }
+}
+.pp-ed button { white-space: nowrap; }   /* 一般版／紀念版不換行 */
+.pp-ed { flex: none; }
+/* 手機：子琦的提示浮在下方按鈕列上面，不被蓋住 */
+@media (max-width: 759px) { .pp-ginni { position: sticky; bottom: 118px; z-index: 5; } }
+.pp-nav .pp-ed button { width: auto; height: auto; min-height: 34px; padding: 4px 14px; border: 0; border-radius: 999px; }   /* 版本鈕不要套到圓形翻頁鈕的樣子 */

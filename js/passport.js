@@ -33,16 +33,16 @@
   var t;
   track.addEventListener('scroll', function () { clearTimeout(t); t = setTimeout(update, 80); });
   window.addEventListener('resize', update);
-  // 一般版／紀念版（2026-12-10）：記在讀者自己的瀏覽器（localStorage），網站不收任何資料
+  // 一般版／紀念版（2026-12-10）：只記到關掉網頁為止（sessionStorage），每次新來都從一般版開始；網站不收任何資料
   var ed = box.querySelector('.pp-ed'), KEY = 'lsa711-passport-ed'   // 12/10 改名：預設改一般版後，舊的存檔不沿用;
   function setEd(v) {
     box.dataset.ed = v;
     ed.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.ed === v)); });
   }
   if (ed) {
-    try { var saved = localStorage.getItem(KEY); if (saved === 'std' || saved === 'special') setEd(saved); } catch (e) {}
+    try { var saved = sessionStorage.getItem(KEY); if (saved === 'std' || saved === 'special') setEd(saved); } catch (e) {}
     ed.querySelectorAll('button').forEach(function (b) {
-      b.addEventListener('click', function () { setEd(b.dataset.ed); try { localStorage.setItem(KEY, b.dataset.ed); } catch (e) {} });
+      b.addEventListener('click', function () { setEd(b.dataset.ed); try { sessionStorage.setItem(KEY, b.dataset.ed); } catch (e) {} });
     });
     ed.hidden = false;
   }
@@ -55,7 +55,7 @@
   }
   if (ginni) {
     ginni.querySelector('.pp-try').addEventListener('click', function () {
-      setEd('special'); try { localStorage.setItem(KEY, 'special'); } catch (e) {} ginni.hidden = true; rewind();
+      setEd('special'); try { sessionStorage.setItem(KEY, 'special'); } catch (e) {} ginni.hidden = true; rewind();
     });
     ginni.querySelector('.pp-x').addEventListener('click', function () { ginni.hidden = true; });
   }
