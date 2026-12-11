@@ -2640,6 +2640,21 @@ html.pp-lock, html.pp-lock body { overflow: hidden; }
   .dp-row .dp-photo > .dp-pair, .dp-deck .dp-photo > .dp-pair { width: 42%; }
   .dp-deck .dp-cockpit.dp-photo { text-align: left; align-items: flex-start; }   /* 手機駕駛艙本來文字置中，右半有照片時靠左才不壓到 */
 }
+/* 照片以人物為主（12/11 Robert 看完 13 張 GrokBot 照片：「盡量以人物為主，例如就有子琦身體被裁切掉很可惜」）：
+   每一格照人物在照片裡的位置設定裁切點（--dpx 左右、--dpy 上下，看各張照片人臉的位置量的）；
+   電腦的細長艙改成 2:3 只裁一點點左右，小艙照片加高、淡出縮短，頭不會被淡掉 */
+.dp-passport { --dpx: 80%; } .dp-gate { --dpx: 80%; } .dp-faq { --dpx: 70%; } .dp-tower { --dpx: 65%; }
+.dp-cockpit { --dpx: 100%; } .dp-avionics { --dpx: 72%; } .dp-work { --dpx: 65%; --dpy: 6%; } .dp-lsa { --dpx: 80%; --dpy: 32%; }
+.dp-archive { --dpx: 45%; --dpy: 4%; } .dp-lab { --dpx: 65%; --dpy: 26%; } .dp-lounge { --dpx: 60%; --dpy: 12%; } .dp-kit { --dpx: 85%; --dpy: 88%; }
+.dp-hangar { --dpx: 82%; }
+.dp .dp-room.dp-photo > .dp-pair { object-position: var(--dpx, 50%) var(--dpy, 10%);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 16%); mask-image: linear-gradient(to right, transparent, #000 16%); }   /* 往左淡出縮短：窄格裡左邊那個人才不會被淡掉一半 */
+@media (min-width: 761px) {
+  .dp .dp-deck .dp-photo > .dp-pair { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 28%); mask-image: linear-gradient(to bottom, transparent, #000 28%); }
+  .dp .dp-deck :is(.dp-cockpit, .dp-avionics, .dp-hangar).dp-photo > .dp-pair { height: auto; aspect-ratio: 2 / 3; }
+  .dp .dp-deck .dp-photo:not(.dp-cockpit):not(.dp-avionics):not(.dp-hangar) { padding-bottom: 150px; }
+  .dp .dp-deck .dp-photo:not(.dp-cockpit):not(.dp-avionics):not(.dp-hangar) > .dp-pair { height: 166px; }
+}
 /* 淺色的機讀碼帶像貼上去的紙條（12/10 晚 Robert：「在淺色模式下變成很像紙條XD」）：
    原本是不透明米白、把底紋整片蓋掉 → 改成很淡的半透明，底紋透得過來；上緣用和頁首一樣的金色細線，像印在同一張紙上 */
 :root[data-theme="light"] .passport { --pp-mrz: rgba(140, 105, 45, .07); }
