@@ -90,6 +90,20 @@ button { cursor:pointer; }
 .ghost { background:none; border:1px solid var(--rule); border-radius:10px; padding:10px 16px; min-height:44px; color:var(--ink); }
 .ghost:hover { border-color:var(--muted); }
 
+/* 機上音樂（2026-12-11）：一張內建專輯，上一首／播放／下一首、播放方式、音量 */
+.mu { background:var(--panel2); border:1px solid var(--rule); border-radius:12px; padding:8px 10px; display:flex; flex-direction:column; gap:6px; }
+.mu-now { display:flex; align-items:baseline; gap:8px; min-width:0; font-size:.875rem; }
+.mu-h { font-size:.75rem; color:var(--muted); flex:none; }
+.mu-now b { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; }
+#muno { margin-left:auto; font-size:.75rem; color:var(--muted); flex:none; }   /* 只有曲目編號靠右；「機上音樂」也是 .log，不能一起推過去 */
+.mu-ctl { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; }
+.mu-ctl .ico { padding:0; width:36px; }
+.mu-ctl .mu-play { width:44px; min-height:44px; border-color:var(--accent); color:var(--accent); }
+.mu-ctl .mu-play[aria-pressed="true"] { background:var(--accent); color:var(--accent-ink); }
+.mu-vol { margin-left:auto; }
+.mu-vol input { width:96px; }
+:root.full .mu { padding:6px 10px; }
+
 /* 機組廣播 */
 .crewbox { margin-top:auto; }
 .crewbox .sum { margin:0 0 6px; }
@@ -214,6 +228,16 @@ canvas { display:block; width:100%; }
         <label class="mins"><span data-t="custom">自訂</span><input id="mins" type="number" min="1" max="180" step="1" inputmode="numeric"><span data-t="min">分</span></label>
       </div>
       <div class="row"><button type="button" class="go" id="go">出發</button><button type="button" class="ghost" id="reset" data-t="reset">重設</button></div>
+      <div class="mu" role="group" data-t-aria="muH" aria-label="機上音樂">
+        <div class="mu-now"><span class="mu-h log" data-t="muH">機上音樂</span><b id="mutitle"></b><span class="log" id="muno"></span></div>
+        <div class="mu-ctl">
+          <button type="button" class="ico" id="muprev" data-t-aria="muPrev" aria-label="上一首"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14M19 5 9 12l10 7z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
+          <button type="button" class="ico mu-play" id="muplay" aria-pressed="false" data-t-aria="muPlay" aria-label="播放"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="muic-play" d="M8 5v14l11-7z" fill="currentColor"/><path id="muic-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg></button>
+          <button type="button" class="ico" id="munext" data-t-aria="muNext" aria-label="下一首"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 5v14M5 5l10 7-10 7z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
+          <label class="spd"><span class="sr" data-t="muModeL">播放方式</span><select id="mumode"></select></label>
+          <label class="spd mu-vol"><span data-t="vol">音量</span><input type="range" id="muvol" min="0" max="100" step="5"></label>
+        </div>
+      </div>
       <div class="crewbox"><p class="sum" data-t="crewTip">機組與衛星：點任何一位，聽聽他們在忙什麼。</p><ul class="crew" id="crew" data-t-aria="hCrew" aria-label="機組與衛星"></ul></div>
       <div class="talk" role="status" aria-live="polite"><img id="tav" src="" width="44" height="44" alt=""><div><span class="who" id="twho"></span><p id="ttxt"></p></div></div>
     </section>
@@ -275,7 +299,8 @@ var TX = {
     plab:{liner:'對接進度', defense:'護盾充能'}, log:{liner:'航程日誌', defense:'值勤日誌'},
     today:'今天完成 {k} 段、專注 {n} 分鐘', empty:'還沒有紀錄。完成第一段，這裡就會留下航跡。', swLog:'碼錶', untitled:'（未命名任務）',
     clearAsk:'確定要清除這台裝置上的全部紀錄嗎？', noteE:'大陸輪廓是簡化示意；衛星軌道是示意，可以用「軌道快轉」調速度，不是真實衛星。',
-    noteL:'LSA-711 星球的地表是程式產生的示意圖；白羽、金羽兩顆恆星照亮它。', tpeLab:'台北 TPE', starA:'白羽 A 星', starB:'金羽 B 星', sun:'太陽' },
+    noteL:'LSA-711 星球的地表是程式產生的示意圖；白羽、金羽兩顆恆星照亮它。', tpeLab:'台北 TPE', starA:'白羽 A 星', starB:'金羽 B 星', sun:'太陽',
+    muH:'機上音樂', muPlay:'播放', muPause:'暫停', muPrev:'上一首', muNext:'下一首', muModeL:'播放方式', vol:'音量', muMode:{ seq:'順序播放', shuf:'隨機播放', one:'單曲循環' } },
   en: { title:'Orbit Timer', earth:'Earth', liner:'Airliner', defense:'Defense', worldG:'World', modeG:'Mode', sound:'Sound', full:'Full screen', theme:'Light or dark', speed:'Orbit speed', dl:'Download', tpe:'Taipei',
     hTimer:'Focus countdown', task:'Task', taskPh:'e.g. Weekly report', presetG:'Duration', custom:'Custom', min:'min', reset:'Reset', drag:'Drag to turn the globe',
     aimE:'Taiwan', aimL:'Home port', follow:'Follow', fShip:'Starwing', gs:'Ground speed', alt:'Altitude', dist:'Distance', docked:'docked', free:'Free view', skip:'Skip ›', warpTo:{ lsa:'✦ Depart for LSA-711', earth:'✦ Head back to Earth' }, hMap:'Ground track', hCrew:'Crew & satellites', crewTip:'Crew & satellites: tap anyone to hear what they’re up to.', hSw:'Stopwatch', lap:'Lap',
@@ -287,7 +312,8 @@ var TX = {
     plab:{liner:'Docking', defense:'Shield charge'}, log:{liner:'Flight log', defense:'Duty log'},
     today:'Today: {k} done, {n} min focused', empty:'No entries yet. Finish your first leg and it will leave a trail here.', swLog:'Stopwatch', untitled:'(untitled task)',
     clearAsk:'Clear every log on this device?', noteE:'Continents are simplified sketches. The orbits are illustrative (set their pace with Orbit speed); these are not real satellites.',
-    noteL:'Planet LSA-711’s surface is a generated sketch, lit by its two stars, Whitewing and Goldwing.', tpeLab:'Taipei TPE', starA:'Whitewing A', starB:'Goldwing B', sun:'Sun' }
+    noteL:'Planet LSA-711’s surface is a generated sketch, lit by its two stars, Whitewing and Goldwing.', tpeLab:'Taipei TPE', starA:'Whitewing A', starB:'Goldwing B', sun:'Sun',
+    muH:'In-flight audio', muPlay:'Play', muPause:'Pause', muPrev:'Previous', muNext:'Next', muModeL:'Play order', vol:'Volume', muMode:{ seq:'In order', shuf:'Shuffle', one:'Repeat one' } }
 };
 var PILL = { liner:{idle:'STANDBY', run:'EN ROUTE', pause:'HOLDING', done:'DOCKED'}, defense:{idle:'STANDBY', run:'CHARGING', pause:'PAUSED', done:'SECURED'} };
 
@@ -364,9 +390,9 @@ var qs = new URLSearchParams(location.search);
 // 網址可以指定開場的語言、星球、模式（例：?lang=en&world=lsa&mode=defense），讀完就從網址拿掉，分享出去的網址保持乾淨
 var S = { lang: qs.get('lang') === 'en' ? 'en' : qs.get('lang') === 'zh' ? 'zh' : (P.lang || 'zh'),
   mode: qs.get('mode') === 'defense' || qs.get('mode') === 'liner' ? qs.get('mode') : (P.mode || 'liner'),
-  world: qs.get('world') === 'lsa' || qs.get('world') === 'earth' ? qs.get('world') : (P.world || 'earth'), sound: !!P.sound, mins: P.mins || 25, spd: Math.max(5, Math.min(100, +P.spd || 10)), follow: /^(ship|loop|base|whitewing|goldwing|starwing|greenwing)$/.test(P.follow) ? P.follow : 'base' };
+  world: qs.get('world') === 'lsa' || qs.get('world') === 'earth' ? qs.get('world') : (P.world || 'earth'), sound: !!P.sound, mins: P.mins || 25, spd: Math.max(5, Math.min(100, +P.spd || 10)), mu: Math.max(0, +P.mu || 0), muMode: /^(seq|shuf|one)$/.test(P.muMode) ? P.muMode : 'seq', vol: P.vol >= 0 ? Math.min(100, +P.vol) : 60, follow: /^(ship|loop|base|whitewing|goldwing|starwing|greenwing)$/.test(P.follow) ? P.follow : 'base' };
 if (qs.has('lang') || qs.has('world') || qs.has('mode')) history.replaceState(null, '', location.pathname + location.hash);
-function persist() { save(PK, { lang:S.lang, mode:S.mode, world:S.world, sound:S.sound, mins:S.mins, spd:S.spd, follow:S.follow }); }
+function persist() { save(PK, { lang:S.lang, mode:S.mode, world:S.world, sound:S.sound, mins:S.mins, spd:S.spd, follow:S.follow, mu:S.mu, muMode:S.muMode, vol:S.vol }); }
 var LOG = load(LK, []);
 
 var $ = function (id) { return document.getElementById(id); };
@@ -456,6 +482,153 @@ function chime() {
     o.connect(g); g.connect(AC.destination); o.start(t0); o.stop(t0 + 1);
   });
 }
+
+// ---------- 機上音樂：一張內建專輯（2026-12-11 Robert：「計時的過程播放一些 Lo-fi 或 ASMR 的放鬆音樂，但沒有版權，或許可以自己做」
+//   「等於聲音會有一個內建專輯，可以換下一首或是隨機播放、跟順向播放，我喜歡有擴充性的東西」）----------
+// 每一首都是瀏覽器現場合成（Web Audio），沒有音檔、沒有別人的錄音，所以沒有版權問題，也維持「一個檔案、離線可用」。
+// 擴充：在 ALBUM 加一筆就是一首新歌 → { id, zh, en, dur:秒, play:function (out) { …接到 out…; return { nodes:[要停的音源], iv:[計時器] }; } }
+//   dur＝順序／隨機播放時這首放多久換下一首（音色是無限循環的，所以由這裡決定長度）。
+// 播放和倒數互不綁：讀者自己按播放才有聲音（網站規則：不自動播放有聲音的東西），倒數暫停、結束都不會停音樂。
+var MU = { on:false, cur:null, endAt:0, master:null, verb:null, nb:{}, order:[] };
+function muAC() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} return AC; }
+function muOut() {
+  if (!MU.master) { MU.master = AC.createGain(); MU.master.connect(AC.destination); }
+  MU.master.gain.setTargetAtTime(Math.pow(S.vol / 100, 2) * .9, AC.currentTime, .05);   // 平方：音量滑桿聽起來比較均勻
+  return MU.master;
+}
+function muNoise(kind) {
+  // 6 秒的雜訊，頭尾交叉淡化接成無縫循環；white 白、pink 粉紅（雨）、brown 棕色（低沉，像引擎）
+  if (MU.nb[kind]) return MU.nb[kind];
+  var sr = AC.sampleRate, n = sr * 6, m = Math.floor(sr * .5), b = AC.createBuffer(2, n - m, sr);
+  for (var c = 0; c < 2; c++) {
+    var tmp = new Float32Array(n), last = 0, b0 = 0, b1 = 0, b2 = 0;
+    for (var i = 0; i < n; i++) {
+      var w = Math.random() * 2 - 1;
+      if (kind === 'brown') { last = (last + .02 * w) / 1.02; tmp[i] = last * 3.5; }
+      else if (kind === 'pink') { b0 = .99765 * b0 + w * .099046; b1 = .963 * b1 + w * .2965164; b2 = .57 * b2 + w * 1.0526913; tmp[i] = (b0 + b1 + b2 + w * .1848) * .11; }
+      else tmp[i] = w;
+    }
+    var d = b.getChannelData(c);
+    for (var j = 0; j < n - m; j++) d[j] = j < m ? tmp[j] * (j / m) + tmp[n - m + j] * (1 - j / m) : tmp[j];
+  }
+  return MU.nb[kind] = b;
+}
+function muLoop(buf) { var s = AC.createBufferSource(); s.buffer = buf; s.loop = true; return s; }
+function muVerb() {
+  // 簡單的殘響（3 秒衰減的雜訊當空間），鐘聲、和弦接上去才有「在大空間裡」的感覺
+  if (MU.verb) return MU.verb;
+  var sr = AC.sampleRate, n = sr * 3, b = AC.createBuffer(2, n, sr);
+  for (var c = 0; c < 2; c++) { var d = b.getChannelData(c); for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3); }
+  var cv = AC.createConvolver(), g = AC.createGain(); cv.buffer = b; g.gain.value = .5; cv.connect(g); g.connect(muOut());
+  return MU.verb = cv;
+}
+function muNode(type, freq) { var o = AC.createOscillator(); o.type = type; o.frequency.value = freq; return o; }
+function muEnv(dst, t0, a, peak, d) { var g = AC.createGain(); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(peak, t0 + a); g.gain.exponentialRampToValueAtTime(.0001, t0 + a + d); g.connect(dst); return g; }
+function muHit(dst, t0, len, ftype, freq, peak) {   // 一小段雜訊打擊（雨滴、小鼓、鈸、黑膠爆音）
+  var s = AC.createBufferSource(), f = AC.createBiquadFilter(); s.buffer = muNoise('white'); f.type = ftype; f.frequency.value = freq;
+  s.connect(f); f.connect(muEnv(dst, t0, .002, peak, len)); s.start(t0, Math.random() * 4); s.stop(t0 + len + .05);
+}
+function muSched(step, fn) {   // 往前排 2 秒的節拍：分頁被切到背景時計時器變慢，也不會斷拍
+  var next = AC.currentTime + .1, k = 0;
+  return setInterval(function () { while (next < AC.currentTime + 2) { fn(next, k++); next += step(k); } }, 250);
+}
+var ALBUM = [
+  { id:'cabin', zh:'機艙白噪音', en:'Cabin hum', dur:600, play:function (out) {
+    // 長途航班低低的引擎聲：棕色雜訊＋低通，濾波頻率慢慢飄，底下一條很輕的 82 Hz 嗡聲
+    var s = muLoop(muNoise('brown')), f = AC.createBiquadFilter(), lfo = muNode('sine', .06), lg = AC.createGain(), hum = muNode('sine', 82), hg = AC.createGain();
+    f.type = 'lowpass'; f.frequency.value = 420; lg.gain.value = 110; hg.gain.value = .02;
+    lfo.connect(lg); lg.connect(f.frequency); s.connect(f); f.connect(out); hum.connect(hg); hg.connect(out);
+    s.start(); lfo.start(); hum.start(); return { nodes:[s, lfo, hum] };
+  } },
+  { id:'rain', zh:'窗外的雨', en:'Rain on the window', dur:600, play:function (out) {
+    // 粉紅雜訊當雨幕＋隨機的雨滴落在窗上＋遠遠的低頻
+    var s = muLoop(muNoise('pink')), hp = AC.createBiquadFilter(), lp = AC.createBiquadFilter(), g = AC.createGain();
+    hp.type = 'highpass'; hp.frequency.value = 700; lp.type = 'lowpass'; lp.frequency.value = 7000; g.gain.value = .5;
+    s.connect(hp); hp.connect(lp); lp.connect(g); g.connect(out);
+    var r = muLoop(muNoise('brown')), rl = AC.createBiquadFilter(), rg = AC.createGain(); rl.type = 'lowpass'; rl.frequency.value = 220; rg.gain.value = .35; r.connect(rl); rl.connect(rg); rg.connect(out);
+    s.start(); r.start();
+    var iv = muSched(function () { return .03 + Math.random() * .12; }, function (t) { if (Math.random() < .55) muHit(out, t, .02 + Math.random() * .04, 'bandpass', 1800 + Math.random() * 3500, .03 + Math.random() * .06); });
+    return { nodes:[s, r], iv:[iv] };
+  } },
+  { id:'space', zh:'星際氛圍', en:'Deep space', dur:480, play:function (out) {
+    // 慢慢換的柔和和弦（每 8 秒一個），兩個稍微走音的音色疊起來，接殘響
+    var CH = [[130.81, 196, 246.94, 293.66], [110, 164.81, 196, 246.94], [87.31, 174.61, 220, 261.63], [98, 146.83, 196, 220]];
+    var lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400; lp.connect(out); lp.connect(muVerb());
+    var iv = muSched(function () { return 8; }, function (t, k) {
+      CH[k % CH.length].forEach(function (f) { [['sine', 0], ['triangle', 5]].forEach(function (v) {
+        var o = muNode(v[0], f); o.detune.value = v[1] * (Math.random() < .5 ? -1 : 1); o.connect(muEnv(lp, t, 3, .03, 8)); o.start(t); o.stop(t + 11.5);
+      }); });
+    });
+    return { nodes:[], iv:[iv] };
+  } },
+  { id:'chimes', zh:'軌道鐘聲', en:'Orbit chimes', dur:420, play:function (out) {
+    // 五聲音階的鐘聲隨機響起（怎麼排都和諧），底下一層很薄的棕色雜訊
+    var P = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66];
+    var bed = muLoop(muNoise('brown')), bl = AC.createBiquadFilter(), bg = AC.createGain(); bl.type = 'lowpass'; bl.frequency.value = 300; bg.gain.value = .18; bed.connect(bl); bl.connect(bg); bg.connect(out); bed.start();
+    var iv = muSched(function () { return 1.1 + Math.random() * 2.2; }, function (t) {
+      var f = P[Math.floor(Math.random() * P.length)], o = muNode('sine', f), o2 = muNode('sine', f * 2.01), e = muEnv(out, t, .01, .05, 3.5), e2 = muEnv(out, t, .01, .012, 1.2);
+      e.connect(muVerb()); o.connect(e); o2.connect(e2); o.start(t); o2.start(t); o.stop(t + 4); o2.stop(t + 1.5);
+    });
+    return { nodes:[bed], iv:[iv] };
+  } },
+  { id:'lofi', zh:'夜航 Lo-fi', en:'Night flight lo-fi', dur:360, play:function (out) {
+    // 72 BPM：電鋼琴感的和弦（ii–V–I–vi）、低音、悶悶的鼓、黑膠爆音，最後整體低通，聽起來舊舊軟軟的
+    var lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200; lp.connect(out);
+    var beat = 60 / 72, CH = [[196, 233.08, 293.66, 349.23], [130.81, 164.81, 233.08, 293.66], [174.61, 220, 261.63, 329.63], [146.83, 174.61, 220, 261.63]];
+    var vinyl = muLoop(muNoise('pink')), vh = AC.createBiquadFilter(), vg = AC.createGain(); vh.type = 'bandpass'; vh.frequency.value = 3000; vg.gain.value = .03; vinyl.connect(vh); vh.connect(vg); vg.connect(lp); vinyl.start();
+    var iv = muSched(function (k) { return beat / 2 * (k % 2 ? 1.12 : .88); }, function (t, k) {   // 八分音符，帶一點搖擺
+      var b8 = k % 16, ch = CH[Math.floor(k / 16) % CH.length];
+      if (b8 === 0 || b8 === 8) ch.forEach(function (f, i) {   // 和弦：每兩拍刷一次，音和音之間稍微錯開
+        var o = muNode('sine', f), o2 = muNode('sine', f * 2), tt = t + i * .025, e = muEnv(lp, tt, .02, .045, beat * 3.6), e2 = muEnv(lp, tt, .01, .01, beat);
+        o.connect(e); o2.connect(e2); o.start(tt); o2.start(tt); o.stop(tt + beat * 4); o2.stop(tt + beat * 1.2);
+      });
+      if (b8 === 0 || b8 === 7 || b8 === 8) { var bs = muNode('sine', ch[0] / 2); bs.connect(muEnv(lp, t, .02, .14, beat * 1.2)); bs.start(t); bs.stop(t + beat * 1.4); }
+      if (b8 % 8 === 0 || b8 === 11) { var kk = muNode('sine', 110), ke = muEnv(lp, t, .004, .45, .32); kk.frequency.setValueAtTime(110, t); kk.frequency.exponentialRampToValueAtTime(42, t + .12); kk.connect(ke); kk.start(t); kk.stop(t + .4); }
+      if (b8 % 8 === 4) muHit(lp, t, .16, 'bandpass', 1700, .11);
+      if (k % 2 === 0) muHit(lp, t, .035, 'highpass', 7000, b8 % 4 === 2 ? .035 : .02);
+      if (Math.random() < .08) muHit(lp, t + Math.random() * .3, .01, 'highpass', 2500, .05);
+    });
+    return { nodes:[vinyl], iv:[iv] };
+  } }
+];
+function muStop(cur, fade) {
+  if (!cur) return; var t = AC.currentTime;
+  (cur.iv || []).forEach(clearInterval);
+  cur.gain.gain.cancelScheduledValues(t); cur.gain.gain.setValueAtTime(cur.gain.gain.value, t); cur.gain.gain.linearRampToValueAtTime(0, t + fade);
+  setTimeout(function () { cur.nodes.forEach(function (n) { try { n.stop(); } catch (e) {} }); cur.gain.disconnect(); }, fade * 1000 + 200);
+}
+function muStart(i, fade) {
+  if (!muAC()) return;
+  var tr = ALBUM[i], g = AC.createGain(), t = AC.currentTime; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + fade); g.connect(muOut());
+  var cur = tr.play(g); cur.gain = g; cur.nodes = cur.nodes || [];
+  muStop(MU.cur, fade); MU.cur = cur; MU.endAt = Date.now() + tr.dur * 1000;
+}
+function muPick(dir) {   // 下一首／上一首：照播放方式
+  var n = ALBUM.length;
+  if (S.muMode === 'shuf' && dir > 0) { var j; do { j = Math.floor(Math.random() * n); } while (n > 1 && j === S.mu); return j; }
+  return (S.mu + dir + n) % n;
+}
+function muGo(i) { S.mu = i; persist(); if (MU.on) muStart(i, 2.5); muRender(); }
+function muToggle() {
+  if (MU.on) { MU.on = false; muStop(MU.cur, 1.2); MU.cur = null; }
+  else { MU.on = true; muStart(S.mu, 2); }
+  muRender();
+}
+setInterval(function () { if (MU.on && S.muMode !== 'one' && Date.now() > MU.endAt) muGo(muPick(1)); }, 1000);   // 時間到換下一首（單曲循環就一直放）
+function muRender() {
+  var t = T(), tr = ALBUM[S.mu] || ALBUM[0];
+  $('mutitle').textContent = tr[S.lang]; $('muno').textContent = String(S.mu + 1).padStart(2, '0') + ' / ' + String(ALBUM.length).padStart(2, '0');
+  $('muplay').setAttribute('aria-pressed', String(MU.on)); $('muplay').setAttribute('aria-label', MU.on ? t.muPause : t.muPlay);
+  $('muic-play').style.display = MU.on ? 'none' : ''; $('muic-pause').style.display = MU.on ? '' : 'none';
+  var sel = $('mumode'); if (sel.options.length !== 3 || sel.dataset.lang !== S.lang) { sel.innerHTML = ''; ['seq', 'shuf', 'one'].forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = t.muMode[k]; sel.appendChild(o); }); sel.dataset.lang = S.lang; }
+  sel.value = S.muMode; $('muvol').value = S.vol;
+}
+if (S.mu >= ALBUM.length) S.mu = 0;
+$('muplay').onclick = muToggle;
+$('munext').onclick = function () { muGo(muPick(1)); };
+$('muprev').onclick = function () { muGo(muPick(-1)); };
+$('mumode').addEventListener('change', function () { S.muMode = this.value; persist(); });
+$('muvol').addEventListener('input', function () { S.vol = +this.value; persist(); if (MU.master) muOut(); });
 
 // ---------- 碼錶 ----------
 var W = { running:false, acc:0, t0:0, laps:[] };
@@ -653,12 +826,36 @@ function drawAvatar(g, id, x, y, r, col) {
   g.restore(); g.beginPath(); g.arc(x, y, r, 0, 7); g.lineWidth = Math.max(1.5, r * .16); g.strokeStyle = col; g.stroke();
 }
 function shipGlyph(g, x, y, s, ang, col) {
-  // 星羽號：四芒星機身（白）＋橘色小星，和網站 LOGO 同一個造型
-  g.save(); g.translate(x, y); g.rotate(ang);
-  var star = function (k) { g.beginPath(); g.moveTo(0, -k); g.bezierCurveTo(k * .09, -k * .18, k * .18, -k * .09, k, 0); g.bezierCurveTo(k * .18, k * .09, k * .09, k * .18, 0, k); g.bezierCurveTo(-k * .09, k * .18, -k * .18, k * .09, -k, 0); g.bezierCurveTo(-k * .18, -k * .09, -k * .09, -k * .18, 0, -k); g.fill(); };
-  g.fillStyle = '#fff'; star(s); g.translate(s * .55, s * .55); g.rotate(Math.PI / 4); g.fillStyle = col; star(s * .45);
+  // 星羽號俯視（2026-12-11 Robert：「計時器的星羽號有可能換成照片中的那個樣子嗎？」）：
+  //   照設定集〈外觀與五角度〉的 TOP 畫成向量：珍珠白水滴機身、兩側黑玻璃帶、後掠翼（翼展約等於機長）、尾端三具環形推進器。
+  //   用向量不用照片：飛船在畫面上只有 30 像素上下，照片縮小會糊；向量怎麼轉都清楚，也不會讓檔案變大。
+  //   機頭朝 +x，ang＝航向；推進器的光用模式色（客機橘、防衛艦青）。
+  g.save(); g.translate(x, y); g.rotate(ang); var L = s * 1.55; g.scale(L, L); g.lineJoin = 'round'; g.lineCap = 'round';
+  var EN = [[-1.02, 0, .065], [-.93, .2, .05], [-.93, -.2, .05]];
+  EN.forEach(function (e) { var r = e[2] * 2.6, gr = g.createRadialGradient(e[0] - .03, e[1], 0, e[0] - .03, e[1], r); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(e[0] - .03, e[1], r, 0, 7); g.fill(); });
+  g.strokeStyle = 'rgba(10,14,20,.4)'; g.lineWidth = .022;
+  [1, -1].forEach(function (k) {   // 後掠翼：前緣從機身中段弧形掃到翼尖，翼尖往後勾，後緣收回尾端推進器旁
+    g.beginPath(); g.moveTo(.22, .15 * k); g.bezierCurveTo(-.05, .28 * k, -.4, .6 * k, -.58, .9 * k); g.quadraticCurveTo(-.66, .97 * k, -.74, .9 * k);
+    g.quadraticCurveTo(-.66, .62 * k, -.78, .34 * k); g.lineTo(-.8, .16 * k); g.closePath();
+    g.fillStyle = '#e4e8ec'; g.fill(); g.stroke();
+  });
+  [1, -1].forEach(function (k) {   // 下兩具推進器：貼著機身尾段、融進翼根
+    g.beginPath(); g.moveTo(-.5, .15 * k); g.quadraticCurveTo(-.7, .26 * k, -.93, .25 * k); g.lineTo(-.93, .15 * k); g.quadraticCurveTo(-.75, .13 * k, -.5, .15 * k); g.closePath();
+    g.fillStyle = '#f1f3f5'; g.fill(); g.stroke();
+  });
+  g.beginPath(); g.moveTo(1, 0); g.bezierCurveTo(.9, .16, .35, .2, -.1, .18); g.bezierCurveTo(-.55, .16, -.92, .12, -1.04, .07);   // 水滴機身
+  g.lineTo(-1.04, -.07); g.bezierCurveTo(-.92, -.12, -.55, -.16, -.1, -.18); g.bezierCurveTo(.35, -.2, .9, -.16, 1, 0); g.closePath();
+  var bg = g.createLinearGradient(0, -.2, 0, .2); bg.addColorStop(0, '#c9cfd6'); bg.addColorStop(.5, '#ffffff'); bg.addColorStop(1, '#c9cfd6');
+  g.fillStyle = bg; g.fill(); g.stroke();
+  g.strokeStyle = '#1b1f24'; g.lineWidth = .035;
+  [1, -1].forEach(function (k) { g.beginPath(); g.moveTo(.82, .05 * k); g.quadraticCurveTo(.3, .125 * k, -.55, .1 * k); g.stroke(); });   // 黑玻璃帶
+  g.fillStyle = '#e9c46a'; [1, -1].forEach(function (k) { g.beginPath(); g.arc(.62, .1 * k, .022, 0, 7); g.fill(); });   // 機鼻兩側的金色羅盤星（放大才看得到）
+  g.fillStyle = col; EN.forEach(function (e) { g.beginPath(); g.arc(e[0], e[1], e[2], 0, 7); g.fill(); });   // 推進器噴口
   g.restore();
 }
+// 星羽號的航向：取現在和稍後（模擬 30 秒）兩個位置，換成畫面上的方向；看不到下一點時沿用上一次的
+var SHIPANG = 0;
+function shipHeading(p0, p1) { if (p0 && p1) { var dx = p1[0] - p0[0], dy = p1[1] - p0[1]; if (dx * dx + dy * dy > 1e-6) SHIPANG = Math.atan2(dy, dx); } return SHIPANG; }
 function drawGlobe(now) {
   var w = gSize(); if (!w) return;
   renderBase(now);
@@ -722,7 +919,8 @@ function drawGlobe(now) {
   if (sv[2] > -.05) {
     var sx2 = cx + sv[0] * R * 1.06, sy2 = cy - sv[1] * R * 1.06;
     if (C.status === 'run' && !calm.matches) { g.beginPath(); g.arc(sx2, sy2, (12 + 4 * Math.sin(now / 300)) * dpr, 0, 7); g.strokeStyle = 'rgba(217,119,87,.5)'; g.lineWidth = 1.5 * dpr; g.stroke(); }
-    shipGlyph(g, sx2, sy2, 9 * dpr, now / 4000, S.mode === 'defense' ? '#6fd3e3' : '#d97757');
+    var sq3 = orbitLL(LOOP, t + 30, shipLag()), sv3 = toView(sq3.lat, sq3.lon);
+    shipGlyph(g, sx2, sy2, 9 * dpr, shipHeading([sx2, sy2], [cx + sv3[0] * R * 1.06, cy - sv3[1] * R * 1.06]), S.mode === 'defense' ? '#6fd3e3' : '#d97757');
     g.font = 'bold ' + (10 * dpr) + 'px ' + getComputedStyle(document.body).fontFamily; g.fillStyle = '#ececea'; g.fillText('SW711', sx2 - 16 * dpr, sy2 + 22 * dpr);
   }
 }
@@ -798,7 +996,8 @@ function drawMap(now) {
   SATS.forEach(function (o) { var q = orbitLL(o, t); drawAvatar(g, o.id, X(q.lon), Y(q.lat), 10 * dpr, COL[o.id]); });
   var lq = orbitLL(LOOP, t); drawAvatar(g, 'orangewing', X(lq.lon), Y(lq.lat), 12 * dpr, COL.loop);
   g.fillStyle = '#d97757'; g.font = 'bold ' + (10 * dpr) + 'px ' + font; label(g, 'THE LOOP', X(lq.lon), Y(lq.lat) + 4 * dpr, w, 15 * dpr);
-  var sq = orbitLL(LOOP, t, shipLag()); shipGlyph(g, X(sq.lon), Y(sq.lat), 9 * dpr, now / 4000, S.mode === 'defense' ? '#6fd3e3' : '#d97757');
+  var sq = orbitLL(LOOP, t, shipLag()), sn = orbitLL(LOOP, t + 30, shipLag()), mdx = ((sn.lon - sq.lon + 540) % 360) - 180;   // 跨過換日線時取短的那一邊
+  shipGlyph(g, X(sq.lon), Y(sq.lat), 9 * dpr, Math.atan2(Y(sn.lat) - Y(sq.lat), mdx / 360 * w), S.mode === 'defense' ? '#6fd3e3' : '#d97757');
   g.fillStyle = '#ececea'; label(g, 'SW711', X(sq.lon), Y(sq.lat) + 22 * dpr, w, -16 * dpr);
 }
 
@@ -882,6 +1081,21 @@ function fxEnd() {
 }
 $('fx-skip').onclick = fxEnd;
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && FX.on) fxEnd(); });
+// 曲速泡泡（2026-12-11 Robert：「曲速航行的時候外圍還會有曲速泡泡包住 XD」）：橢圓泡泡沿航向拉長、前緣比較亮，
+//   泡泡壁有兩圈往外擴的漣漪；k＝0～1 是泡泡成形的程度（出現、消散都靠它）
+function warpBubble(g, x, y, r, ang, col, k, t) {
+  if (k <= 0) return;
+  g.save(); g.translate(x, y); g.rotate(ang); g.globalAlpha = Math.min(1, k);
+  var rx = r * 1.45, ry = r, fill = g.createRadialGradient(0, 0, r * .2, 0, 0, rx);
+  g.fillStyle = 'rgba(4,6,10,.72)'; g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, 7); g.fill();   // 泡泡裡面是平靜的時空：外面的星光拉成線，裡面不會
+  fill.addColorStop(0, 'rgba(111,211,227,0)'); fill.addColorStop(.7, 'rgba(111,211,227,.06)'); fill.addColorStop(1, col + '55');
+  g.fillStyle = fill; g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, 7); g.fill();
+  var rim = g.createLinearGradient(-rx, 0, rx, 0); rim.addColorStop(0, 'rgba(232,238,248,.15)'); rim.addColorStop(.6, 'rgba(232,238,248,.45)'); rim.addColorStop(1, 'rgba(255,255,255,.95)');
+  g.strokeStyle = rim; g.lineWidth = Math.max(1.5, r * .03); g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, 7); g.stroke();
+  for (var i = 0; i < 2; i++) { var q = ((t / 900) + i / 2) % 1; g.globalAlpha = Math.min(1, k) * (1 - q) * .5; g.strokeStyle = col; g.lineWidth = Math.max(1, r * .015);
+    g.beginPath(); g.ellipse(0, 0, rx * (1 + q * .25), ry * (1 + q * .25), 0, 0, 7); g.stroke(); }
+  g.restore();
+}
 function ease(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
 function fxFrame() {
   if (!FX.on) return;
@@ -905,6 +1119,7 @@ function fxFrame() {
     var e2 = ease((t - PH[1] * .6) / (PH[3] - PH[1] * .6)), sx = cx + m * .2 + e2 * e2 * w * .32, sy = cy - m * .05 - e2 * e2 * h * .3;
     if (t > PH[1]) { var tl = g.createLinearGradient(sx, sy, sx - m * .25 * e2, sy + m * .22 * e2); tl.addColorStop(0, acc); tl.addColorStop(1, 'rgba(0,0,0,0)');
       g.strokeStyle = tl; g.lineWidth = 4 * dpr; g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx - m * .25 * e2, sy + m * .22 * e2); g.stroke(); }
+    if (t > PH[2]) warpBubble(g, sx, sy, m * .035 * (1 + e2 * .6) * 2.4, -Math.PI / 4 + .3, acc, ease((t - PH[2]) / (PH[3] - PH[2])), t);   // 曲速前，泡泡先在船身外成形
     shipGlyph(g, sx, sy, m * .035 * (1 + e2 * .6), -Math.PI / 4 + .3, acc);
     if (t > PH[2]) { var c2 = ease((t - PH[2]) / (PH[3] - PH[2])), gr = g.createRadialGradient(sx, sy, 0, sx, sy, m * .3 * c2); gr.addColorStop(0, 'rgba(255,255,255,.9)'); gr.addColorStop(.2, acc + 'aa'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(sx, sy, m * .3 * c2, 0, 7); g.fill(); }
   } else if (t < PH[5]) {
@@ -916,12 +1131,13 @@ function fxFrame() {
       g.strokeStyle = st.w > .8 ? acc : '#e8eef8'; g.globalAlpha = Math.min(1, r * 2); g.lineWidth = (0.6 + r * 2.2) * dpr;
       g.beginPath(); g.moveTo(cx + Math.cos(st.a) * R0, cy + Math.sin(st.a) * R0); g.lineTo(cx + Math.cos(st.a) * R1, cy + Math.sin(st.a) * R1); g.stroke();
     });
-    g.globalAlpha = 1; shipGlyph(g, cx, cy, m * .04, -Math.PI / 4 + .3, acc);
+    g.globalAlpha = 1; warpBubble(g, cx, cy, m * .1, -Math.PI / 4 + .3, acc, 1, t); shipGlyph(g, cx, cy, m * .04, -Math.PI / 4 + .3, acc);
     if (u > .85) { g.fillStyle = 'rgba(255,255,255,' + ((u - .85) / .15) + ')'; g.fillRect(0, 0, w, h); }
   } else {
     // 抵達：新星球從遠處放大進場（直接拿主畫面正在畫的球體），白光退去
     var a = ease((t - PH[5]) / (PH[6] - PH[5])), sz2 = m * (.1 + .55 * a);
     g.drawImage(G.cv, cx - sz2 / 2 + (1 - a) * w * .2, cy - sz2 / 2 - (1 - a) * h * .15, sz2, sz2);
+    warpBubble(g, cx - m * .25 * a, cy + m * .28 * (1 - a) - m * .1, m * .085, -Math.PI / 4 + .3, acc, 1 - a * 2.2, t);   // 抵達：泡泡慢慢散掉
     shipGlyph(g, cx - m * .25 * a, cy + m * .28 * (1 - a) - m * .1, m * .035, -Math.PI / 4 + .3, acc);
     if (a < .35) { g.fillStyle = 'rgba(255,255,255,' + (1 - a / .35) + ')'; g.fillRect(0, 0, w, h); }
   }
@@ -991,7 +1207,7 @@ function apply(first) {
   var home = 'https://robert3h.github.io/lsa711/' + (S.lang === 'en' ? 'en/' : '') + 'avionics/';
   $('home').href = $('back').href = home;
   $('snd').setAttribute('aria-pressed', String(S.sound)); $('sndwave').style.display = S.sound ? '' : 'none'; $('sndx').style.display = S.sound ? 'none' : '';
-  crewList(); renderLog(); renderTimer(); swRender(); kick();
+  crewList(); renderLog(); renderTimer(); swRender(); muRender(); kick();
   if (first) line('idle');
 }
 document.querySelector('.tg').addEventListener('click', function (e) {
