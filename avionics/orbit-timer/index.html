@@ -826,34 +826,25 @@ function drawAvatar(g, id, x, y, r, col) {
   g.restore(); g.beginPath(); g.arc(x, y, r, 0, 7); g.lineWidth = Math.max(1.5, r * .16); g.strokeStyle = col; g.stroke();
 }
 function shipGlyph(g, x, y, s, ang, col) {
-  // 星羽號俯視（2026-12-11 Robert：「計時器的星羽號有可能換成照片中的那個樣子嗎？」）：
-  //   照設定集〈外觀與五角度〉的 TOP 畫成向量：珍珠白水滴機身、兩側黑玻璃帶、後掠翼（翼展約等於機長）、尾端三具環形推進器。
-  //   用向量不用照片：飛船在畫面上只有 30 像素上下，照片縮小會糊；向量怎麼轉都清楚，也不會讓檔案變大。
-  //   機頭朝 +x，ang＝航向；推進器的光用模式色（客機橘、防衛艦青）。
-  g.save(); g.translate(x, y); g.rotate(ang); var L = s * 1.55; g.scale(L, L); g.lineJoin = 'round'; g.lineCap = 'round';
-  var EN = [[-1.02, 0, .065], [-.93, .2, .05], [-.93, -.2, .05]];
-  EN.forEach(function (e) { var r = e[2] * 2.6, gr = g.createRadialGradient(e[0] - .03, e[1], 0, e[0] - .03, e[1], r); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(e[0] - .03, e[1], r, 0, 7); g.fill(); });
-  g.strokeStyle = 'rgba(10,14,20,.4)'; g.lineWidth = .022;
-  [1, -1].forEach(function (k) {   // 後掠翼：前緣從機身中段弧形掃到翼尖，翼尖往後勾，後緣收回尾端推進器旁
-    g.beginPath(); g.moveTo(.22, .15 * k); g.bezierCurveTo(-.05, .28 * k, -.4, .6 * k, -.58, .9 * k); g.quadraticCurveTo(-.66, .97 * k, -.74, .9 * k);
-    g.quadraticCurveTo(-.66, .62 * k, -.78, .34 * k); g.lineTo(-.8, .16 * k); g.closePath();
-    g.fillStyle = '#e4e8ec'; g.fill(); g.stroke();
-  });
-  [1, -1].forEach(function (k) {   // 下兩具推進器：貼著機身尾段、融進翼根
-    g.beginPath(); g.moveTo(-.5, .15 * k); g.quadraticCurveTo(-.7, .26 * k, -.93, .25 * k); g.lineTo(-.93, .15 * k); g.quadraticCurveTo(-.75, .13 * k, -.5, .15 * k); g.closePath();
-    g.fillStyle = '#f1f3f5'; g.fill(); g.stroke();
-  });
-  g.beginPath(); g.moveTo(1, 0); g.bezierCurveTo(.9, .16, .35, .2, -.1, .18); g.bezierCurveTo(-.55, .16, -.92, .12, -1.04, .07);   // 水滴機身
-  g.lineTo(-1.04, -.07); g.bezierCurveTo(-.92, -.12, -.55, -.16, -.1, -.18); g.bezierCurveTo(.35, -.2, .9, -.16, 1, 0); g.closePath();
-  var bg = g.createLinearGradient(0, -.2, 0, .2); bg.addColorStop(0, '#c9cfd6'); bg.addColorStop(.5, '#ffffff'); bg.addColorStop(1, '#c9cfd6');
-  g.fillStyle = bg; g.fill(); g.stroke();
-  g.strokeStyle = '#1b1f24'; g.lineWidth = .035;
-  [1, -1].forEach(function (k) { g.beginPath(); g.moveTo(.82, .05 * k); g.quadraticCurveTo(.3, .125 * k, -.55, .1 * k); g.stroke(); });   // 黑玻璃帶
-  g.fillStyle = '#e9c46a'; [1, -1].forEach(function (k) { g.beginPath(); g.arc(.62, .1 * k, .022, 0, 7); g.fill(); });   // 機鼻兩側的金色羅盤星（放大才看得到）
-  g.fillStyle = col; EN.forEach(function (e) { g.beginPath(); g.arc(e[0], e[1], e[2], 0, 7); g.fill(); });   // 推進器噴口
+  // 星羽號側面（2026-12-11 Robert：「外貌比較像一隻虎鯨，沒有這麼細長」「黑白配色也要像虎鯨」，選 A 版）：
+  //   照設定集〈外觀與五角度〉的側面：珍珠白機身、一條黑玻璃帶從機鼻斜升到尾段、背上鯊魚鰭、腹下後掠小翼、尾端兩個環形推進器（山字型側面只看得到兩環）。
+  //   白身＋黑帶＋背鰭就是虎鯨的剪影；機身刻意畫得比設定集高胖，小尺寸才認得出來。
+  //   用向量不用照片：飛船在畫面上只有 30 像素上下，照片縮小會糊。機頭朝 +x，ang＝航向；往左飛時上下翻面，背鰭維持朝上。
+  g.save(); g.translate(x, y); g.rotate(ang); if (Math.cos(ang) < 0) g.scale(1, -1);
+  var L = s * 1.4; g.scale(L * .92, L * 1.45); g.lineJoin = 'round'; g.lineCap = 'round';
+  [[-.96, -.13, .07], [-.96, .05, .085]].forEach(function (e) { var r = e[2] * 3, gr = g.createRadialGradient(e[0], e[1], 0, e[0], e[1], r); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(e[0], e[1], r, 0, 7); g.fill(); });
+  g.strokeStyle = 'rgba(10,14,20,.45)'; g.lineWidth = .025;
+  g.beginPath(); g.moveTo(-.42, -.27); g.quadraticCurveTo(-.55, -.33, -.66, -.47); g.quadraticCurveTo(-.66, -.36, -.72, -.25); g.closePath(); g.fillStyle = '#e4e8ec'; g.fill(); g.stroke();   // 鯊魚鰭
+  g.beginPath(); g.moveTo(1, .04); g.bezierCurveTo(1.04, -.16, .8, -.25, .3, -.27); g.bezierCurveTo(-.1, -.29, -.5, -.3, -.78, -.26); g.lineTo(-.92, -.22);   // 機身
+  g.lineTo(-.92, .14); g.bezierCurveTo(-.6, .17, .2, .17, .6, .14); g.bezierCurveTo(.92, .14, 1.02, .1, 1, .04); g.closePath();
+  var bg = g.createLinearGradient(0, -.3, 0, .17); bg.addColorStop(0, '#ffffff'); bg.addColorStop(.6, '#e9edf1'); bg.addColorStop(1, '#aeb6bf'); g.fillStyle = bg; g.fill(); g.stroke();
+  g.beginPath(); g.moveTo(.95, .02); g.bezierCurveTo(.6, -.1, .0, -.16, -.62, -.17); g.bezierCurveTo(-.1, -.1, .5, -.02, .95, .06); g.closePath(); g.fillStyle = '#14181d'; g.fill();   // 黑玻璃帶
+  g.beginPath(); g.moveTo(-.25, .15); g.quadraticCurveTo(-.6, .2, -.9, .33); g.quadraticCurveTo(-.84, .22, -.86, .13); g.closePath(); g.fillStyle = '#dfe4e9'; g.fill(); g.stroke();   // 腹下小翼
+  g.fillStyle = '#e9c46a'; g.beginPath(); g.arc(.62, -.03, .03, 0, 7); g.fill();   // 機鼻的金色羅盤星
+  g.fillStyle = '#1b1f24'; [[-.93, -.13, .065], [-.93, .05, .08]].forEach(function (e) { g.beginPath(); g.ellipse(e[0], e[1], .03, e[2], 0, 0, 7); g.fill(); });
+  g.strokeStyle = col; g.lineWidth = .025; [[-.95, -.13, .06], [-.95, .05, .075]].forEach(function (e) { g.beginPath(); g.ellipse(e[0], e[1], .025, e[2], 0, 0, 7); g.stroke(); });   // 推進器環（模式色）
   g.restore();
-}
-// 星羽號的航向：取現在和稍後（模擬 30 秒）兩個位置，換成畫面上的方向；看不到下一點時沿用上一次的
+}// 星羽號的航向：取現在和稍後（模擬 30 秒）兩個位置，換成畫面上的方向；看不到下一點時沿用上一次的
 var SHIPANG = 0;
 function shipHeading(p0, p1) { if (p0 && p1) { var dx = p1[0] - p0[0], dy = p1[1] - p0[1]; if (dx * dx + dy * dy > 1e-6) SHIPANG = Math.atan2(dy, dx); } return SHIPANG; }
 function drawGlobe(now) {
@@ -1081,22 +1072,21 @@ function fxEnd() {
 }
 $('fx-skip').onclick = fxEnd;
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && FX.on) fxEnd(); });
-// 曲速泡泡（2026-12-11 Robert：「曲速航行的時候外圍還會有曲速泡泡包住 XD」）：橢圓泡泡沿航向拉長、前緣比較亮，
-//   泡泡壁有兩圈往外擴的漣漪；k＝0～1 是泡泡成形的程度（出現、消散都靠它）
+// 曲速泡泡（2026-12-11 Robert：「曲速航行的時候外圍還會有曲速泡泡包住 XD」；照設定集〈推進系統〉曲速模式改成貼著船身的膠囊形）：
+//   尾段（背鰭、推進器那頭）比機鼻寬一點、前緣比較亮，泡泡壁有兩圈往外擴的漣漪；k＝0～1 是泡泡成形的程度（出現、消散都靠它）
 function warpBubble(g, x, y, r, ang, col, k, t) {
   if (k <= 0) return;
   g.save(); g.translate(x, y); g.rotate(ang); g.globalAlpha = Math.min(1, k);
-  var rx = r * 1.45, ry = r, fill = g.createRadialGradient(0, 0, r * .2, 0, 0, rx);
-  g.fillStyle = 'rgba(4,6,10,.72)'; g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, 7); g.fill();   // 泡泡裡面是平靜的時空：外面的星光拉成線，裡面不會
-  fill.addColorStop(0, 'rgba(111,211,227,0)'); fill.addColorStop(.7, 'rgba(111,211,227,.06)'); fill.addColorStop(1, col + '55');
-  g.fillStyle = fill; g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, 7); g.fill();
-  var rim = g.createLinearGradient(-rx, 0, rx, 0); rim.addColorStop(0, 'rgba(232,238,248,.15)'); rim.addColorStop(.6, 'rgba(232,238,248,.45)'); rim.addColorStop(1, 'rgba(255,255,255,.95)');
-  g.strokeStyle = rim; g.lineWidth = Math.max(1.5, r * .03); g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, 7); g.stroke();
-  for (var i = 0; i < 2; i++) { var q = ((t / 900) + i / 2) % 1; g.globalAlpha = Math.min(1, k) * (1 - q) * .5; g.strokeStyle = col; g.lineWidth = Math.max(1, r * .015);
-    g.beginPath(); g.ellipse(0, 0, rx * (1 + q * .25), ry * (1 + q * .25), 0, 0, 7); g.stroke(); }
+  var rx = r * .64, ry = r * .4;
+  function cap(sc) { var a = rx * sc, rb = ry * sc, rf = ry * .78 * sc; g.beginPath(); g.moveTo(a - rf, -rf); g.lineTo(-a + rb, -rb); g.arc(-a + rb, 0, rb, -Math.PI / 2, Math.PI / 2, true); g.lineTo(a - rf, rf); g.arc(a - rf, 0, rf, Math.PI / 2, -Math.PI / 2, true); g.closePath(); }
+  g.fillStyle = 'rgba(4,6,10,.72)'; cap(1); g.fill();   // 泡泡裡面是平靜的時空：外面的星光拉成線，裡面不會
+  var fill = g.createRadialGradient(0, 0, ry * .3, 0, 0, rx); fill.addColorStop(0, 'rgba(111,211,227,0)'); fill.addColorStop(.7, 'rgba(111,211,227,.06)'); fill.addColorStop(1, col + '55');
+  g.fillStyle = fill; cap(1); g.fill();
+  var rim = g.createLinearGradient(-rx, 0, rx, 0); rim.addColorStop(0, 'rgba(232,238,248,.2)'); rim.addColorStop(.6, 'rgba(232,238,248,.5)'); rim.addColorStop(1, 'rgba(255,255,255,.95)');
+  g.strokeStyle = rim; g.lineWidth = Math.max(1.5, r * .03); cap(1); g.stroke();
+  for (var i = 0; i < 2; i++) { var q = ((t / 900) + i / 2) % 1; g.globalAlpha = Math.min(1, k) * (1 - q) * .5; g.strokeStyle = col; g.lineWidth = Math.max(1, r * .015); cap(1 + q * .25); g.stroke(); }
   g.restore();
-}
-function ease(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
+}function ease(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
 function fxFrame() {
   if (!FX.on) return;
   var now = Date.now();
@@ -1131,7 +1121,7 @@ function fxFrame() {
       g.strokeStyle = st.w > .8 ? acc : '#e8eef8'; g.globalAlpha = Math.min(1, r * 2); g.lineWidth = (0.6 + r * 2.2) * dpr;
       g.beginPath(); g.moveTo(cx + Math.cos(st.a) * R0, cy + Math.sin(st.a) * R0); g.lineTo(cx + Math.cos(st.a) * R1, cy + Math.sin(st.a) * R1); g.stroke();
     });
-    g.globalAlpha = 1; warpBubble(g, cx, cy, m * .1, -Math.PI / 4 + .3, acc, 1, t); shipGlyph(g, cx, cy, m * .04, -Math.PI / 4 + .3, acc);
+    g.globalAlpha = 1; warpBubble(g, cx, cy, m * .15, -Math.PI / 4 + .3, acc, 1, t); shipGlyph(g, cx, cy, m * .06,-Math.PI / 4 + .3, acc);
     if (u > .85) { g.fillStyle = 'rgba(255,255,255,' + ((u - .85) / .15) + ')'; g.fillRect(0, 0, w, h); }
   } else {
     // 抵達：新星球從遠處放大進場（直接拿主畫面正在畫的球體），白光退去
