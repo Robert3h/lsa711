@@ -33,6 +33,18 @@
       [].forEach.call(rm.querySelectorAll('p:not(.log)'), function (p, k) { p.style.animationDelay = (0.8 + k * 1.15) + 's'; });
     }
   }
+  // 點一下重播（2026-12-11 Robert：「動態版的簽名、印章、星羽號飛進來，再按一下（滑鼠或螢幕）都會再重新一次動畫」）
+  //   只在紀念版；工作章點了是翻到背面，不重播；備註裡的連結照常點。
+  function again(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+  box.addEventListener('click', function (e) {
+    if (box.dataset.ed !== 'special' || calm.matches) return;
+    var t = e.target, s = t.closest('.pp-stamp');
+    if (s && !s.closest('.pp-flip')) { s.style.animationDelay = '0s'; again(s, 'pp-stamped'); return; }
+    var h = t.closest('.pp-hand'); if (h) { again(h, 'pp-signed'); return; }
+    var r = t.closest('.pp-remarks');
+    if (r && !t.closest('a')) { [].forEach.call(r.querySelectorAll('p:not(.log)'), function (p, k) { p.style.animationDelay = (0.2 + k * 1.15) + 's'; }); again(r, 'pp-inked'); return; }
+    var a = t.closest('.pp-across'); if (a) again(a, 'pp-flown');
+  });
   function update() {
     var n = units().length, i = Math.min(index(), n - 1);
     stamp(i);

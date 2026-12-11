@@ -2612,7 +2612,39 @@ html.pp-lock, html.pp-lock body { overflow: hidden; }
 @media (max-width: 759px) { .dp-passport { padding-right: 46%; } .dp-passport > .dp-pair { width: 48%; } }
 @media (max-width: 759px) { .dp-row .dp-passport { padding-right: 46%; } }   /* 手機的 .dp-row .dp-room { padding: 10px 8px } 權重比較高，要寫到同一層才蓋得過 */
 @media (max-width: 759px) { .dp-row .dp-passport { padding-right: 38%; } .dp-row .dp-passport > .dp-pair { width: 42%; } .dp-row .dp-passport .dp-n .nw { white-space: nowrap; } }   /* 手機格子窄：「護照查驗」不拆行，「一般版／紀念版」各自不斷開，只在 · 換行 */
+/* 每一艙都能放照片（12/10 晚 Robert：「先做放進資料夾就自動套上的機制」）：assets/deck/代號.jpg 存在，
+   site_page_deckplan.py 就替那一格加 .dp-photo 和照片，樣式和護照查驗同一套（右半照片、往左淡出、不壓字）。
+   上面 .dp-passport > * 會把 JS 加的「您在這裡」標籤也改成 relative，這裡一起改成只管文字。 */
+.dp-photo { padding-right: 42%; }
+.dp-passport > .dp-here, .dp-photo > .dp-here { position: absolute; z-index: 2; }
+.dp-photo > :not(.dp-pair):not(.dp-here) { position: relative; z-index: 1; }
+.dp-photo > .dp-pair { position: absolute; z-index: 0; top: 0; right: 0; bottom: 0; width: 48%; height: 100%; object-fit: cover; object-position: 50% 20%;
+  border-radius: inherit; opacity: .92; pointer-events: none;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 30%); mask-image: linear-gradient(to right, transparent, #000 30%); }
+.dp-photo:hover > .dp-pair, .dp-photo:focus-visible > .dp-pair { opacity: 1; }
+.dp-passport.dp-photo > .dp-pair { object-position: 50% 4%; border-radius: 0 9px 9px 0; width: 50%; }
+/* 電腦的艙內格子窄而高（駕駛艙、航電艙、機庫還跨兩排），照片放右半會把字擠成一字一行（截圖：「駕駛／艙」）：
+   改成照片在下半、往上淡出，文字全部集中在上面 */
+@media (min-width: 761px) {
+  .dp-deck .dp-photo { padding-right: 16px; justify-content: flex-start; }
+  .dp-deck .dp-cockpit.dp-photo { padding-right: 16px; }
+  .dp-deck .dp-photo .dp-n { margin-top: 0; }
+  .dp-deck .dp-photo > .dp-pair { top: auto; width: 100%; height: 62%; object-position: 50% 15%;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 60%); mask-image: linear-gradient(to bottom, transparent, #000 60%); }
+  /* 一排兩格的小艙（工作艙、寫作艙……）字已經佔滿，底下多留一段給照片，照片不壓字（整排會跟著長高一點） */
+  .dp-deck .dp-photo:not(.dp-cockpit):not(.dp-avionics):not(.dp-hangar) { padding-bottom: 104px; }
+  .dp-deck .dp-photo:not(.dp-cockpit):not(.dp-avionics):not(.dp-hangar) > .dp-pair { height: 124px; }
+}
+@media (max-width: 760px) {
+  .dp-row .dp-photo, .dp-deck .dp-photo { padding-right: 38%; }
+  .dp-row .dp-photo > .dp-pair, .dp-deck .dp-photo > .dp-pair { width: 42%; }
+  .dp-deck .dp-cockpit.dp-photo { text-align: left; align-items: flex-start; }   /* 手機駕駛艙本來文字置中，右半有照片時靠左才不壓到 */
+}
 /* 淺色的機讀碼帶像貼上去的紙條（12/10 晚 Robert：「在淺色模式下變成很像紙條XD」）：
    原本是不透明米白、把底紋整片蓋掉 → 改成很淡的半透明，底紋透得過來；上緣用和頁首一樣的金色細線，像印在同一張紙上 */
 :root[data-theme="light"] .passport { --pp-mrz: rgba(140, 105, 45, .07); }
 .pp-mrz { border-top: 1px solid var(--pp-line); }
+
+/* 點一下重播（12/11，只有紀念版）：看得出能點 */
+.passport[data-ed="special"] .pp-visa:not(.pp-visa-work) .pp-stamp, .passport[data-ed="special"] .pp-special .pp-stamp, .passport[data-ed="special"] .pp-hand, .passport[data-ed="special"] .pp-remarks { cursor: pointer; }
+.passport[data-ed="special"] .pp-spread > .pp-across { pointer-events: auto; cursor: pointer; }
