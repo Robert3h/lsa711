@@ -125,6 +125,7 @@ canvas { display:block; width:100%; }
 #fx .say p { margin:2px 0 0; font-size:1rem; }
 #fx .stage { position:absolute; top:4vh; left:50%; transform:translateX(-50%); font-family:var(--mono); font-size:.8125rem; letter-spacing:.12em; color:#6fd3e3; text-align:center; }
 #fx .skip { position:absolute; top:3vh; right:3vw; background:rgba(11,14,18,.7); border:1px solid #3b4046; color:#ececea; border-radius:999px; padding:6px 14px; min-height:36px; font-size:.875rem; }
+.spd select { background:var(--panel2); color:var(--ink); border:1px solid var(--rule); border-radius:8px; padding:5px 8px; min-height:34px; font-size:.8125rem; }
 .seg.sm button { min-height:30px; padding:3px 10px; font-size:.8125rem; }
 .spd output { font-family:var(--mono); color:var(--accent); min-width:3.2em; }
 
@@ -197,9 +198,10 @@ canvas { display:block; width:100%; }
     <section class="panel p-globe" aria-labelledby="h-globe">
       <h2 id="h-globe"><span id="gname">地球</span><button type="button" class="warpbtn" id="warp">✦ 啟程前往 LSA-711</button></h2>
       <div class="tele log" aria-live="off"><span data-t="gs">對地速度</span><span>SW711 <b id="vs">—</b></span><span>THE LOOP <b id="vl">—</b></span>
-        <span class="br"></span><span data-t="alt">對地高度</span><span>SW711 <b id="hs">—</b></span><span>THE LOOP <b id="hl">—</b></span></div>
+        <span class="br"></span><span data-t="alt">對地高度</span><span>SW711 <b id="hs">—</b></span><span>THE LOOP <b id="hl">—</b></span>
+        <span class="br"></span><span data-t="dist">相對距離</span><span>SW711 ↔ THE LOOP <b id="dd">—</b></span></div>
       <div class="cv-wrap"><canvas id="globe" role="img" data-t-aria="globeA" aria-label="可以拖曳旋轉的星球，顯示星羽號和衛星的位置"></canvas></div>
-      <div class="cap"><span data-t="drag">拖曳可以轉動星球</span><label class="spd"><span data-t="speed">軌道快轉</span><input type="range" id="spd" min="5" max="100" step="5"><output id="spdv" for="spd">×10</output></label><span class="spd"><span data-t="follow">追蹤</span><span class="seg sm" role="group" data-t-aria="follow" aria-label="追蹤"><button type="button" data-follow="ship" data-t="fShip">星羽號</button><button type="button" data-follow="loop">The Loop</button><button type="button" data-follow="base" id="fbase">台灣</button></span></span></div>
+      <div class="cap"><span data-t="drag">拖曳可以轉動星球</span><label class="spd"><span data-t="speed">軌道快轉</span><input type="range" id="spd" min="5" max="100" step="5"><output id="spdv" for="spd">×10</output></label><label class="spd"><span data-t="follow">追蹤</span><select id="fsel"></select></label></div>
     </section>
 
     <section class="panel p-map" aria-labelledby="h-map">
@@ -241,7 +243,7 @@ var AV = {"ginni":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAcFBQ
 var TX = {
   zh: { title:'軌道計時器', earth:'地球', liner:'客機', defense:'防衛艦', worldG:'星球', modeG:'模式', sound:'提示音', full:'全螢幕', theme:'切換深淺色', speed:'軌道快轉', dl:'下載帶走', tpe:'台北',
     hTimer:'專注倒數', task:'任務', taskPh:'例如：寫週報', presetG:'時間', custom:'自訂', min:'分', reset:'重設', drag:'拖曳可以轉動星球',
-    aimE:'台灣', aimL:'母港', follow:'追蹤', fShip:'星羽號', gs:'對地速度', alt:'對地高度', skip:'跳過 ›', warpTo:{ lsa:'✦ 啟程前往 LSA-711', earth:'✦ 啟程返回地球' }, hMap:'地面軌跡', hCrew:'機組與衛星', crewTip:'機組與衛星：點任何一位，聽聽他們在忙什麼。', hSw:'碼錶', lap:'分段',
+    aimE:'台灣', aimL:'母港', follow:'追蹤', fShip:'星羽號', gs:'對地速度', alt:'對地高度', dist:'相對距離', docked:'已對接', free:'自由視角', skip:'跳過 ›', warpTo:{ lsa:'✦ 啟程前往 LSA-711', earth:'✦ 啟程返回地球' }, hMap:'地面軌跡', hCrew:'機組與衛星', crewTip:'機組與衛星：點任何一位，聽聽他們在忙什麼。', hSw:'碼錶', lap:'分段',
     logNote:'紀錄只存在這台裝置的瀏覽器，不會上傳。', clear:'清除紀錄', sign:'訊息來自 LSA-711 星球', back:'回星羽號航電艙',
     globeA:'可以拖曳旋轉的星球，顯示星羽號和衛星的位置', mapA:'平面地圖，顯示衛星的地面軌跡',
     gEarth:'地球', gLsa:'LSA-711 星球', start:'開始', pause:'暫停', resume:'繼續', go:{liner:'出發', defense:'啟動'},
@@ -253,7 +255,7 @@ var TX = {
     noteL:'LSA-711 星球的地表是程式產生的示意圖；白羽、金羽兩顆恆星照亮它。', tpeLab:'台北 TPE', starA:'白羽 A 星', starB:'金羽 B 星', sun:'太陽' },
   en: { title:'Orbit Timer', earth:'Earth', liner:'Airliner', defense:'Defense', worldG:'World', modeG:'Mode', sound:'Sound', full:'Full screen', theme:'Light or dark', speed:'Orbit speed', dl:'Download', tpe:'Taipei',
     hTimer:'Focus countdown', task:'Task', taskPh:'e.g. Weekly report', presetG:'Duration', custom:'Custom', min:'min', reset:'Reset', drag:'Drag to turn the globe',
-    aimE:'Taiwan', aimL:'Home port', follow:'Follow', fShip:'Starwing', gs:'Ground speed', alt:'Altitude', skip:'Skip ›', warpTo:{ lsa:'✦ Depart for LSA-711', earth:'✦ Head back to Earth' }, hMap:'Ground track', hCrew:'Crew & satellites', crewTip:'Crew & satellites: tap anyone to hear what they’re up to.', hSw:'Stopwatch', lap:'Lap',
+    aimE:'Taiwan', aimL:'Home port', follow:'Follow', fShip:'Starwing', gs:'Ground speed', alt:'Altitude', dist:'Distance', docked:'docked', free:'Free view', skip:'Skip ›', warpTo:{ lsa:'✦ Depart for LSA-711', earth:'✦ Head back to Earth' }, hMap:'Ground track', hCrew:'Crew & satellites', crewTip:'Crew & satellites: tap anyone to hear what they’re up to.', hSw:'Stopwatch', lap:'Lap',
     logNote:'Logs stay in this browser on this device. Nothing is uploaded.', clear:'Clear logs', sign:'Transmission from planet LSA-711', back:'Back to the Starwing avionics bay',
     globeA:'A globe you can drag to turn, showing Starwing and the satellites', mapA:'Flat map showing the satellites’ ground tracks',
     gEarth:'Earth', gLsa:'Planet LSA-711', start:'Start', pause:'Pause', resume:'Resume', go:{liner:'Depart', defense:'Engage'},
@@ -339,7 +341,7 @@ var qs = new URLSearchParams(location.search);
 // 網址可以指定開場的語言、星球、模式（例：?lang=en&world=lsa&mode=defense），讀完就從網址拿掉，分享出去的網址保持乾淨
 var S = { lang: qs.get('lang') === 'en' ? 'en' : qs.get('lang') === 'zh' ? 'zh' : (P.lang || 'zh'),
   mode: qs.get('mode') === 'defense' || qs.get('mode') === 'liner' ? qs.get('mode') : (P.mode || 'liner'),
-  world: qs.get('world') === 'lsa' || qs.get('world') === 'earth' ? qs.get('world') : (P.world || 'earth'), sound: !!P.sound, mins: P.mins || 25, spd: Math.max(5, Math.min(100, +P.spd || 10)), follow: /^(ship|loop|base)$/.test(P.follow) ? P.follow : 'base' };
+  world: qs.get('world') === 'lsa' || qs.get('world') === 'earth' ? qs.get('world') : (P.world || 'earth'), sound: !!P.sound, mins: P.mins || 25, spd: Math.max(5, Math.min(100, +P.spd || 10)), follow: /^(ship|loop|base|whitewing|goldwing|starwing|greenwing)$/.test(P.follow) ? P.follow : 'base' };
 if (qs.has('lang') || qs.has('world') || qs.has('mode')) history.replaceState(null, '', location.pathname + location.hash);
 function persist() { save(PK, { lang:S.lang, mode:S.mode, world:S.world, sound:S.sound, mins:S.mins, spd:S.spd, follow:S.follow }); }
 var LOG = load(LK, []);
@@ -710,15 +712,13 @@ G.cv.addEventListener('pointermove', function (e) {
 });
 ['pointerup', 'pointercancel'].forEach(function (ev) { G.cv.addEventListener(ev, function () { G.drag = null; }); });
 // 追蹤：星羽號＝鏡頭每一格往星羽號的位置滑過去；母港＝停在台灣（LSA-711 是星羽號母港）；自己拖曳＝自由視角（兩顆都不亮）
-document.querySelector('.p-globe').addEventListener('click', function (e) {
-  var b = e.target.closest('[data-follow]'); if (!b) return;
-  S.follow = b.dataset.follow; persist(); apply();
-});
+$('fsel').addEventListener('change', function () { S.follow = this.value || null; persist(); kick(); });
 function follow(now) {
   var to = null;
   if (S.follow === 'ship') to = orbitLL(LOOP, ts(now), shipLag());
   else if (S.follow === 'loop') to = orbitLL(LOOP, ts(now));
   else if (S.follow === 'base') to = SPOTS[S.world][0];
+  else SATS.forEach(function (o) { if (o.id === S.follow) to = orbitLL(o, ts(now)); });
   if (!to) return;
   // 照實際經過的時間追（約 0.4 秒追上一半），畫面格數少的裝置也追得上
   var dt = Math.min(2, (now - (G.lastF || now)) / 1000); G.lastF = now;
@@ -799,6 +799,9 @@ function speeds(now) {
   var vl = gcKm(orbitLL(LOOP, t), orbitLL(LOOP, t + h)) / h, vs = gcKm(orbitLL(ship, t), orbitLL(ship, t + h)) / h;
   var f = function (v) { return Math.round(v * 3600).toLocaleString('en-US') + ' km/h'; }, km = function (a) { return Math.round(a - RE).toLocaleString('en-US') + ' km'; };
   $('vs').textContent = f(vs); $('vl').textContent = f(vl); $('hs').textContent = km(aS); $('hl').textContent = km(aL);
+  // 相對距離：同一條軌道上落後的角度換成弦長，再加上追趕軌道低 20 km 的高度差（三維直線距離）
+  var lag = Math.abs(shipLag()), chord = 2 * aL * Math.sin(lag / 2), dz = aL - aS, d = Math.sqrt(chord * chord + dz * dz);
+  $('dd').textContent = C.status === 'done' ? '0 km · ' + T().docked : Math.round(d).toLocaleString('en-US') + ' km';
 }
 
 // ---------- 跨星球航行：脫離重力井 → 曲速 → 抵達（台詞 Claude 擬，記 Diff Loop；雙宇不說話）----------
@@ -951,9 +954,12 @@ function apply(first) {
   [].forEach.call(document.querySelectorAll('[data-lang]'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.lang === S.lang)); });
   $('task').placeholder = t.taskPh;
   $('gname').textContent = S.world === 'earth' ? t.gEarth : t.gLsa;
-  $('fbase').textContent = S.world === 'earth' ? t.aimE : t.aimL;
+  // 追蹤選單：星羽號、The Loop（橙羽）、四羽姊妹的衛星、台灣／母港；自己拖曳時是「自由視角」
+  var nm = function (id) { return CREW.filter(function (c) { return c.id === id; })[0][S.lang][0]; };
+  var opts = [['ship', t.fShip + ' SW711'], ['loop', S.lang === 'zh' ? 'The Loop（' + nm('orangewing') + '）' : 'The Loop (' + nm('orangewing') + ')'], ['whitewing', nm('whitewing')], ['goldwing', nm('goldwing')], ['starwing', nm('starwing')], ['greenwing', nm('greenwing')], ['base', S.world === 'earth' ? t.aimE : t.aimL], ['', t.free]];
+  $('fsel').innerHTML = ''; opts.forEach(function (o) { var op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; $('fsel').appendChild(op); });
+  $('fsel').value = S.follow || '';
   $('warp').textContent = t.warpTo[S.world === 'earth' ? 'lsa' : 'earth'];
-  [].forEach.call(document.querySelectorAll('[data-follow]'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.follow === S.follow)); });
   $('mapnote').textContent = S.world === 'earth' ? t.noteE : t.noteL;
   $('simx').textContent = 'SIM ×' + SIM; $('spd').value = SIM; $('spdv').textContent = '×' + SIM;
   var lt = root.getAttribute('data-theme') === 'light'; $('sun').style.display = lt ? 'none' : ''; $('moon').style.display = lt ? '' : 'none';
