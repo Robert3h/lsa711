@@ -152,6 +152,29 @@ canvas { display:block; width:100%; }
 .foot a { color:var(--muted); }
 .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
 @media (max-width:560px) { .clocks { justify-content:flex-start; } .brand small { display:none; } }
+/* ---------- 滿版（按全螢幕時）：16:9 一個畫面放得下，不用捲動 ----------
+   左：倒數＋機組＋廣播；中：大顆星球＋遙測；右：地面軌跡＋碼錶＋日誌。離開全螢幕就回到一般排版。 */
+:root.full body { overflow:hidden; }
+:root.full .wrap { max-width:none; height:100vh; display:flex; flex-direction:column; padding:10px 14px; }
+:root.full .top { padding-bottom:8px; flex-wrap:nowrap; }
+:root.full .clocks { width:auto; }
+:root.full .grid { flex:1; min-height:0; margin-top:10px; gap:10px;
+  grid-template-columns:minmax(300px, .95fr) minmax(0, 1.35fr) minmax(300px, 1fr);
+  grid-template-rows:auto auto minmax(0, 1fr);
+  grid-template-areas:"timer globe map" "timer globe sw" "timer globe log"; }
+:root.full .p-timer { grid-area:timer; } :root.full .p-globe { grid-area:globe; } :root.full .p-map { grid-area:map; } :root.full .p-sw { grid-area:sw; } :root.full .p-log { grid-area:log; }
+:root.full .panel { padding:12px 14px; min-height:0; overflow:auto; }
+:root.full .p-timer { gap:10px; }
+:root.full .big { font-size:clamp(3rem, 7vw, 8.5rem); margin:2vh 0; }   /* 滿版常是投到大螢幕或放遠一點看，數字要更大 */
+:root.full .bar { height:10px; }
+:root.full .p-globe { display:flex; flex-direction:column; overflow:hidden; }
+:root.full .p-globe .cv-wrap { flex:1; min-height:0; display:flex; align-items:center; justify-content:center; }
+:root.full #globe { width:auto; height:100%; max-width:100%; max-height:100%; }
+:root.full .sw { font-size:1.7rem; }
+:root.full .laps li:nth-child(n+3) { display:none; }
+:root.full .p-map .cap span:first-child { display:none; }
+:root.full .foot { display:none; }
+
 @media (prefers-reduced-motion:reduce) { .bar i { transition:none; } }
 </style>
 </head>
@@ -586,7 +609,7 @@ Object.keys(AV).forEach(function (k) { var im = new Image(); im.src = AV[k]; IMG
 // ---------- 3D 球體 ----------
 var G = { cv:$('globe'), lat0:20, lon0:121, base:null, baseKey:'', drag:null };
 G.ctx = G.cv.getContext('2d');
-function gSize() { var r = G.cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(r.width * dpr); if (G.cv.width !== w) { G.cv.width = G.cv.height = w; G.baseKey = ''; } return w; }
+function gSize() { var r = G.cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(Math.min(r.width, r.height || r.width) * dpr); if (G.cv.width !== w) { G.cv.width = G.cv.height = w; G.baseKey = ''; } return w; }
 function toView(lat, lon) {
   var v = vec(lat, lon), l0 = G.lon0 * D2R, b0 = G.lat0 * D2R;
   var x1 = v[0] * Math.cos(l0) - v[2] * Math.sin(l0), z1 = v[0] * Math.sin(l0) + v[2] * Math.cos(l0), y1 = v[1];
@@ -985,6 +1008,10 @@ $('theme').onclick = function () {
   document.querySelector('meta[name=theme-color]').content = next === 'light' ? '#f6f3f1' : '#0b0e12'; apply();
 };
 $('snd').onclick = function () { S.sound = !S.sound; persist(); apply(); if (S.sound) { unlockAudio(); chime(); } };
+document.addEventListener('fullscreenchange', function () {
+  document.documentElement.classList.toggle('full', !!document.fullscreenElement);
+  G.baseKey = ''; kick();
+});
 $('fs').onclick = function () { var d = document; if (d.fullscreenElement) d.exitFullscreen(); else if (d.documentElement.requestFullscreen) d.documentElement.requestFullscreen(); };
 if (location.protocol === 'file:') $('dl').hidden = true;   // 已經是下載回來的檔案，就不用再下載一次
 $('go').onclick = go; $('reset').onclick = reset;
