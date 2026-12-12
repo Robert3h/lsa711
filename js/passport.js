@@ -56,6 +56,7 @@
     var cur = units()[i];
     // 子琦提示：翻到封底前的最後一頁內容（自動分頁後可能是「續」頁）就出現
     if (atEnd || (cur && (cur.classList.contains('pp-final') || cur.querySelector('.pp-final')))) hint();
+    else if (i >= 1) deskHint();
   }
   // 翻頁時，護照如果沒有整本在畫面裡，順手把它捲到頁首下面，讀者不用自己對位置
   function align() {
@@ -105,10 +106,19 @@
   // 讀到最後一頁、還在一般版：子琦跳出來提示可以看看紀念版（每次開啟網頁只提示一次）
   var ginni = box.querySelector('.pp-ginni');
   function hint() {
+    if (desk) desk.hidden = true;   // 兩個提示不同時出現：到了最後一頁，換成紀念版那則
     if (!ginni || box.dataset.ed !== 'std') return;
     try { if (sessionStorage.getItem('lsa711-pp-hint')) return; } catch (e) {}   // 12/10 改：只有按 ✕ 才記住，重新整理也會再出來
     ginni.hidden = false;
   }
+  // 手機版面：翻開第一頁後，子琦提一句「用電腦螢幕看更像真的護照」（2026-12-12 Robert）。每次打開頁面最多出現一次；按 ✕ 就整個分頁期間都不再出現
+  var desk = box.querySelector('.pp-desk'), deskShown = false;
+  function deskHint() {
+    if (!desk || deskShown || !phone.matches) return;
+    try { if (sessionStorage.getItem('lsa711-pp-desk')) return; } catch (e) {}
+    deskShown = true; desk.hidden = false;
+  }
+  if (desk) desk.querySelector('.pp-x').addEventListener('click', function () { desk.hidden = true; try { sessionStorage.setItem('lsa711-pp-desk', '1'); } catch (e) {} });
   if (ginni) {
     ginni.querySelector('.pp-try').addEventListener('click', function () {
       setEd('special', true); try { sessionStorage.setItem(KEY, 'special'); } catch (e) {} ginni.hidden = true; rewind();
@@ -233,7 +243,9 @@
       frag.appendChild(s);
     });
     if (peek) frag.firstChild.insertBefore(peek, frag.firstChild.firstChild);
-    if (ship) shipAnchor.parentNode.insertBefore(ship, shipAnchor.parentNode.firstChild);   // 星羽號跟著原本那一頁所在的攤開頁
+    // 星羽號：電腦跟著原本那一頁所在的攤開頁，橫跨兩頁；手機一次一頁，放進那一頁本身的底部（2026-12-12 Robert：「手機閱讀特別版，不會看到星羽號飛船」）。
+    // 它有 .pp-motif，自動分頁時當成裝飾、不會被搬到「續」頁
+    if (ship) { if (phone.matches) shipAnchor.appendChild(ship); else shipAnchor.parentNode.insertBefore(ship, shipAnchor.parentNode.firstChild); }
     old.forEach(function (s) { s.remove(); });
     track.appendChild(frag);
     // 4) 翻回剛剛那一頁
