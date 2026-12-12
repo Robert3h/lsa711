@@ -2571,6 +2571,12 @@ html.pp-lock, html.pp-lock body { overflow: hidden; }
   .pp-visa::after { content: ""; display: block; clear: both; }
 }
 @media (max-width: 759px) { .passport .pp-spread > .pp-across { display: none; } }   /* 手機一次一頁，橫跨兩頁的星羽號沒有地方放；飛入動畫那條規則把它又打開了，會疊在每一頁同一個位置（12/10 晚發現） */
+/* 手機：星羽號改放進它那一頁的底部（js/passport.js 搬過去），紀念版一樣會飛進來；一般版不顯示（2026-12-12 Robert：「手機閱讀特別版，不會看到星羽號飛船」） */
+@media (max-width: 759px) {
+  .passport .pp-page > .pp-across { display: block; opacity: 1; -webkit-mask-image: none; mask-image: none; left: 4%; right: 4%; width: 92%; top: auto; bottom: 2%; transform: none; }
+  .passport[data-ed="std"] .pp-page > .pp-across { display: none; }
+  .passport[data-ed="special"] .pp-page > .pp-across { pointer-events: auto; cursor: pointer; }
+}
 .passport.pp-fit .pp-page > * { flex-shrink: 0; }   /* 固定頁高後，合照帶這種自己有高度的區塊不要被壓扁；放不下就整段搬到下一頁 */
 /* 封面翻開方向改回符合物理（12/10 晚 Robert：「一般來說會是右邊比較高，左邊連著裝訂邊的會比較矮」）：
    封面以左邊裝訂線為軸，右邊朝讀者抬起來（離眼睛近＝看起來較高）；視角放在書的右前方，抬起的封面右緣會往左偏，後面那疊紙邊從縫裡露出來 */

@@ -21,11 +21,14 @@
 <style>
 :root { --bg:#0b0e12; --panel:#12161b; --panel2:#0f1317; --rule:#2a3038; --ink:#ececea; --muted:#a0a7ae;
   --accent:#d97757; --accent-ink:#0b0e12; --data:#6fd3e3; --gold:#e9c46a;
+  /* 航行統計四列的顏色，集中在這裡管：LSA-711 金（金羽 B 星）、地球藍、客機橘、防衛艦青（和兩種模式的主色一致） */
+  --c-lsa:#e9c46a; --c-earth:#8fb8ff; --c-liner:#d97757; --c-def:#6fd3e3;
   --font:system-ui,-apple-system,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
   --mono:"Cascadia Mono",Consolas,"SFMono-Regular",Menlo,"Noto Sans Mono","Noto Sans TC","Microsoft JhengHei",monospace; }
 :root[data-mode="defense"] { --accent:#6fd3e3; }
 /* 淺色（和網站淺色同一組顏色）：介面變淺，星球和地圖維持深色太空，像儀表上的螢幕 */
-:root[data-theme="light"] { --bg:#f6f3f1; --panel:#ffffff; --panel2:#f6f3f1; --rule:#e3e5e8; --ink:#1b1c1e; --muted:#5f6368; --accent:#b4532e; --accent-ink:#ffffff; --data:#0b7285; }
+:root[data-theme="light"] { --bg:#f6f3f1; --panel:#ffffff; --panel2:#f6f3f1; --rule:#e3e5e8; --ink:#1b1c1e; --muted:#5f6368; --accent:#b4532e; --accent-ink:#ffffff; --data:#0b7285;
+  --c-lsa:#9a6b00; --c-earth:#2f5fb3; --c-liner:#b4532e; --c-def:#0b7285; }   /* 淺底上同色系加深，對比才夠 */
 :root[data-theme="light"][data-mode="defense"] { --accent:#0b7285; }
 :root[data-theme="light"] #globe { background:#0b0e12; border-radius:12px; }
 :root[data-theme="light"] .brand svg path:first-child { fill:#1b1c1e; }
@@ -177,6 +180,18 @@ canvas { display:block; width:100%; }
 
 /* 碼錶、日誌 */
 .sw { font-family:var(--mono); font-size:2.2rem; line-height:1.1; }
+/* 碼錶區分兩塊：左碼錶、右航行統計；窄的時候上下排 */
+.p-sw { display:flex; flex-wrap:wrap; gap:16px 28px; align-items:flex-start; }
+.swbox, .stats { flex:1 1 250px; min-width:0; }
+.stats h3 { margin:0 0 8px; font-size:1rem; display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+.stats h3 .log { font-size:.75rem; color:var(--muted); font-weight:400; }
+.st { list-style:none; margin:0; padding:0; }
+.st li { display:grid; grid-template-columns:32px minmax(0,1fr) auto; align-items:center; gap:10px; padding:7px 0; border-top:1px solid var(--rule); font-size:.8125rem; color:var(--muted); }
+.st b small { font-family:var(--font); letter-spacing:0; font-size:.75rem; font-weight:400; margin:0 .2em; }   /* 單位退後，數字當主角 */
+.st b small:last-child { margin-right:0; }
+.st svg { width:32px; height:24px; color:var(--c); fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+.st b { color:var(--c); font-weight:600; font-size:.95rem; white-space:nowrap; }
+:root.full .stats { display:none; }   /* 滿版時碼錶格子很小，統計讓位 */
 .laps, .logs { list-style:none; margin:8px 0 0; padding:0; font-size:.8125rem; color:var(--muted); }
 .laps li, .logs li { display:flex; justify-content:space-between; gap:8px; padding:5px 0; border-top:1px solid var(--rule); }
 .logs li span:first-child { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -289,11 +304,24 @@ canvas { display:block; width:100%; }
     </section>
 
     <section class="panel p-sw" aria-labelledby="h-sw">
+      <div class="swbox">
         <h2 id="h-sw"><span data-t="hSw">碼錶</span><span class="log">MISSION ELAPSED TIME</span></h2>
         <div class="sw" id="sw" role="timer" aria-live="off">00:00:00.00</div>
         <div class="row" style="margin-top:10px"><button type="button" class="go" id="swgo" style="min-width:96px">開始</button><button type="button" class="ghost" id="swlap" data-t="lap">分段</button><button type="button" class="ghost" id="swreset" data-t="reset">重設</button></div>
         <ol class="laps" id="laps"></ol>
-      </section>
+      </div>
+      <!-- 航行統計（2026-12-12 Robert：碼錶區用不到這麼寬，加一個統計表）：累計，不像日誌只留最近 60 筆 -->
+      <div class="stats">
+        <h3 id="h-st"><span data-t="hSt">航行統計</span><span class="log">TOTALS</span></h3>
+        <ul class="st" aria-labelledby="h-st">
+          <!-- 圖示：地球＝畫經緯線的圓，LSA-711＝四角星（和頁首的星羽號標誌同一種星） -->
+          <li style="--c:var(--c-lsa)"><svg viewBox="0 0 32 24" aria-hidden="true"><circle cx="6" cy="12" r="5"/><ellipse cx="6" cy="12" rx="2.2" ry="5" stroke-width="1"/><path d="M1 12h10" stroke-width="1"/><path d="M13.5 12h5.5m-2.6-2.8 2.8 2.8-2.8 2.8"/><path d="M26 6c.4 3.8 1.4 4.8 5.2 6-3.8 1.2-4.8 2.2-5.2 6-.4-3.8-1.4-4.8-5.2-6 3.8-1.2 4.8-2.2 5.2-6Z" fill="currentColor" stroke="none"/></svg><span data-t="stToL">地球 → LSA-711</span><b id="st-tl" class="log">0</b></li>
+          <li style="--c:var(--c-earth)"><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M6 6c.4 3.8 1.4 4.8 5.2 6-3.8 1.2-4.8 2.2-5.2 6-.4-3.8-1.4-4.8-5.2-6 3.8-1.2 4.8-2.2 5.2-6Z" fill="currentColor" stroke="none"/><path d="M13 12h5.5m-2.6-2.8 2.8 2.8-2.8 2.8"/><circle cx="26" cy="12" r="5"/><ellipse cx="26" cy="12" rx="2.2" ry="5" stroke-width="1"/><path d="M21 12h10" stroke-width="1"/></svg><span data-t="stToE">LSA-711 → 地球</span><b id="st-te" class="log">0</b></li>
+          <li style="--c:var(--c-liner)"><svg viewBox="0 0 32 24" aria-hidden="true"><g transform="translate(1.5 -2.4) scale(1.2)"><path d="M2.5 13.5c3.5-3.2 10-4.2 17.5-2.6 1.6.4 1.9 1.6.4 2.1-6.2 1.9-12.6 2.1-17.9.5z"/><path d="M7.5 10.6 9 7.6h2.2l-.6 2.8"/><path d="M14 12.4h3" stroke-width="1.2"/></g></svg><span data-t="stLiner">客機總航行時間</span><b id="st-ln" class="log">0</b></li>
+          <li style="--c:var(--c-def)"><svg viewBox="0 0 32 24" aria-hidden="true"><g transform="translate(4 0)"><path d="M12 2.5 19.5 5.6v5.6c0 4.6-3 8.3-7.5 10.3-4.5-2-7.5-5.7-7.5-10.3V5.6z"/><path d="m8.8 12 2.4 2.4 4.6-4.6"/></g></svg><span data-t="stDef">防衛艦總值勤時間</span><b id="st-df" class="log">0</b></li>
+        </ul>
+      </div>
+    </section>
     <section class="panel p-log" aria-labelledby="h-log">
         <h2 id="h-log"><span id="logname">航程日誌</span><span class="log">LOGBOOK</span></h2>
         <p class="sum" id="today"></p>
@@ -329,6 +357,7 @@ var TX = {
     st:{ liner:{idle:'待命，等候登機', run:'航行中，前往 The Loop 軌道站', pause:'盤旋等待', done:'已對接 The Loop，充填完成'},
          defense:{idle:'待命，護盾未充能', run:'護盾充能中，攔截網展開', pause:'充能暫停', done:'護盾閉合，防線穩固'} },
     plab:{liner:'對接進度', defense:'護盾充能'}, log:{liner:'航程日誌', defense:'值勤日誌'}, fxDone:{liner:'對接完成', defense:'護盾閉合'},
+    hSt:'航行統計', stToL:'地球 → LSA-711', stToE:'LSA-711 → 地球', stLiner:'客機總航行時間', stDef:'防衛艦總值勤時間', trips:'{n} 趟', hm:'{h} 小時 {m} 分', mOnly:'{m} 分',
     today:'今天完成 {k} 段、專注 {n} 分鐘', empty:'還沒有紀錄。完成第一段，這裡就會留下航跡。', swLog:'碼錶', untitled:'（未命名任務）',
     clearAsk:'確定要清除這台裝置上的全部紀錄嗎？', noteE:'大陸輪廓是簡化示意；衛星軌道是示意，可以用「軌道快轉」調速度，不是真實衛星。',
     noteL:'LSA-711 星球的地表是程式產生的示意圖；白羽、金羽兩顆恆星照亮它。', starA:'白羽 A 星', starB:'金羽 B 星', sun:'太陽',
@@ -342,6 +371,7 @@ var TX = {
     st:{ liner:{idle:'Standing by for boarding', run:'En route to The Loop station', pause:'Holding pattern', done:'Docked at The Loop, refuel complete'},
          defense:{idle:'Standing by, shield uncharged', run:'Shield charging, net deployed', pause:'Charging paused', done:'Shield closed, line secure'} },
     plab:{liner:'Docking', defense:'Shield charge'}, log:{liner:'Flight log', defense:'Duty log'}, fxDone:{liner:'Docking complete', defense:'Shield closed'},
+    hSt:'Voyage stats', stToL:'Earth → LSA-711', stToE:'LSA-711 → Earth', stLiner:'Airliner flight time', stDef:'Defense duty time', trips:'{n}', hm:'{h} h {m} min', mOnly:'{m} min',
     today:'Today: {k} done, {n} min focused', empty:'No entries yet. Finish your first leg and it will leave a trail here.', swLog:'Stopwatch', untitled:'(untitled task)',
     clearAsk:'Clear every log on this device?', noteE:'Continents are simplified sketches. The orbits are illustrative (set their pace with Orbit speed); these are not real satellites.',
     noteL:'Planet LSA-711’s surface is a generated sketch, lit by its two stars, Whitewing and Goldwing.', starA:'Whitewing A', starB:'Goldwing B', sun:'Sun',
@@ -454,6 +484,22 @@ var S = { lang: qs.get('lang') === 'en' ? 'en' : qs.get('lang') === 'zh' ? 'zh' 
 if (qs.has('lang') || qs.has('world') || qs.has('mode')) history.replaceState(null, '', location.pathname + location.hash);
 function persist() { save(PK, { lang:S.lang, mode:S.mode, world:S.world, sound:S.sound, mins:S.mins, spd:S.spd, follow:S.follow, mu:S.mu, muMode:S.muMode, vol:S.vol }); }
 var LOG = load(LK, []);
+// 航行統計：日誌只留最近 60 筆，總數另外存才不會被截掉。第一次打開時用現有日誌補上倒數的總時間（跳躍以前沒記，從 0 開始）
+var SK = 'lsa711-orbit-stats';
+var ST = load(SK, null);
+if (!ST) { ST = { toLsa:0, toEarth:0, linerMs:0, defMs:0 }; LOG.forEach(function (e) { if (e.kind === 'cd') ST[e.mode === 'defense' ? 'defMs' : 'linerMs'] += e.ms || 0; }); save(SK, ST); }
+function addTrip(to) { ST[to === 'lsa' ? 'toLsa' : 'toEarth']++; save(SK, ST); renderStats(); }
+function dur(ms) {
+  var t = T(), m = Math.round(ms / 60000), h = Math.floor(m / 60);
+  return h ? fmt(t.hm, { h:h.toLocaleString('en-US'), m:m % 60 }) : fmt(t.mOnly, { m:m });
+}
+function renderStats() {
+  var t = T(), u = function (s) { return s.replace(/[^\d,\s]+/g, '<small>$&</small>').replace(/\s+/g, ''); };
+  $('st-tl').innerHTML = u(fmt(t.trips, { n:ST.toLsa.toLocaleString('en-US') }));
+  $('st-te').innerHTML = u(fmt(t.trips, { n:ST.toEarth.toLocaleString('en-US') }));
+  $('st-ln').innerHTML = u(dur(ST.linerMs));
+  $('st-df').innerHTML = u(dur(ST.defMs));
+}
 
 var $ = function (id) { return document.getElementById(id); };
 var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -525,6 +571,7 @@ function finish() {
   // 客機的收尾動畫會把鏡頭拉去會合點；讀者原本是自由視角的話，記住位置，播完滑回來
   DK.back = (S.mode === 'liner' && !S.follow && !calm.matches) ? { lat:G.lat0, lon:G.lon0 } : null;
   LOG.unshift({ at: new Date().toISOString(), kind:'cd', mode:S.mode, world:S.world, ms:C.total, name: $('task').value.trim() });
+  ST[S.mode === 'defense' ? 'defMs' : 'linerMs'] += C.total; save(SK, ST);
   LOG = LOG.slice(0, 60); save(LK, LOG); renderLog();
   // 對接那一刻先由 The Loop（橙羽）報相對速度 0、對接鎖定；客機模式 3.5 秒後再由子琦接「 燃料充填完成 」
   if (S.mode === 'liner') {
@@ -726,6 +773,7 @@ $('swreset').onclick = function () {
 // ---------- 日誌 ----------
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
 function renderLog() {
+  renderStats();
   var t = T(), st = todayStat();
   $('logname').textContent = t.log[S.mode];
   $('today').innerHTML = fmt(t.today, { k:'<b class="log">' + st.k + '</b>', n:'<b class="log">' + st.n + '</b>' });
@@ -736,7 +784,10 @@ function renderLog() {
     return '<li><span>' + tag + ' ' + esc(e.name || (e.kind === 'sw' ? t.swLog : t.untitled)) + '</span><span class="log">' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()) + ' · ' + Math.round(e.ms / 60000) + (S.lang === 'zh' ? ' 分' : ' min') + '</span></li>';
   }).join('');
 }
-$('clear').onclick = function () { if (LOG.length && confirm(T().clearAsk)) { LOG = []; save(LK, LOG); renderLog(); } };
+$('clear').onclick = function () {
+  var any = LOG.length || ST.toLsa || ST.toEarth || ST.linerMs || ST.defMs;
+  if (any && confirm(T().clearAsk)) { LOG = []; save(LK, LOG); ST = { toLsa:0, toEarth:0, linerMs:0, defMs:0 }; save(SK, ST); renderLog(); }
+};
 
 // ---------- 時鐘 ----------
 function clocks() {
@@ -1335,7 +1386,7 @@ function snapGlobe() { var c = document.createElement('canvas'); c.width = G.cv.
 function trip() {
   if (FX.on) return;
   var to = S.world === 'earth' ? 'lsa' : 'earth';
-  if (calm.matches) { switchWorld(to); followShip(); FX.to = to; TRIP[to][S.lang].forEach(function (l, i) { if (i === ARRIVE) speak(l[0], l[1]); }); return; }
+  if (calm.matches) { switchWorld(to); followShip(); FX.to = to; addTrip(to); TRIP[to][S.lang].forEach(function (l, i) { if (i === ARRIVE) speak(l[0], l[1]); }); return; }
   FX = { on:true, t0:Date.now(), to:to, snap:snapGlobe(), said:-1, switched:false, streaks:[] };
   for (var i = 0; i < 260; i++) FX.streaks.push({ a: Math.random() * Math.PI * 2, r: Math.random(), w: Math.random() });
   $('fx').classList.add('on'); $('fx-skip').textContent = T().skip; $('fx-skip').focus(); $('warp').disabled = true;
@@ -1346,6 +1397,7 @@ function followShip() { setView('ship', true); }
 function fxEnd() {
   if (!FX.on) return; FX.on = false;
   if (!FX.switched) { switchWorld(FX.to); followShip(); }
+  addTrip(FX.to);   // 跳過動畫也算抵達一趟
   speak(TRIP[FX.to][S.lang][ARRIVE][0], TRIP[FX.to][S.lang][ARRIVE][1]);
   $('fx').classList.remove('on'); $('warp').disabled = false; $('warp').focus();
 }
