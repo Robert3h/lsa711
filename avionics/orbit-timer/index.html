@@ -311,7 +311,7 @@ var TX = {
     gEarth:'地球', gLsa:'LSA-711 星球', start:'開始', pause:'暫停', resume:'繼續', go:{liner:'出發', defense:'啟動'},
     st:{ liner:{idle:'待命，等候登機', run:'航行中，前往 The Loop 軌道站', pause:'盤旋等待', done:'已對接 The Loop，充填完成'},
          defense:{idle:'待命，護盾未充能', run:'護盾充能中，攔截網展開', pause:'充能暫停', done:'護盾閉合，防線穩固'} },
-    plab:{liner:'對接進度', defense:'護盾充能'}, log:{liner:'航程日誌', defense:'值勤日誌'},
+    plab:{liner:'對接進度', defense:'護盾充能'}, log:{liner:'航程日誌', defense:'值勤日誌'}, fxDone:{liner:'對接完成', defense:'護盾閉合'},
     today:'今天完成 {k} 段、專注 {n} 分鐘', empty:'還沒有紀錄。完成第一段，這裡就會留下航跡。', swLog:'碼錶', untitled:'（未命名任務）',
     clearAsk:'確定要清除這台裝置上的全部紀錄嗎？', noteE:'大陸輪廓是簡化示意；衛星軌道是示意，可以用「軌道快轉」調速度，不是真實衛星。',
     noteL:'LSA-711 星球的地表是程式產生的示意圖；白羽、金羽兩顆恆星照亮它。', tpeLab:'台北 TPE', starA:'白羽 A 星', starB:'金羽 B 星', sun:'太陽',
@@ -324,7 +324,7 @@ var TX = {
     gEarth:'Earth', gLsa:'Planet LSA-711', start:'Start', pause:'Pause', resume:'Resume', go:{liner:'Depart', defense:'Engage'},
     st:{ liner:{idle:'Standing by for boarding', run:'En route to The Loop station', pause:'Holding pattern', done:'Docked at The Loop, refuel complete'},
          defense:{idle:'Standing by, shield uncharged', run:'Shield charging, net deployed', pause:'Charging paused', done:'Shield closed, line secure'} },
-    plab:{liner:'Docking', defense:'Shield charge'}, log:{liner:'Flight log', defense:'Duty log'},
+    plab:{liner:'Docking', defense:'Shield charge'}, log:{liner:'Flight log', defense:'Duty log'}, fxDone:{liner:'Docking complete', defense:'Shield closed'},
     today:'Today: {k} done, {n} min focused', empty:'No entries yet. Finish your first leg and it will leave a trail here.', swLog:'Stopwatch', untitled:'(untitled task)',
     clearAsk:'Clear every log on this device?', noteE:'Continents are simplified sketches. The orbits are illustrative (set their pace with Orbit speed); these are not real satellites.',
     noteL:'Planet LSA-711’s surface is a generated sketch, lit by its two stars, Whitewing and Goldwing.', tpeLab:'Taipei TPE', starA:'Whitewing A', starB:'Goldwing B', sun:'Sun',
@@ -490,7 +490,7 @@ function go() {
   if (C.status === 'run') { C.remain = Math.max(0, C.endAt - Date.now()); C.status = 'pause'; line('pause'); }
   else {
     if (C.status === 'done' || C.status === 'idle') {
-      C.remain = C.total; C.half = C.last5 = C.acc = C.appr = false; clearTimeout(C.dockT);
+      C.remain = C.total; C.half = C.last5 = C.acc = C.appr = false; clearTimeout(C.dockT); DK.back = null;
       // 新的一段倒數：鏡頭自動跟著星羽號（主角是追 The Loop 的那艘船）。「繼續」不切，免得蓋掉讀者暫停時自己選的視角。
       // 切換視角的提示只在這次打開頁面的第一趟說，之後回到原本的台詞（重複的提示不需要一直講）
       S.follow = 'ship'; persist(); $('fsel').value = 'ship'; kick();
@@ -505,6 +505,8 @@ function go() {
 function reset() { var was = C.status; C.status = 'idle'; C.remain = C.total; C.half = C.last5 = C.acc = C.appr = false; clearTimeout(C.dockT); if (was !== 'idle') line('reset'); renderTimer(); }
 function finish() {
   C.status = 'done'; C.remain = 0; C.doneAt = Date.now();
+  // 客機的收尾動畫會把鏡頭拉去會合點；讀者原本是自由視角的話，記住位置，播完滑回來
+  DK.back = (S.mode === 'liner' && !S.follow && !calm.matches) ? { lat:G.lat0, lon:G.lon0 } : null;
   LOG.unshift({ at: new Date().toISOString(), kind:'cd', mode:S.mode, world:S.world, ms:C.total, name: $('task').value.trim() });
   LOG = LOG.slice(0, 60); save(LK, LOG); renderLog();
   // 對接那一刻先由 The Loop（橙羽）報相對速度 0、對接鎖定；客機模式 3.5 秒後再由子琦接「 燃料充填完成 」
@@ -929,11 +931,49 @@ function shipGlyph(g, x, y, s, ang, col) {
 }// 星羽號的航向：取現在和稍後（模擬 30 秒）兩個位置，換成畫面上的方向；看不到下一點時沿用上一次的
 var SHIPANG = 0;
 function shipHeading(p0, p1) { if (p0 && p1) { var dx = p1[0] - p0[0], dy = p1[1] - p0[1]; if (dx * dx + dy * dy > 1e-6) SHIPANG = Math.atan2(dy, dx); } return SHIPANG; }
+// ---------- 倒數完成的收尾動畫（2026-12-12 Robert 選 A＋B＋C）----------
+// 跳躍隨時都能按，是「換星球」；這段只在倒數跑完時出現，代表「這段專注完成了」，所以主角是星羽號和 The Loop，星球不動。
+//   A 客機：鏡頭拉近會合點，橘色光環擴散三次，浮出 DOCKED。
+//   C 防衛艦：四羽姊妹的軌道依序亮起，最後一圈護盾繞一周閉合。
+//   B 兩種都有：今天每完成一段，The Loop 身後就多一條航跡，長度＝這段追了多遠（跟倒數長短成正比）。
+//     資料直接用航程日誌，不另外存；清除日誌，航跡也一起清掉。
+// 不管設定幾分鐘都是同一套、約 3.4 秒；減少動態時不播動畫，只留航跡。
+var DK = { dur:3400, back:null };
+function dockK(now) { return C.status === 'done' && C.doneAt && !calm.matches ? (now - C.doneAt) / DK.dur : 2; }   // 0～1＝播放中
+function ease(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
+function dockZoom(k) { return k >= 1 ? 1 : 1 + .7 * (k < .25 ? ease(k / .25) : k > .75 ? ease((1 - k) / .25) : 1); }
+function todayTrails() {
+  var d = new Date().toDateString();
+  return LOG.filter(function (e) { return e.kind === 'cd' && new Date(e.at).toDateString() === d; }).slice(0, 4);   // 最多疊 4 條，再多會撞到外圈的進度弧
+}
+function drawTrails(g, cx, cy, R, t, k, dpr) {
+  todayTrails().forEach(function (e, i) {
+    // 一條航跡＝The Loop 軌道上、它身後 L 弧度那一段；最新的在最內圈，舊的往外疊、變淡
+    var L = CH.lag * Math.min(1, e.ms / CH.max), alt = 1.085 + i * .03, grow = (i === 0 && k < 1) ? ease(k / .55) : 1;
+    var n = Math.max(6, Math.ceil(L / .02)), col = e.mode === 'defense' ? '111,211,227' : '217,119,87', a0 = i === 0 ? .9 : .62 - i * .07, prev = null;
+    g.lineCap = 'round';
+    for (var j = 0; j <= n; j++) {
+      // 從對接點往回描（剛對接時像把這段路回放一次），越往尾端越淡
+      var q = orbitLL(LOOP, t, -L * grow * j / n), v = toView(q.lat, q.lon), P = [cx + v[0] * R * alt, cy - v[1] * R * alt, v[2]];
+      if (prev) {
+        var al = a0 * (1 - .75 * j / n) * ((prev[2] > 0 && P[2] > 0) ? 1 : .2);
+        g.beginPath(); g.moveTo(prev[0], prev[1]); g.lineTo(P[0], P[1]);
+        g.strokeStyle = 'rgba(' + col + ',' + (al * .18) + ')'; g.lineWidth = 4.5 * dpr; g.stroke();
+        g.strokeStyle = 'rgba(' + col + ',' + al + ')'; g.lineWidth = 2 * dpr; g.stroke();
+      }
+      prev = P;
+    }
+  });
+}
 function drawGlobe(now) {
   var w = gSize(); if (!w) return;
   renderBase(now);
   var g = G.ctx, R = w * .4, cx = w / 2, cy = w / 2, t = ts(now), p = prog(), dpr = w / G.cv.getBoundingClientRect().width;
   g.clearRect(0, 0, w, w);
+  // 收尾動畫 A：以星羽號為中心放大（以它為中心縮放，它在畫面上的位置不變，光環就畫在同一點）
+  var dk = dockK(now), fq = orbitLL(LOOP, t, shipLag()), fv = toView(fq.lat, fq.lon);
+  var fx = fv[2] > -.05 ? cx + fv[0] * R * 1.06 : cx, fy = fv[2] > -.05 ? cy - fv[1] * R * 1.06 : cy, z = S.mode === 'liner' ? dockZoom(dk) : 1;
+  g.save(); if (z !== 1) { g.translate(fx, fy); g.scale(z, z); g.translate(-fx, -fy); }
   // 背景星點（固定亂數）與恆星方向的光暈
   g.fillStyle = '#cfd6e0';
   for (var k = 0; k < 70; k++) { var a = hash(k, 3, 9), b = hash(k, 7, 1); g.globalAlpha = .25 + .5 * hash(k, 1, 1); g.fillRect(a * w, b * w, 1.3 * dpr, 1.3 * dpr); }
@@ -948,20 +988,29 @@ function drawGlobe(now) {
   // 護盾（防衛艦）：一圈隨充能變亮的光罩；客機：細細的進度弧
   if (S.mode === 'defense') {
     g.beginPath(); g.arc(cx, cy, R * 1.1, 0, 7); g.strokeStyle = 'rgba(111,211,227,' + (.08 + p * .35) + ')'; g.lineWidth = R * .05 * (.4 + p); g.stroke();
-    if (C.status === 'done' && !calm.matches) { var k2 = ((now - C.doneAt) % 2000) / 2000; g.beginPath(); g.arc(cx, cy, R * (1.1 + k2 * .25), 0, 7); g.strokeStyle = 'rgba(111,211,227,' + (.5 * (1 - k2)) + ')'; g.lineWidth = 2 * dpr; g.stroke(); }
+    if (C.status === 'done' && !calm.matches && dk >= 1) { var k2 = ((now - C.doneAt) % 2000) / 2000; g.beginPath(); g.arc(cx, cy, R * (1.1 + k2 * .25), 0, 7); g.strokeStyle = 'rgba(111,211,227,' + (.5 * (1 - k2)) + ')'; g.lineWidth = 2 * dpr; g.stroke(); }
   }
   g.beginPath(); g.arc(cx, cy, R * 1.18, -Math.PI / 2, -Math.PI / 2 + p * 2 * Math.PI); g.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent'); g.lineWidth = 3 * dpr; g.lineCap = 'round'; g.stroke();
   // 軌道線：前半球實線、後半球淡
   var orbs = SATS.concat([LOOP]);
-  orbs.forEach(function (o) {
-    var pts = track(o, t), prev = null;
+  // 收尾動畫 C：防衛艦完成時，四羽姊妹的軌道照順序一條條亮起
+  var cK = S.mode === 'defense' && dk < 1 ? dk : -1;
+  orbs.forEach(function (o, oi) {
+    var pts = track(o, t), prev = null, lit = cK >= 0 && oi < 4 && cK > oi * .12 && cK < .9;
     pts.forEach(function (q) {
       var v = toView(q.lat, q.lon), alt = 1.06, P2 = [cx + v[0] * R * alt, cy - v[1] * R * alt, v[2]];
-      if (prev) { g.beginPath(); g.moveTo(prev[0], prev[1]); g.lineTo(P2[0], P2[1]); g.strokeStyle = COL[o.id]; g.globalAlpha = (prev[2] > 0 && P2[2] > 0) ? .55 : .12; g.lineWidth = 1.2 * dpr; g.stroke(); }
+      if (prev) { g.beginPath(); g.moveTo(prev[0], prev[1]); g.lineTo(P2[0], P2[1]); g.strokeStyle = COL[o.id]; g.globalAlpha = (prev[2] > 0 && P2[2] > 0) ? (lit ? 1 : .55) : (lit ? .3 : .12); g.lineWidth = (lit ? 2.6 : 1.2) * dpr; g.stroke(); }
       prev = P2;
     });
   });
   g.globalAlpha = 1;
+  if (cK >= .5) {   // 四條都亮了之後，護盾從正上方繞一圈合起來，閉合那一下亮一次再退掉
+    var sw = ease((cK - .5) / .25), fl = cK > .75 ? 1 - ease((cK - .75) / .25) : 1;
+    g.beginPath(); g.arc(cx, cy, R * 1.14, -Math.PI / 2, -Math.PI / 2 + sw * 2 * Math.PI);
+    g.strokeStyle = 'rgba(111,211,227,' + (.85 * fl) + ')'; g.lineWidth = (cK > .75 ? R * .07 : 4 * dpr); g.lineCap = 'round'; g.stroke();
+  }
+  // 收尾動畫 B：今天的航跡
+  drawTrails(g, cx, cy, R, t, dk, dpr);
   // 地標
   SPOTS[S.world].forEach(function (s) {
     var v = toView(s.lat, s.lon); if (v[2] <= 0) return;
@@ -996,9 +1045,23 @@ function drawGlobe(now) {
     shipGlyph(g, sx2, sy2, 9 * dpr, shipHeading([sx2, sy2], [cx + sv3[0] * R * 1.06, cy - sv3[1] * R * 1.06]), S.mode === 'defense' ? '#6fd3e3' : '#d97757');
     g.font = 'bold ' + (10 * dpr) + 'px ' + getComputedStyle(document.body).fontFamily; g.fillStyle = '#ececea'; g.fillText('SW711', sx2 - 16 * dpr, sy2 + 22 * dpr);
   }
+  g.restore();
+  if (dk >= 1) return;
+  // 收尾動畫 A：會合點擴散三圈光環（不跟著放大，光環大小在每支手機上都一樣）
+  if (S.mode === 'liner') for (var r = 0; r < 3; r++) {
+    var kk = (dk - .12 - r * .16) / .5; if (kk <= 0 || kk >= 1) continue;
+    g.beginPath(); g.arc(fx, fy, (14 + 70 * ease(kk)) * dpr, 0, 7); g.strokeStyle = 'rgba(217,119,87,' + (.95 * (1 - kk)) + ')'; g.lineWidth = 3 * dpr; g.stroke();
+  }
+  // 浮出 DOCKED／SECURED：放在畫面上緣，不蓋住會合點
+  var ta = dk < .2 ? ease(dk / .2) : dk > .8 ? ease((1 - dk) / .2) : 1, ff = getComputedStyle(document.body).fontFamily;
+  g.save(); g.globalAlpha = ta; g.textAlign = 'center'; g.lineJoin = 'round';
+  g.font = 'bold ' + (22 * dpr) + 'px ' + ff; g.strokeStyle = 'rgba(11,14,18,.75)'; g.lineWidth = 4 * dpr;
+  g.strokeText(PILL[S.mode].done, cx, w * .09); g.fillStyle = S.mode === 'defense' ? '#6fd3e3' : '#d97757'; g.fillText(PILL[S.mode].done, cx, w * .09);
+  g.font = (12 * dpr) + 'px ' + ff; g.strokeText(T().fxDone[S.mode], cx, w * .09 + 20 * dpr); g.fillStyle = '#ececea'; g.fillText(T().fxDone[S.mode], cx, w * .09 + 20 * dpr);
+  g.restore();
 }
 // 拖曳轉動
-G.cv.addEventListener('pointerdown', function (e) { tip('cam'); if (S.follow) { S.follow = null; persist(); apply(); } G.drag = { x:e.clientX, y:e.clientY, lon:G.lon0, lat:G.lat0 }; G.cv.setPointerCapture(e.pointerId); });
+G.cv.addEventListener('pointerdown', function (e) { tip('cam'); DK.back = null; if (S.follow) { S.follow = null; persist(); apply(); } G.drag = { x:e.clientX, y:e.clientY, lon:G.lon0, lat:G.lat0 }; G.cv.setPointerCapture(e.pointerId); });
 G.cv.addEventListener('pointermove', function (e) {
   if (!G.drag) return; var r = G.cv.getBoundingClientRect().width * .4;
   G.lon0 = G.drag.lon - (e.clientX - G.drag.x) / r / D2R * .9; G.lat0 = Math.max(-80, Math.min(80, G.drag.lat + (e.clientY - G.drag.y) / r / D2R * .9));
@@ -1009,11 +1072,14 @@ G.cv.addEventListener('pointermove', function (e) {
 $('fsel').addEventListener('change', function () { S.follow = this.value || null; persist(); kick(); tip('cam'); });
 function follow(now) {
   var to = null;
-  if (S.follow === 'ship') to = orbitLL(LOOP, ts(now), shipLag());
+  // 客機收尾動畫播放中，鏡頭一律對準會合點；播完回到讀者原本選的追蹤，自由視角就滑回原位（DK.back）
+  if (S.follow === 'ship' || (S.mode === 'liner' && dockK(now) < 1)) to = orbitLL(LOOP, ts(now), shipLag());
   else if (S.follow === 'loop') to = orbitLL(LOOP, ts(now));
   else if (S.follow === 'base') to = SPOTS[S.world][0];
-  else SATS.forEach(function (o) { if (o.id === S.follow) to = orbitLL(o, ts(now)); });
+  else if (S.follow) SATS.forEach(function (o) { if (o.id === S.follow) to = orbitLL(o, ts(now)); });
+  else if (DK.back) to = DK.back;
   if (!to) return;
+  if (to === DK.back && Math.abs(((to.lon - G.lon0 + 540) % 360) - 180) < .3 && Math.abs(to.lat - G.lat0) < .3) { DK.back = null; return; }
   // 照實際經過的時間追（約 0.4 秒追上一半），畫面格數少的裝置也追得上
   var dt = Math.min(2, (now - (G.lastF || now)) / 1000); G.lastF = now;
   var la = Math.max(-60, Math.min(60, to.lat)), dl = ((to.lon - G.lon0 + 540) % 360) - 180, k = calm.matches ? 1 : 1 - Math.exp(-dt * 5);
