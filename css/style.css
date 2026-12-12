@@ -2669,3 +2669,17 @@ html.pp-lock, html.pp-lock body { overflow: hidden; }
 /* 點一下重播（12/11，只有紀念版）：看得出能點 */
 .passport[data-ed="special"] .pp-visa:not(.pp-visa-work) .pp-stamp, .passport[data-ed="special"] .pp-special .pp-stamp, .passport[data-ed="special"] .pp-hand, .passport[data-ed="special"] .pp-remarks { cursor: pointer; }
 .passport[data-ed="special"] .pp-spread > .pp-across { pointer-events: auto; cursor: pointer; }
+/* 電腦版翻頁鈕坐在護照左右兩邊（2026-12-13 Robert：「電腦版的護照按鈕應該要坐在銀幕左右兩邊，比較不會被遮住」）：
+   原本在護照下方，護照比螢幕高時要捲到最下面才點得到。現在 ← → 放在護照左右、垂直置中，看著護照就點得到；
+   頁數、全螢幕、版本和深淺色照舊留在下方。手機版不變（拇指在下方，按鈕留在底部比較好按） */
+@media (min-width: 760px) {
+  .passport { position: relative; }
+  .pp-nav .pp-prev, .pp-nav .pp-next { position: absolute; top: calc(50% - 26px); z-index: 6; width: 52px; height: 52px; font-size: 1.25rem;
+    background: color-mix(in srgb, var(--bg) 82%, transparent); }
+  .pp-nav .pp-prev { left: max(calc((100% - 100vw) / 2 + 16px), -76px); }
+  .pp-nav .pp-next { right: max(calc((100% - 100vw) / 2 + 16px), -76px); }
+  .passport.pp-full .pp-nav .pp-prev, .passport.pp-full .pp-nav .pp-next { position: fixed; top: calc(50% - 26px); background: rgba(7, 11, 16, .7); }
+  .passport.pp-full .pp-nav .pp-prev { left: 16px; }
+  .passport.pp-full .pp-nav .pp-next { right: 16px; }
+  :root[data-theme="light"] .passport.pp-full .pp-nav .pp-prev, :root[data-theme="light"] .passport.pp-full .pp-nav .pp-next { background: rgba(230, 223, 210, .8); }
+}
