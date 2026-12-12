@@ -191,7 +191,11 @@ canvas { display:block; width:100%; }
 .st b small:last-child { margin-right:0; }
 .st svg { width:32px; height:24px; color:var(--c); fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
 .st b { color:var(--c); font-weight:600; font-size:.95rem; white-space:nowrap; }
-:root.full .stats { display:none; }   /* 滿版時碼錶格子很小，統計讓位 */
+/* 滿版也看得到統計（2026-12-12 Robert：「全螢幕模式不會出現航行統計」）；格子比較擠，每列收緊一點 */
+:root.full .p-sw { gap:8px 20px; }
+:root.full .swbox, :root.full .stats { flex-basis:230px; }
+:root.full .stats h3 { margin-bottom:4px; }
+:root.full .st li { padding:4px 0; }
 .laps, .logs { list-style:none; margin:8px 0 0; padding:0; font-size:.8125rem; color:var(--muted); }
 .laps li, .logs li { display:flex; justify-content:space-between; gap:8px; padding:5px 0; border-top:1px solid var(--rule); }
 .logs li span:first-child { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
