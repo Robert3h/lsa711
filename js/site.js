@@ -74,6 +74,30 @@
     });
   });
 
+  // ---------- 2a-0. 分享這篇（2026-12-13 Robert：「安卓跟蘋果應該各自會有自己的操作行為」）----------
+  // 手機（觸控）：叫出系統自己的分享面板（iPhone、Android 各自的那一個）；讀者按取消就安靜結束。
+  // 電腦：Windows 的分享面板很少人用，直接複製連結、跳一句「已複製」。分享的是正式網址（canonical），不帶 ?、# 這些參數。
+  document.querySelectorAll('.share').forEach(function (box) {
+    var btn = box.querySelector('.share-btn'), msg = box.querySelector('.share-msg');
+    var en = box.getAttribute('data-lang') === 'en', title = box.getAttribute('data-title') || document.title;
+    var can = document.querySelector('link[rel="canonical"]');
+    var url = can ? can.href : location.href.split(/[?#]/)[0];
+    var touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    function tell(t) { msg.textContent = t; clearTimeout(box._t); box._t = setTimeout(function () { msg.textContent = ''; }, 4000); }
+    function copy() {
+      var ok = en ? 'Link copied. Paste it anywhere.' : '已複製連結，貼到任何地方都可以。';
+      var fail = function () { tell(fallbackCopy(url) ? ok : (en ? 'Please copy this link: ' : '請手動複製這個連結：') + url); };
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(url).then(function () { tell(ok); }, fail);
+      else fail();
+    }
+    btn.addEventListener('click', function () {
+      if (touch && navigator.share) {
+        navigator.share({ title: title, url: url }).catch(function (e) { if (!e || e.name !== 'AbortError') copy(); });
+      } else copy();
+    });
+    box.hidden = false;
+  });
+
   // ---------- 2a-1. 預約上架：建站時先放好、藏起來，讀者電腦的時間到了才顯示（2026-11-26） ----------
   // 靜態網站不會在發表時間自己重建，所以由讀者端判斷；沒有 JS 的讀者等下次重建網站才看得到
   document.querySelectorAll('[data-publish]').forEach(function (el) {

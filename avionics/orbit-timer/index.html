@@ -12,7 +12,7 @@
 <!--
   ✦ 星羽號軌道計時器 Starwing Orbit Timer
   © 2026 Robert Huang 黃星翰 · LSA-711　https://robert3h.github.io/lsa711/avionics/orbit-timer/
-  授權：CC BY-NC 4.0（姓名標示—非商業性）https://creativecommons.org/licenses/by-nc/4.0/
+  授權：CC BY-NC 4.0（姓名標示—非商業性）https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hant
   歡迎下載回去修改、分享給朋友；轉載或改作時，還請註明出處，不可用於商業用途，謝謝。
   Licensed under CC BY-NC 4.0. You're welcome to download, modify and share this timer; please credit the source, and no commercial use. Thank you.
 -->
@@ -354,7 +354,7 @@ canvas { display:block; width:100%; }
     <a id="back" href="https://robert3h.github.io/lsa711/avionics/">← <span data-t="back">回星羽號航電艙</span></a>
     <!-- 版權註記（2026-12-13 Robert：「歡迎下載回去修改，但還請註明出處，謝謝」）：下載回去的檔案也看得到，出處寫成完整網址 -->
     <!-- 授權用 CC BY-NC 4.0（2026-12-13 Robert 選）：可以改、要註明出處、不可商用 -->
-    <p class="cr">© 2026 Robert Huang 黃星翰 · LSA-711 · <a href="https://creativecommons.org/licenses/by-nc/4.0/" rel="license">CC BY-NC 4.0</a>　<span data-t="cr">歡迎下載回去修改、分享給朋友；轉載或改作時，還請註明出處，不可用於商業用途，謝謝。</span> <a href="https://robert3h.github.io/lsa711/avionics/orbit-timer/">robert3h.github.io/lsa711/avionics/orbit-timer/</a></p>
+    <p class="cr">© 2026 Robert Huang 黃星翰 · LSA-711 · <a id="cc" href="https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hant" rel="license">CC BY-NC 4.0</a>　<span data-t="cr">歡迎下載回去修改、分享給朋友；轉載或改作時，還請註明出處，不可用於商業用途，謝謝。</span> <a href="https://robert3h.github.io/lsa711/avionics/orbit-timer/">robert3h.github.io/lsa711/avionics/orbit-timer/</a></p>
   </footer>
 </div>
 
@@ -1724,6 +1724,7 @@ function apply(first) {
   $('leg').textContent = S.mode === 'liner' ? 'SW711 · T-MINUS' : 'SW711 · SHIELD';
   var home = 'https://robert3h.github.io/lsa711/' + (S.lang === 'en' ? 'en/' : '') + 'avionics/';
   $('home').href = $('back').href = home;
+  $('cc').href = 'https://creativecommons.org/licenses/by-nc/4.0/deed.' + (S.lang === 'en' ? 'en' : 'zh-hant');   // 授權條款頁跟著語言：中文連繁體中文版
   $('snd').setAttribute('aria-pressed', String(S.sound)); $('sndwave').style.display = S.sound ? '' : 'none'; $('sndx').style.display = S.sound ? 'none' : '';
   crewList(); renderLog(); renderTimer(); swRender(); muRender(); kick();
   if (first) line('idle');
