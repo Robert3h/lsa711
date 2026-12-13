@@ -814,6 +814,11 @@ function earthTex() {
     g.beginPath(); poly.forEach(function (p, i) { var x = (p[0] + 180) / 360 * TW, y = (90 - p[1]) / 180 * TH; i ? g.lineTo(x, y) : g.moveTo(x, y); });
     g.closePath(); g.fill(); g.stroke();
   });
+  // 南極洲（2026-12-13 Robert 要標南極洲；原本的大陸資料沒有它）：大致的海岸線緯度，含南極半島、威德爾海和羅斯海兩個內凹
+  var ANT = [[-180,-78],[-160,-77],[-150,-76],[-140,-75],[-120,-73.5],[-100,-73],[-80,-73],[-70,-70],[-62,-64],[-57,-63],[-58,-65],[-60,-68],[-62,-72],[-50,-77],[-40,-78],[-30,-76],
+             [-20,-73],[-10,-71],[0,-70],[20,-69.5],[40,-69],[60,-67.5],[80,-67],[100,-66],[120,-66.5],[140,-66.5],[160,-70],[170,-72],[180,-78],[180,-90],[-180,-90]];
+  g.beginPath(); ANT.forEach(function (p, i) { var x = (p[0] + 180) / 360 * TW, y = (90 - p[1]) / 180 * TH; i ? g.lineTo(x, y) : g.moveTo(x, y); });
+  g.closePath(); g.fill(); g.stroke();
   return { cv:cv, px:g.getImageData(0, 0, TW, TH).data };
 }
 function hash(x, y, z) { var h = (x * 374761393 + y * 668265263 + z * 1274126177) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967295; }
@@ -895,14 +900,18 @@ function spotName(s) { return s.key ? T()[s.key] : s[S.lang]; }
 
 // ---------- 光源：地球＝太陽（真實的太陽直射點，近似）；LSA-711＝白羽、金羽兩顆恆星（示意） ----------
 function vec(lat, lon) { var la = lat * D2R, lo = lon * D2R; return [Math.cos(la) * Math.sin(lo), Math.sin(la), Math.cos(la) * Math.cos(lo)]; }
-function stars(now) {
+// off：往前／往後推多少，畫軌跡用（地球＝小時；LSA-711＝模擬時間單位）
+function stars(now, off) {
+  off = off || 0;
   if (S.world === 'earth') {
-    var d = new Date(now), doy = (Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - Date.UTC(d.getUTCFullYear(), 0, 0)) / 864e5;
+    var d = new Date(now + off * 3600000), doy = (Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - Date.UTC(d.getUTCFullYear(), 0, 0)) / 864e5;
     var dec = -23.44 * Math.cos(2 * Math.PI / 365 * (doy + 10)), hrs = d.getUTCHours() + d.getUTCMinutes() / 60 + d.getUTCSeconds() / 3600;
-    var lon = ((12 - hrs) * 15 + 540) % 360 - 180;
+    // 均時差（2026-12-13 補）：地球公轉忽快忽慢，太陽真正過中天的時間會比 12:00 早或晚最多約 16 分鐘，直射點經度因此差最多約 4°
+    var B = 2 * Math.PI * (doy - 81) / 364, eot = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
+    var lon = ((12 - hrs - eot / 60) * 15 + 540) % 360 - 180;
     return [{ lat:dec, lon:lon, v:vec(dec, lon), w:1, col:'#ffe9a8', key:'sun' }];
   }
-  var t = ts(now) / 8, la = (-(t / 1200) * 360 % 360 + 540) % 360 - 180, lb = ((-(t / 1500) * 360 + 150) % 360 + 540) % 360 - 180;
+  var t = ts(now) / 8 + off, la = (-(t / 1200) * 360 % 360 + 540) % 360 - 180, lb = ((-(t / 1500) * 360 + 150) % 360 + 540) % 360 - 180;
   var ba = 8 * Math.sin(t / 900), bb = -14 * Math.sin(t / 1300 + 1);
   return [{ lat:ba, lon:la, v:vec(ba, la), w:1, col:'#f4f7ff', key:'starA' }, { lat:bb, lon:lb, v:vec(bb, lb), w:.6, col:'#f3c96b', key:'starB' }];
 }
@@ -1015,8 +1024,9 @@ var GEO = [
   ['亞洲', 'ASIA', 47, 92, 0], ['歐洲', 'EUROPE', 53, 18, 0], ['非洲', 'AFRICA', 5, 20, 0], ['北美洲', 'NORTH AMERICA', 46, -102, 0],
   ['南美洲', 'SOUTH AMERICA', -14, -59, 0], ['大洋洲', 'OCEANIA', -25, 134, 0],
   ['太平洋', 'PACIFIC OCEAN', 8, -150, 1], ['太平洋', 'PACIFIC OCEAN', 25, 165, 1], ['大西洋', 'ATLANTIC OCEAN', 22, -42, 1], ['大西洋', 'ATLANTIC OCEAN', -25, -15, 1],
-  ['印度洋', 'INDIAN OCEAN', -22, 78, 1], ['北冰洋', 'ARCTIC OCEAN', 82, -30, 1], ['南冰洋', 'SOUTHERN OCEAN', -62, 40, 1]
-];
+  ['印度洋', 'INDIAN OCEAN', -22, 78, 1], ['北冰洋', 'ARCTIC OCEAN', 78, -30, 1], ['南冰洋', 'SOUTHERN OCEAN', -60, 40, 1],
+  ['南極洲', 'ANTARCTICA', -80, 60, 0], ['北極點', 'NORTH POLE', 90, 0, 2], ['南極點', 'SOUTH POLE', -90, 0, 2]
+];   // 第 5 欄：0＝大陸、1＝海洋、2＝極點（畫一個點，字寫在旁邊）
 function drawGeo(g, cx, cy, R, dpr) {
   if (S.world !== 'earth') return;
   var ff = getComputedStyle(document.body).fontFamily;
@@ -1024,10 +1034,17 @@ function drawGeo(g, cx, cy, R, dpr) {
   GEO.forEach(function (e) {
     var v = toView(e[2], e[3]); if (v[2] < .25) return;
     var a = Math.min(1, (v[2] - .25) / .3);
+    var x = cx + v[0] * R, y = cy - v[1] * R, txt = S.lang === 'zh' ? e[0] : e[1];
+    if (e[4] === 2) {   // 極點：小十字＋名字在右邊
+      g.globalAlpha = a * .85; g.strokeStyle = '#e8edf2'; g.lineWidth = 1.2 * dpr;
+      g.beginPath(); g.moveTo(x - 4 * dpr, y); g.lineTo(x + 4 * dpr, y); g.moveTo(x, y - 4 * dpr); g.lineTo(x, y + 4 * dpr); g.stroke();
+      g.font = (10 * dpr) + 'px ' + ff; g.fillStyle = '#e8edf2'; g.textAlign = 'left'; g.fillText(txt, x + 6 * dpr, y); g.textAlign = 'center';
+      return;
+    }
     g.globalAlpha = a * (e[4] ? .55 : .7);
     g.font = (e[4] ? 'italic ' : '600 ') + (10.5 * dpr) + 'px ' + ff;
     g.fillStyle = e[4] ? '#9fc3e0' : '#e8edf2';
-    g.fillText(S.lang === 'zh' ? e[0] : e[1], cx + v[0] * R, cy - v[1] * R);
+    g.fillText(txt, x, y);
   });
   g.restore();
 }
@@ -1323,6 +1340,22 @@ function drawMap(now) {
   for (var la = -60; la <= 60; la += 30) { g.beginPath(); g.moveTo(0, Y(la)); g.lineTo(w, Y(la)); g.stroke(); }
   g.fillStyle = 'rgba(160,167,174,.85)'; g.font = (10 * dpr) + 'px ' + font;
   [-120, -60, 0, 60, 120].forEach(function (lo) { g.fillText(Math.abs(lo) + '°' + (lo < 0 ? 'W' : lo > 0 ? 'E' : ''), X(lo) + 3 * dpr, h - 5 * dpr); });
+  // 恆星直射點的軌跡（2026-12-13 Robert：「恆星在平面地圖上的投影也可能畫上軌跡嗎？」）：前後各半圈，淡淡的虛線，走過的更淡；
+  //   地球的太陽一天幾乎是一條水平線（今天的直射緯度），LSA-711 的雙恆星是兩條上下起伏的波浪
+  var half = S.world === 'earth' ? 12 : 650, step = half / 36;
+  stars(now).forEach(function (s0, si) {
+    g.save(); g.setLineDash([4 * dpr, 5 * dpr]); g.lineWidth = 1.4 * dpr; g.strokeStyle = s0.col;
+    [[-half, 0, .22], [0, half, .45]].forEach(function (seg) {
+      g.globalAlpha = seg[2]; g.beginPath(); var prev = null;
+      for (var o = seg[0]; o <= seg[1] + 1e-9; o += step) {
+        var q = stars(now, o)[si], x = X(q.lon), y = Y(q.lat);
+        if (prev === null || Math.abs(q.lon - prev) > 180) g.moveTo(x, y); else g.lineTo(x, y);
+        prev = q.lon;
+      }
+      g.stroke();
+    });
+    g.restore();
+  });
   // 恆星直射點
   stars(now).forEach(function (s) {
     var x = X(s.lon), y = Y(s.lat), gr = g.createRadialGradient(x, y, 0, x, y, 16 * dpr); gr.addColorStop(0, s.col); gr.addColorStop(1, 'rgba(0,0,0,0)');
