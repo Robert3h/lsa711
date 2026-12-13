@@ -2694,3 +2694,8 @@ html.pp-lock, html.pp-lock body { overflow: hidden; }
   .passport.pp-full .pp-nav .pp-next { right: 16px; }
   :root[data-theme="light"] .passport.pp-full .pp-nav .pp-prev, :root[data-theme="light"] .passport.pp-full .pp-nav .pp-next { background: rgba(230, 223, 210, .8); }
 }
+
+/* 手冊的製作日期＋網站最後更新（2026-12-13 Robert：手冊不會跟著網站即時更新，學 market_weather 標日期、提醒可能有落差）
+   次要資訊：小字、灰色；手冊落後網站時那句提醒才多一點存在感（左邊一條橘線），但不搶投影片 */
+.deck-stamp { display: block; margin: 10px 0 0; font-size: 0.78rem; color: var(--muted); }
+.deck-stale { display: block; margin: 6px 0 0; padding: 0 0 0 10px; border-left: 2px solid var(--accent); font-size: 0.85rem; line-height: 1.6; color: var(--muted); }
