@@ -319,8 +319,9 @@ canvas { display:block; width:100%; }
         <h3 id="h-st"><span data-t="hSt">航行統計</span><span class="log">TOTALS</span></h3>
         <ul class="st" aria-labelledby="h-st">
           <!-- 圖示：地球＝畫經緯線的圓，LSA-711＝四角星（和頁首的星羽號標誌同一種星） -->
-          <li style="--c:var(--c-lsa)"><svg viewBox="0 0 32 24" aria-hidden="true"><circle cx="6" cy="12" r="5"/><ellipse cx="6" cy="12" rx="2.2" ry="5" stroke-width="1"/><path d="M1 12h10" stroke-width="1"/><path d="M13.5 12h5.5m-2.6-2.8 2.8 2.8-2.8 2.8"/><path d="M26 6c.4 3.8 1.4 4.8 5.2 6-3.8 1.2-4.8 2.2-5.2 6-.4-3.8-1.4-4.8-5.2-6 3.8-1.2 4.8-2.2 5.2-6Z" fill="currentColor" stroke="none"/></svg><span data-t="stToL">地球 → LSA-711</span><b id="st-tl" class="log">0</b></li>
-          <li style="--c:var(--c-earth)"><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M6 6c.4 3.8 1.4 4.8 5.2 6-3.8 1.2-4.8 2.2-5.2 6-.4-3.8-1.4-4.8-5.2-6 3.8-1.2 4.8-2.2 5.2-6Z" fill="currentColor" stroke="none"/><path d="M13 12h5.5m-2.6-2.8 2.8 2.8-2.8 2.8"/><circle cx="26" cy="12" r="5"/><ellipse cx="26" cy="12" rx="2.2" ry="5" stroke-width="1"/><path d="M21 12h10" stroke-width="1"/></svg><span data-t="stToE">LSA-711 → 地球</span><b id="st-te" class="log">0</b></li>
+          <!-- LSA-711 圖示：帶土星環的類地行星（2026-12-13 Robert：「希望重新設計程式帶有土星環的那種類地行星」），環的前半段畫在星球前面 -->
+          <li style="--c:var(--c-lsa)"><svg viewBox="0 0 32 24" aria-hidden="true"><circle cx="6" cy="12" r="5"/><ellipse cx="6" cy="12" rx="2.2" ry="5" stroke-width="1"/><path d="M1 12h10" stroke-width="1"/><path d="M13.5 12h5.5m-2.6-2.8 2.8 2.8-2.8 2.8"/><g transform="translate(26 12) rotate(-20)"><ellipse rx="5.6" ry="1.7" stroke-width="1"/><circle r="3.6" style="fill:var(--panel)"/><path d="M-3.1-1.3c1.9.7 4.2.7 6.2 0M-2.6 1.6c1.5.5 3.6.5 5.2 0" stroke-width=".8"/><path d="M-5.6 0A5.6 1.7 0 0 0 5.6 0" stroke-width="1"/></g></svg><span data-t="stToL">地球 → LSA-711</span><b id="st-tl" class="log">0</b></li>
+          <li style="--c:var(--c-earth)"><svg viewBox="0 0 32 24" aria-hidden="true"><g transform="translate(6 12) rotate(-20)"><ellipse rx="5.6" ry="1.7" stroke-width="1"/><circle r="3.6" style="fill:var(--panel)"/><path d="M-3.1-1.3c1.9.7 4.2.7 6.2 0M-2.6 1.6c1.5.5 3.6.5 5.2 0" stroke-width=".8"/><path d="M-5.6 0A5.6 1.7 0 0 0 5.6 0" stroke-width="1"/></g><path d="M13 12h5.5m-2.6-2.8 2.8 2.8-2.8 2.8"/><circle cx="26" cy="12" r="5"/><ellipse cx="26" cy="12" rx="2.2" ry="5" stroke-width="1"/><path d="M21 12h10" stroke-width="1"/></svg><span data-t="stToE">LSA-711 → 地球</span><b id="st-te" class="log">0</b></li>
           <li style="--c:var(--c-liner)"><svg viewBox="0 0 32 24" aria-hidden="true"><g transform="translate(1.5 -2.4) scale(1.2)"><path d="M2.5 13.5c3.5-3.2 10-4.2 17.5-2.6 1.6.4 1.9 1.6.4 2.1-6.2 1.9-12.6 2.1-17.9.5z"/><path d="M7.5 10.6 9 7.6h2.2l-.6 2.8"/><path d="M14 12.4h3" stroke-width="1.2"/></g></svg><span data-t="stLiner">客機總航行時間</span><b id="st-ln" class="log">0</b></li>
           <li style="--c:var(--c-def)"><svg viewBox="0 0 32 24" aria-hidden="true"><g transform="translate(4 0)"><path d="M12 2.5 19.5 5.6v5.6c0 4.6-3 8.3-7.5 10.3-4.5-2-7.5-5.7-7.5-10.3V5.6z"/><path d="m8.8 12 2.4 2.4 4.6-4.6"/></g></svg><span data-t="stDef">防衛艦總值勤時間</span><b id="st-df" class="log">0</b></li>
         </ul>
@@ -405,8 +406,8 @@ var CREW = [
 var LINES = {
   liner: { who:'ginni', zh:{
       idle:'各位旅客，這段航程要飛多久由您決定。選好時間、按出發，星羽號就上路。',
-      start:'艙門關閉，SW711 出發。手機請調成飛航模式——開玩笑的，不過真的會比較專心。',
-      startCam:'艙門關閉，SW711 出發。鏡頭已經切到星羽號，陪您一路追上 The Loop；想換個角度，點星球下方的頭像或國旗就能切換視角——窗外風景自己挑，不加價。',
+      start:'艙門關閉，SW711 出發。為了在倒數結束前追上 The Loop 巨大環形對接站，我們會先加速；您艙房的電視（星球上方那張表）看得到目前的相對速度。手機請調成飛航模式——開玩笑的，不過真的會比較專心。',
+      startCam:'艙門關閉，SW711 出發。為了在倒數結束前追上 The Loop 巨大環形對接站，我們會先加速；您艙房的電視（星球上方那張表）看得到目前的相對速度。鏡頭已經切到星羽號，想換個角度，點星球下方的頭像或國旗——窗外風景自己挑，不加價。',
       accel:'加速完成，目前相對速度 {v}。沒感覺是正常的，星羽號把 G 力吃掉了，咖啡不會灑。',
       half:'航程過半。想伸展一下可以，但不要趁機解開安全帶去滑手機喔。',
       last5:'開始下降，剩最後五分鐘。把手上這件事收個尾吧。',
@@ -417,8 +418,8 @@ var LINES = {
       mode:'切回客機模式。歡迎回到客艙，飲料車馬上到。' },
     en:{
       idle:'Ladies and gentlemen, you decide how long this leg is. Pick a time, press Depart, and Starwing is on its way.',
-      start:'Doors closed, SW711 departing. Phones to airplane mode — kidding. Mostly.',
-      startCam:'Doors closed, SW711 departing. The camera is now on Starwing as we chase The Loop; for a different view, tap a face or a flag below the planet. Pick your own window seat, no extra charge.',
+      start:'Doors closed, SW711 departing. To reach The Loop, the giant ring-shaped docking station, before the countdown ends, we’ll accelerate first; the TV in your cabin (the table above the planet) shows our current closing speed. Phones to airplane mode — kidding. Mostly.',
+      startCam:'Doors closed, SW711 departing. To reach The Loop, the giant ring-shaped docking station, before the countdown ends, we’ll accelerate first; the TV in your cabin (the table above the planet) shows our current closing speed. The camera is on Starwing; for a different view, tap a face or a flag below the planet. Pick your own window seat, no extra charge.',
       accel:'Acceleration complete; closing speed {v}. Not feeling a thing is normal: Starwing soaks up the G-forces, so your coffee stays put.',
       half:'Halfway there. Stretch if you like, just don’t sneak a scroll while the seatbelt sign is on.',
       last5:'Beginning our descent, five minutes left. Time to wrap this one up.',
@@ -590,7 +591,7 @@ function tick() {
     var p = prog(), aL = semi(LOOP.P);
     // 加速完成（倒數 5%）：報當下的相對速度；進入最後 15%：The Loop 接手減速靠近
     if (!C.acc && p >= CH.a) { C.acc = true; line('accel', { v: Math.round(aL * chaseW(.5)).toLocaleString('en-US') + ' km/h' }); }
-    if (!C.appr && p >= CH.d) { C.appr = true; var lg = Math.abs(shipLag()); speak('orangewing', fmt(DOCK[S.lang].appr, { d: Math.round(2 * aL * Math.sin(lg / 2)).toLocaleString('en-US') + ' km' })); }
+    if (!C.appr && p >= CH.d) { C.appr = true; C.apprAt = Date.now(); var lg = Math.abs(shipLag()); speak('orangewing', fmt(DOCK[S.lang].appr, { d: Math.round(2 * aL * Math.sin(lg / 2)).toLocaleString('en-US') + ' km' })); }
     if (!C.half && p >= .5 && C.total >= 4 * 60000) { C.half = true; line('half'); }
     if (!C.last5 && C.total >= 10 * 60000 && C.remain <= 5 * 60000) { C.last5 = true; line('last5'); }
     if (C.remain <= 0) finish(); else renderTimer();
@@ -1053,6 +1054,15 @@ var DK = { dur:3400, back:null };
 function dockK(now) { return C.status === 'done' && C.doneAt && !calm.matches ? (now - C.doneAt) / DK.dur : 2; }   // 0～1＝播放中
 function ease(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
 function dockZoom(k) { return k >= 1 ? 1 : 1 + .7 * (k < .25 ? ease(k / .25) : k > .75 ? ease((1 - k) / .25) : 1); }
+// 減速靠近時拉近鏡頭（2026-12-13 Robert：「宣告進入 SW711 的減速程序時，能夠 Zoom-in 變得很靠近看 SW711 靠近 The Loop 的樣子，即使沒有照出整個星球球體也沒有問題」）：
+//   The Loop 報「 開始減速靠近 」那一刻起 2.5 秒推近到 ZA 倍，一直維持到對接；對接後先停 1.5 秒讓收尾動畫播，再慢慢拉回全景。
+//   暫停時維持拉近；按重設、換倒數長度就回全景。減少動態時不縮放。
+var ZA = 2.8;
+function apprZoom(now) {
+  if (calm.matches || !C.appr) return 1;
+  if (C.status === 'done') return 1 + (ZA - 1) * (1 - ease((now - C.doneAt - 1500) / 2500));
+  return 1 + (ZA - 1) * ease((now - (C.apprAt || 0)) / 2500);
+}
 function todayTrails() {
   var d = new Date().toDateString();
   return LOG.filter(function (e) { return e.kind === 'cd' && new Date(e.at).toDateString() === d; }).slice(0, 4);   // 最多疊 4 條，再多會撞到外圈的進度弧
@@ -1083,7 +1093,7 @@ function drawGlobe(now) {
   g.clearRect(0, 0, w, w);
   // 收尾動畫 A：以星羽號為中心放大（以它為中心縮放，它在畫面上的位置不變，光環就畫在同一點）
   var dk = dockK(now), fq = orbitLL(LOOP, t, shipLag()), fv = toView(fq.lat, fq.lon);
-  var fx = fv[2] > -.05 ? cx + fv[0] * R * 1.06 : cx, fy = fv[2] > -.05 ? cy - fv[1] * R * 1.06 : cy, z = S.mode === 'liner' ? dockZoom(dk) : 1;
+  var fx = fv[2] > -.05 ? cx + fv[0] * R * 1.06 : cx, fy = fv[2] > -.05 ? cy - fv[1] * R * 1.06 : cy, z = Math.max(S.mode === 'liner' ? dockZoom(dk) : 1, apprZoom(now));
   g.save(); if (z !== 1) { g.translate(fx, fy); g.scale(z, z); g.translate(-fx, -fy); }
   // 背景星點（固定亂數）與恆星方向的光暈
   g.fillStyle = '#cfd6e0';
@@ -1377,7 +1387,9 @@ var TRIP = {
 };
 var STAGE = { zh:['登艦廣播', '脫離重力井', '曲速充能', 'WARP · 曲速航行', '機長廣播', '抵達'], en:['BOARDING', 'ESCAPING THE GRAVITY WELL', 'WARP CHARGE', 'WARP', 'CAPTAIN', 'ARRIVAL'] };
 // 時間軸（毫秒）：每一段換一句台詞。第 4 段是機長抵達前的廣播（2026-12-12 Robert：「即將抵達星球時，機長總要出來講講話」），給 3.4 秒讀
-var PH = [0, 1800, 4200, 5600, 8600, 12000, 14200];
+// 回地球那句機長廣播（「 下方是台灣……歡迎回到溫暖的家 」）比較長，多給 1.5 秒（2026-12-13 Robert：「讓使用者有機會可以好好看清楚」）
+var PH0 = [0, 1800, 4200, 5600, 8600, 12000, 14200], PH = PH0.slice();
+function phFor(to) { return PH0.map(function (v, i) { return to === 'earth' && i >= 5 ? v + 1500 : v; }); }
 var ARRIVE = 5;   // TRIP 裡「抵達」那一句的位置
 var FX = { on:false, t0:0, to:'', snap:null, streaks:null };
 function fxSay(k) {
@@ -1391,7 +1403,7 @@ function trip() {
   if (FX.on) return;
   var to = S.world === 'earth' ? 'lsa' : 'earth';
   if (calm.matches) { switchWorld(to); followShip(); FX.to = to; addTrip(to); TRIP[to][S.lang].forEach(function (l, i) { if (i === ARRIVE) speak(l[0], l[1]); }); return; }
-  FX = { on:true, t0:Date.now(), to:to, snap:snapGlobe(), said:-1, switched:false, streaks:[] };
+  FX = { on:true, t0:Date.now(), to:to, snap:snapGlobe(), said:-1, switched:false, streaks:[] }; PH = phFor(to);
   for (var i = 0; i < 260; i++) FX.streaks.push({ a: Math.random() * Math.PI * 2, r: Math.random(), w: Math.random() });
   $('fx').classList.add('on'); $('fx-skip').textContent = T().skip; $('fx-skip').focus(); $('warp').disabled = true;
   requestAnimationFrame(fxFrame);
