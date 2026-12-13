@@ -10,6 +10,13 @@
 <script>/* 和網站共用同一個主題設定（localStorage theme），畫面出現前套用，避免閃一下 */try{if(localStorage.getItem('theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24'%3E%3Cpath fill='%23fff' d='M0-11C1-2 2-1 11 0 2 1 1 2 0 11-1 2-2 1-11 0-2-1-1-2 0-11Z'/%3E%3Cpath fill='%23d97757' transform='translate(6 6) rotate(45) scale(.45)' d='M0-11C1-2 2-1 11 0 2 1 1 2 0 11-1 2-2 1-11 0-2-1-1-2 0-11Z'/%3E%3C/svg%3E">
 <!--
+  ✦ 星羽號軌道計時器 Starwing Orbit Timer
+  © 2026 Robert Huang 黃星翰 · LSA-711　https://robert3h.github.io/lsa711/avionics/orbit-timer/
+  授權：CC BY-NC 4.0（姓名標示—非商業性）https://creativecommons.org/licenses/by-nc/4.0/
+  歡迎下載回去修改、分享給朋友；轉載或改作時，還請註明出處，不可用於商業用途，謝謝。
+  Licensed under CC BY-NC 4.0. You're welcome to download, modify and share this timer; please credit the source, and no commercial use. Thank you.
+-->
+<!--
   星羽號航電艙：軌道計時器（2026-12-11，橙羽／Claude 做，Robert 的世界觀）
   ・原始檔在 LSA_Cybertron_base/工具/軌道計時器/timer.html；建站時（site_page_orbit_timer.py）把頭像和大陸座標嵌進來，
     寫成 avionics/orbit-timer/index.html。整頁只有這一個檔案、不連任何外部資源，所以「下載帶走」拿到的就是能離線跑的完整版。
@@ -75,8 +82,10 @@ button { cursor:pointer; }
 .p-timer { display:flex; flex-direction:column; gap:14px; }
 .status { display:flex; align-items:center; gap:10px; font-size:.875rem; color:var(--muted); }
 .status .pill { font-family:var(--mono); font-size:.75rem; padding:3px 10px; border-radius:999px; border:1px solid var(--accent); color:var(--accent); }
+.status .pomon { margin-left:auto; letter-spacing:.12em; color:var(--accent); white-space:nowrap; }   /* 番茄鐘：這一輪飛完幾段（●＝完成） */
 .big { font-family:var(--mono); font-size:clamp(3.2rem, 11vw, 6rem); line-height:1; letter-spacing:.02em; color:var(--ink); display:flex; align-items:baseline; gap:.15em; }
 .big .tm { color:var(--accent); font-size:.38em; }
+.big.hr { font-size:clamp(2.4rem, 9vw, 4.2rem); }
 .bar { height:8px; border-radius:99px; background:var(--rule); overflow:hidden; }
 .bar i { display:block; height:100%; width:0; background:var(--accent); border-radius:99px; transition:width .4s linear; }
 .barlab { display:flex; justify-content:space-between; font-size:.75rem; color:var(--muted); margin-top:-8px; }
@@ -113,6 +122,7 @@ button { cursor:pointer; }
 .talk { display:flex; gap:12px; align-items:flex-start; background:var(--panel2); border:1px solid var(--rule); border-left:3px solid var(--accent); border-radius:10px; padding:10px 12px; }
 .talk img { width:44px; height:44px; border-radius:50%; flex:none; object-fit:cover; }
 .talk .who { font-size:.75rem; color:var(--muted); display:block; }
+.flag-in { display:inline-block; width:21px; height:14px; vertical-align:-2px; margin:0 3px; border-radius:2px; }   /* 台詞裡的小國旗，和字差不多高 */
 .talk p { margin:2px 0 0; font-size:.95rem; }
 
 /* 星球與地面軌跡 */
@@ -158,6 +168,7 @@ canvas { display:block; width:100%; }
 #fx { position:fixed; inset:0; z-index:50; background:#04060a; display:none; }
 #fx.on { display:block; }
 #fx canvas { width:100%; height:100%; }
+#fx .say .flag-in { width:21px; height:14px; }   /* 上一行是曲速畫布，台詞裡的小國旗不要被撐成全螢幕 */
 #fx .say { position:absolute; left:50%; bottom:6vh; transform:translateX(-50%); width:min(640px, 92vw); display:flex; gap:12px; align-items:flex-start;
   background:rgba(11,14,18,.86); border:1px solid #2a3038; border-left:3px solid #d97757; border-radius:12px; padding:12px 14px; color:#ececea; }
 #fx .say img { width:48px; height:48px; border-radius:50%; flex:none; }
@@ -206,6 +217,8 @@ canvas { display:block; width:100%; }
 
 .foot { margin-top:22px; padding-top:12px; border-top:1px solid var(--rule); font-size:.8125rem; color:var(--muted); display:flex; flex-wrap:wrap; gap:8px 18px; justify-content:space-between; }
 .foot a { color:var(--muted); }
+.foot .cr { flex-basis:100%; margin:0; font-size:.75rem; line-height:1.6; }
+.foot .cr a { overflow-wrap:anywhere; }
 .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
 @media (max-width:560px) { .clocks { justify-content:flex-start; } .brand small { display:none; } }
 /* ---------- 滿版（按全螢幕時）：16:9 一個畫面放得下，不用捲動 ----------
@@ -222,6 +235,7 @@ canvas { display:block; width:100%; }
 :root.full .panel { padding:12px 14px; min-height:0; overflow:auto; }
 :root.full .p-timer { gap:10px; }
 :root.full .big { font-size:clamp(3rem, 7vw, 8.5rem); margin:2vh 0; }   /* 滿版常是投到大螢幕或放遠一點看，數字要更大 */
+:root.full .big.hr { font-size:clamp(2.4rem, 5vw, 6rem); }
 :root.full .bar { height:10px; }
 :root.full .p-globe { display:flex; flex-direction:column; overflow:hidden; }
 :root.full .p-globe .cv-wrap { flex:1; min-height:0; display:flex; align-items:center; justify-content:center; }
@@ -256,7 +270,7 @@ canvas { display:block; width:100%; }
   <main class="grid">
     <section class="panel p-timer" aria-labelledby="h-timer">
       <h2 id="h-timer"><span data-t="hTimer">專注倒數</span><span class="log" id="leg">SW711 · T-MINUS</span></h2>
-      <div class="status"><span class="pill" id="pill">STANDBY</span><span id="stxt">待命</span></div>
+      <div class="status"><span class="pill" id="pill">STANDBY</span><span id="stxt">待命</span><span class="log pomon" id="pomon"></span></div>
       <div class="big" role="timer" aria-live="off"><span class="tm">T-</span><span id="cd">25:00</span></div>
       <div class="bar" aria-hidden="true"><i id="bar"></i></div>
       <div class="barlab"><span id="plab">對接進度</span><span id="ppct" class="log">0%</span></div>
@@ -264,9 +278,9 @@ canvas { display:block; width:100%; }
         <label class="name"><span data-t="task">任務</span><input id="task" maxlength="40" autocomplete="off"></label>
       </div>
       <div class="row" role="group" data-t-aria="presetG" aria-label="時間">
-        <button type="button" class="chip" data-min="5">5′</button><button type="button" class="chip" data-min="15">15′</button>
+        <button type="button" class="chip" data-min="1">1′</button><button type="button" class="chip" data-min="5">5′</button><button type="button" class="chip" data-min="15">15′</button>
         <button type="button" class="chip" data-min="25">25′</button><button type="button" class="chip" data-min="45">45′</button>
-        <button type="button" class="chip" data-min="60">60′</button>
+        <button type="button" class="chip" data-min="60">60′</button><button type="button" class="chip" id="pomo" aria-pressed="false">🍅 <span data-t="pomo">番茄鐘</span></button>
         <label class="mins"><span data-t="custom">自訂</span><input id="mins" type="number" min="1" max="180" step="1" inputmode="numeric"><span data-t="min">分</span></label>
       </div>
       <div class="row"><button type="button" class="go" id="go">出發</button><button type="button" class="ghost" id="reset" data-t="reset">重設</button></div>
@@ -338,6 +352,9 @@ canvas { display:block; width:100%; }
   <footer class="foot">
     <span>🌍 <span data-t="sign">訊息來自 LSA-711 星球</span> · Robert Huang 黃星翰</span>
     <a id="back" href="https://robert3h.github.io/lsa711/avionics/">← <span data-t="back">回星羽號航電艙</span></a>
+    <!-- 版權註記（2026-12-13 Robert：「歡迎下載回去修改，但還請註明出處，謝謝」）：下載回去的檔案也看得到，出處寫成完整網址 -->
+    <!-- 授權用 CC BY-NC 4.0（2026-12-13 Robert 選）：可以改、要註明出處、不可商用 -->
+    <p class="cr">© 2026 Robert Huang 黃星翰 · LSA-711 · <a href="https://creativecommons.org/licenses/by-nc/4.0/" rel="license">CC BY-NC 4.0</a>　<span data-t="cr">歡迎下載回去修改、分享給朋友；轉載或改作時，還請註明出處，不可用於商業用途，謝謝。</span> <a href="https://robert3h.github.io/lsa711/avionics/orbit-timer/">robert3h.github.io/lsa711/avionics/orbit-timer/</a></p>
   </footer>
 </div>
 
@@ -366,7 +383,12 @@ var TX = {
     today:'今天完成 {k} 段、專注 {n} 分鐘', empty:'還沒有紀錄。完成第一段，這裡就會留下航跡。', swLog:'碼錶', untitled:'（未命名任務）',
     clearAsk:'確定要清除這台裝置上的全部紀錄嗎？', noteE:'大陸輪廓是簡化示意；衛星軌道是示意，可以用「軌道快轉」調速度，不是真實衛星。',
     noteL:'LSA-711 星球的地表是程式產生的示意圖；白羽、金羽兩顆恆星照亮它。', starA:'白羽 A 星', starB:'金羽 B 星', sun:'太陽',
-    muH:'機上音樂', muPlay:'播放', muPause:'暫停', muPrev:'上一首', muNext:'下一首', muModeL:'播放方式', vol:'音量', muMode:{ seq:'順序播放', shuf:'隨機播放', one:'單曲循環' } },
+    muH:'機上音樂', muPlay:'播放', muPause:'暫停', muPrev:'上一首', muNext:'下一首', muModeL:'播放方式', vol:'音量', muMode:{ seq:'順序播放', shuf:'隨機播放', one:'單曲循環' },
+    cr:'歡迎下載回去修改、分享給朋友；轉載或改作時，還請註明出處，不可用於商業用途，謝謝。',
+    dlSay:'下載好了！歡迎帶回去改成您喜歡的樣子；轉載或改作的時候，還請註明出處，也請不要拿去賣喔。出處和授權寫在頁尾，也寫在檔案最上面。',
+    pomo:'番茄鐘', pomoA:'番茄鐘：這一輪完成 {n} 段，共 4 段', brkSkip:'結束休息', pomoToday:' · 🍅 {p} 顆',
+    brkLab:{ liner:'加油進度', defense:'護盾冷卻' },
+    brkSt:{ liner:{ s:'停靠 The Loop 加油中，休息 5 分鐘', l:'長休息 15 分鐘，可以下機走走' }, defense:{ s:'護盾冷卻中，休息 5 分鐘', l:'長休息 15 分鐘，防線交給攔截網' } } },
   en: { title:'Orbit Timer', earth:'Earth', liner:'Airliner', defense:'Defense', worldG:'World', modeG:'Mode', sound:'Sound', full:'Full screen', theme:'Light or dark', speed:'Orbit speed', dl:'Download', tpe:'Taipei',
     hTimer:'Focus countdown', task:'Task', taskPh:'e.g. Weekly report', presetG:'Duration', custom:'Custom', min:'min', reset:'Reset', drag:'Drag to turn the globe',
     aimL:'Home port', follow:'Follow', fShip:'Starwing', gs:'Ground speed', alt:'Altitude', dist:'Distance', rv:'Closing speed', simv:'Time-lapse speed', docked:'docked', free:'Free view', skip:'Skip ›', warpTo:{ lsa:'✦ Depart for LSA-711', earth:'✦ Head back to Earth' }, hMap:'Ground track', hCrew:'Crew & satellites', crewTip:'Crew & satellites: tap anyone to hear what they’re up to.', hSw:'Stopwatch', lap:'Lap',
@@ -380,9 +402,14 @@ var TX = {
     today:'Today: {k} done, {n} min focused', empty:'No entries yet. Finish your first leg and it will leave a trail here.', swLog:'Stopwatch', untitled:'(untitled task)',
     clearAsk:'Clear every log on this device?', noteE:'Continents are simplified sketches. The orbits are illustrative (set their pace with Orbit speed); these are not real satellites.',
     noteL:'Planet LSA-711’s surface is a generated sketch, lit by its two stars, Whitewing and Goldwing.', starA:'Whitewing A', starB:'Goldwing B', sun:'Sun',
-    muH:'In-flight audio', muPlay:'Play', muPause:'Pause', muPrev:'Previous', muNext:'Next', muModeL:'Play order', vol:'Volume', muMode:{ seq:'In order', shuf:'Shuffle', one:'Repeat one' } }
+    muH:'In-flight audio', muPlay:'Play', muPause:'Pause', muPrev:'Previous', muNext:'Next', muModeL:'Play order', vol:'Volume', muMode:{ seq:'In order', shuf:'Shuffle', one:'Repeat one' },
+    cr:'You’re welcome to download, modify and share this timer. Please credit the source, and no commercial use. Thank you.',
+    dlSay:'Download on its way! Feel free to make it your own. If you repost or adapt it, please credit the source, and please don’t sell it. Thanks! The credit and license are in the footer and at the top of the file.',
+    pomo:'Pomodoro', pomoA:'Pomodoro: {n} of 4 legs done this round', brkSkip:'End break', pomoToday:' · 🍅 {p}',
+    brkLab:{ liner:'Refueling', defense:'Shield cooldown' },
+    brkSt:{ liner:{ s:'Refueling at The Loop: 5-minute break', l:'Long break, 15 minutes: stretch your legs' }, defense:{ s:'Shield cooling down: 5-minute break', l:'Long break, 15 minutes: the net holds the line' } } }
 };
-var PILL = { liner:{idle:'STANDBY', run:'EN ROUTE', pause:'HOLDING', done:'DOCKED'}, defense:{idle:'STANDBY', run:'CHARGING', pause:'PAUSED', done:'SECURED'} };
+var PILL = { liner:{idle:'STANDBY', run:'EN ROUTE', pause:'HOLDING', done:'DOCKED', brk:'REFUEL'}, defense:{idle:'STANDBY', run:'CHARGING', pause:'PAUSED', done:'SECURED', brk:'COOLDOWN'} };
 
 // ---------- 角色與台詞（Claude 擬，記 Diff Loop）----------
 // 雙宇機長平常不閒聊，點他時由子琦代答。他只在 Robert 指定的場合開口（跨星球抵達前的機長廣播、選台灣視角），台詞照 Robert 給的意思寫。
@@ -415,7 +442,14 @@ var LINES = {
       resume:'繼續航程。剛剛那段盤旋，就當作欣賞窗外風景。',
       done:'已對接 The Loop 軌道站，燃料充填完成。辛苦了，起來喝口水再出發。',
       reset:'航程取消，回到登機門。沒關係，重新登機永遠不嫌晚。',
-      mode:'切回客機模式。歡迎回到客艙，飲料車馬上到。' },
+      mode:'切回客機模式。歡迎回到客艙，飲料車馬上到。',
+      pomoOn:'番茄鐘模式：專注飛 25 分鐘，到 The Loop 加油休息 5 分鐘；飛滿四段，有一次 15 分鐘的長休息。休息完我會請您回座，等您按「 出發 」再走。',
+      pomoOff:'番茄鐘關閉，航程長短又交回您手上。',
+      brk:'第 {n} 段完成，燃料充填中。接下來 5 分鐘是您的：喝口水、伸個懶腰、看看窗外遠一點的地方。手機？加油站不賣那個。',
+      brkLong:'四段全部飛完，辛苦了！接下來 15 分鐘長休息，可以下機走走。The Loop 的甜點櫃我替您看過了，很可以。',
+      brk1:'休息剩最後一分鐘。請慢慢回座，先想好下一件事就行，不用急著拿起來。',
+      brkEnd:'加油完成，各位旅客請回座。下一段準備好了，您按「 出發 」我們就走。',
+      brkEndLong:'長休息結束，新的一輪從第 1 段開始。準備好了再按「 出發 」。' },
     en:{
       idle:'Ladies and gentlemen, you decide how long this leg is. Pick a time, press Depart, and Starwing is on its way.',
       start:'Doors closed, SW711 departing. To reach The Loop, the giant ring-shaped docking station, before the countdown ends, we’ll accelerate first; the TV in your cabin (the table above the planet) shows our current closing speed. Phones to airplane mode — kidding. Mostly.',
@@ -427,7 +461,14 @@ var LINES = {
       resume:'Resuming. Call that holding pattern a sightseeing loop.',
       done:'Docked at The Loop, refueling complete. Well done. Grab some water before the next leg.',
       reset:'Flight cancelled, back to the gate. It’s never too late to board again.',
-      mode:'Back to airliner mode. Welcome back to the cabin; the drinks cart is on its way.' } },
+      mode:'Back to airliner mode. Welcome back to the cabin; the drinks cart is on its way.',
+      pomoOn:'Pomodoro mode: fly focused for 25 minutes, then refuel at The Loop for a 5-minute break. After four legs, you get a 15-minute long break. When a break ends, I’ll call you back to your seat and wait for you to press “Depart.”',
+      pomoOff:'Pomodoro off. The length of the flight is back in your hands.',
+      brk:'Leg {n} complete, refueling now. The next 5 minutes are yours: drink some water, stretch, look at something far out the window. Your phone? The fuel station doesn’t sell that.',
+      brkLong:'All four legs done. Well flown! Enjoy a 15-minute long break; feel free to stretch your legs off the ship. I checked The Loop’s dessert case for you. It’s good.',
+      brk1:'One minute of break left. Make your way back to your seat. Just decide what’s next; no need to pick it up yet.',
+      brkEnd:'Refueling complete. Please return to your seats. The next leg is ready; press “Depart” and we’re off.',
+      brkEndLong:'Long break over. A new round starts from leg 1. Press “Depart” when you’re ready.' } },
   defense: { who:'orangewing', zh:{
       idle:'防衛艦待命。設定充能時間、按啟動，四羽姊妹的衛星就會開始織網。',
       start:'護盾充能開始。外面的雜訊交給攔截網，你只要顧好眼前這一件事。',
@@ -439,7 +480,14 @@ var LINES = {
       resume:'恢復充能。剛剛的空檔，我順手修了一條水管。',
       done:'護盾閉合，防線穩固。這段時間你守住了，休息一下吧。',
       reset:'充能歸零。重新設定就好，防線不會因為一次重來就變弱。',
-      mode:'切換防衛艦模式。客艙燈光調暗，護盾系統上線。' },
+      mode:'切換防衛艦模式。客艙燈光調暗，護盾系統上線。',
+      pomoOn:'番茄鐘模式：充能 25 分鐘、護盾冷卻休息 5 分鐘；守滿四段，給你一次 15 分鐘的長休息。冷卻完我會叫你，等你按「 啟動 」再開始。',
+      pomoOff:'番茄鐘關閉，充能時間又由你決定。',
+      brk:'第 {n} 段守住了。護盾冷卻 5 分鐘，這段時間攔截網自己顧，你去喝口水。',
+      brkLong:'四段全部守住。15 分鐘長休息，防線交給我，你走遠一點也沒關係。',
+      brk1:'冷卻剩一分鐘。慢慢回來，不用跑。',
+      brkEnd:'冷卻完成，護盾隨時可以再充能。準備好了就按「 啟動 」。',
+      brkEndLong:'長休息結束，新的一輪從第 1 段開始。準備好了再按「 啟動 」。' },
     en:{
       idle:'Defense mode standing by. Set the charge time and press Engage, and the sisters’ satellites will start weaving the net.',
       start:'Shield charging. The net handles the noise outside; you handle the one thing in front of you.',
@@ -451,7 +499,14 @@ var LINES = {
       resume:'Charging resumed. I fixed a pipe during the break.',
       done:'Shield closed, line secure. You held your ground. Take a break.',
       reset:'Charge reset. Just set it again; a restart doesn’t weaken the line.',
-      mode:'Switching to defense mode. Cabin lights dimmed, shield systems online.' } }
+      mode:'Switching to defense mode. Cabin lights dimmed, shield systems online.',
+      pomoOn:'Pomodoro mode: charge for 25 minutes, then a 5-minute break while the shield cools. Hold four legs and you get a 15-minute long break. I’ll call you when cooldown ends and wait for you to press “Engage.”',
+      pomoOff:'Pomodoro off. The charge time is your call again.',
+      brk:'Leg {n} held. The shield cools for 5 minutes; the net can mind itself. Go get some water.',
+      brkLong:'All four legs held. Take a 15-minute long break. I’ve got the line; wander as far as you like.',
+      brk1:'One minute of cooldown left. Head back slowly; no need to run.',
+      brkEnd:'Cooldown complete. The shield is ready to charge again. Press “Engage” when you are.',
+      brkEndLong:'Long break over. A new round starts from leg 1. Press “Engage” when you’re ready.' } }
 };
 // 對接收尾：SW711 和 The Loop 由中央 AI 橙羽控制，也由她廣播（2026-12-12 Robert 的設定），兩種模式都一樣
 var DOCK = { zh:{ appr:'The Loop 接管對接程序。相對距離 {d}，開始減速靠近，接下來交給我。', dock:'相對速度 0 km/h，對接鎖定。歡迎回到 The Loop。' },
@@ -485,9 +540,9 @@ var qs = new URLSearchParams(location.search);
 // 網址可以指定開場的語言、星球、模式（例：?lang=en&world=lsa&mode=defense），讀完就從網址拿掉，分享出去的網址保持乾淨
 var S = { lang: qs.get('lang') === 'en' ? 'en' : qs.get('lang') === 'zh' ? 'zh' : (P.lang || 'zh'),
   mode: qs.get('mode') === 'defense' || qs.get('mode') === 'liner' ? qs.get('mode') : (P.mode || 'liner'),
-  world: qs.get('world') === 'lsa' || qs.get('world') === 'earth' ? qs.get('world') : (P.world || 'earth'), sound: !!P.sound, mins: P.mins || 25, spd: Math.max(5, Math.min(100, +P.spd || 10)), mu: Math.max(0, +P.mu || 0), muMode: /^(seq|shuf|one)$/.test(P.muMode) ? P.muMode : 'seq', vol: P.vol >= 0 ? Math.min(100, +P.vol) : 60, follow: /^(ship|loop|base|tw|us|jp|whitewing|goldwing|starwing|greenwing)$/.test(P.follow) ? P.follow : 'base' };
+  world: qs.get('world') === 'lsa' || qs.get('world') === 'earth' ? qs.get('world') : (P.world || 'earth'), sound: !!P.sound, mins: P.mins || 25, spd: Math.max(5, Math.min(100, +P.spd || 10)), mu: Math.max(0, +P.mu || 0), muMode: /^(seq|shuf|one)$/.test(P.muMode) ? P.muMode : 'seq', vol: P.vol >= 0 ? Math.min(100, +P.vol) : 60, follow: /^(ship|loop|base|tw|us|jp|whitewing|goldwing|starwing|greenwing)$/.test(P.follow) ? P.follow : 'base', pomo: !!P.pomo };
 if (qs.has('lang') || qs.has('world') || qs.has('mode')) history.replaceState(null, '', location.pathname + location.hash);
-function persist() { save(PK, { lang:S.lang, mode:S.mode, world:S.world, sound:S.sound, mins:S.mins, spd:S.spd, follow:S.follow, mu:S.mu, muMode:S.muMode, vol:S.vol }); }
+function persist() { save(PK, { lang:S.lang, mode:S.mode, world:S.world, sound:S.sound, mins:S.mins, spd:S.spd, follow:S.follow, mu:S.mu, muMode:S.muMode, vol:S.vol, pomo:S.pomo }); }
 var LOG = load(LK, []);
 // 航行統計：日誌只留最近 60 筆，總數另外存才不會被截掉。第一次打開時用現有日誌補上倒數的總時間（跳躍以前沒記，從 0 開始）
 var SK = 'lsa711-orbit-stats';
@@ -513,6 +568,13 @@ function fmt(s, o) { return s.replace(/\{(\w+)\}/g, function (_, k) { return o[k
 
 // ---------- 計時器狀態 ----------
 var C = { status:'idle', total: S.mins * 60000, remain: S.mins * 60000, endAt: 0, half:false, last5:false, doneAt:0 };
+// 番茄鐘（2026-12-13 Robert：「番茄鐘照你的建議做，休息等我按，時間先固定」）：
+//   專注 25 分 → 對接後自動進入休息（客機＝停靠 The Loop 加油、防衛艦＝護盾冷卻）5 分；第 4 段後長休息 15 分。
+//   休息結束不自動出發，角色請讀者回座，等他按「 出發／啟動 」。休息中 C.status 維持 'done'（星羽號停在 The Loop 旁），另用 BR 倒數。
+var POMO = { focus: 25 * 60000, brk: 5 * 60000, long: 15 * 60000, legs: 4 };
+var PO = { n:0 };   // 這一輪已完成幾段（長休息結束歸零）
+var BR = { on:false, endAt:0, total:0, long:false, warned:false };
+function brkLeft() { return Math.max(0, BR.endAt - Date.now()); }
 function prog() { return C.total ? Math.min(1, Math.max(0, 1 - C.remain / C.total)) : 0; }
 function hms(ms, cs) {
   var t = Math.max(0, ms), h = Math.floor(t / 3600000), m = Math.floor(t / 60000) % 60, s = Math.floor(t / 1000) % 60, p2 = function (n) { return (n < 10 ? '0' : '') + n; };
@@ -522,32 +584,72 @@ function hms(ms, cs) {
 function speak(who, text) {
   var c = CREW.filter(function (x) { return x.id === who; })[0];
   $('tav').src = AV[c.av] || ''; $('twho').textContent = c[S.lang][0] + '｜' + c[S.lang][1].split(' · ')[0];
-  $('ttxt').textContent = text; lastSay = Date.now();
+  sayText($('ttxt'), text); lastSay = Date.now();
+}
+// 台詞裡的 {tw} 換成一面小國旗（2026-12-13 Robert：雙宇說自己是台灣人時「 在適合的地方加上台灣的國旗 」）。
+// 國旗用 drawFlag 畫在小 canvas 上，不用 emoji（Windows 只會顯示「 TW 」兩個字母）
+function sayText(el, text) {
+  el.textContent = '';
+  String(text).split('{tw}').forEach(function (part, i) {
+    if (i) {
+      var dpr = Math.min(window.devicePixelRatio || 1, 2), f = document.createElement('canvas');
+      f.width = 21 * dpr; f.height = 14 * dpr; f.className = 'flag-in'; f.setAttribute('role', 'img'); f.setAttribute('aria-label', S.lang === 'zh' ? '台灣國旗' : 'Flag of Taiwan');
+      drawFlag(f.getContext('2d'), 'tw', 0, 0, f.width, f.height); el.appendChild(f);
+    }
+    el.appendChild(document.createTextNode(part));
+  });
 }
 function line(key, o) { var L = LINES[S.mode]; speak(L.who, o ? fmt(L[S.lang][key], o) : L[S.lang][key]); }
 function todayStat() {
   var d = new Date().toDateString(), k = 0, n = 0;
-  LOG.forEach(function (e) { if (new Date(e.at).toDateString() === d) { if (e.kind === 'cd') k++; n += Math.round(e.ms / 60000); } });
-  return { k:k, n:n };
+  var po = 0;
+  LOG.forEach(function (e) { if (new Date(e.at).toDateString() === d) { if (e.kind === 'cd') k++; if (e.pomo) po++; n += Math.round(e.ms / 60000); } });
+  return { k:k, n:n, p:po };
 }
 function ceil(ms) { return Math.ceil(ms / 1000) * 1000; }
 
 function renderTimer() {
   var t = T(), p = prog();
-  $('cd').textContent = hms(C.status === 'run' ? ceil(C.remain) : C.remain);
+  $('cd').textContent = hms(BR.on ? ceil(brkLeft()) : C.status === 'run' ? ceil(C.remain) : C.remain);
+  // 超過 1 小時多出「時:」兩格，數字從 5 個字變 7 個字，原字級會撐出框外要左右捲（2026-12-13 Robert 回報），改用小一號
+  $('cd').parentNode.classList.toggle('hr', $('cd').textContent.length > 5); fitBig();
   $('bar').style.width = (p * 100).toFixed(1) + '%';
   $('ppct').textContent = Math.floor(p * 100) + '%';
   $('plab').textContent = t.plab[S.mode];
   $('pill').textContent = PILL[S.mode][C.status];
   $('stxt').textContent = t.st[S.mode][C.status];
   $('go').textContent = C.status === 'run' ? t.pause : C.status === 'pause' ? t.resume : t.go[S.mode];
-  [].forEach.call(document.querySelectorAll('.chip'), function (b) {
-    b.setAttribute('aria-pressed', String(+b.dataset.min * 60000 === C.total));
-    b.disabled = C.status === 'run' || C.status === 'pause';
+  var busy = C.status === 'run' || C.status === 'pause';
+  [].forEach.call(document.querySelectorAll('.chip[data-min]'), function (b) {
+    b.setAttribute('aria-pressed', String(!S.pomo && +b.dataset.min * 60000 === C.total));
+    b.disabled = busy || S.pomo;   // 番茄鐘時間固定 25 分
   });
-  $('mins').disabled = C.status === 'run' || C.status === 'pause';
-  document.title = (C.status === 'run' ? 'T-' + hms(ceil(C.remain)) + ' · ' : C.status === 'done' ? '✓ ' : '') + t.title + '｜' + (S.lang === 'zh' ? '星羽號航電艙' : 'Starwing avionics');
+  $('mins').disabled = busy || S.pomo;
+  $('pomo').setAttribute('aria-pressed', String(S.pomo)); $('pomo').disabled = busy;
+  var dots = ''; for (var i = 0; i < POMO.legs; i++) dots += i < PO.n ? '●' : '○';
+  $('pomon').textContent = S.pomo ? '🍅 ' + dots : ''; $('pomon').setAttribute('aria-label', S.pomo ? fmt(t.pomoA, { n:PO.n }) : '');
+  if (BR.on) {   // 休息中：大數字、進度條、狀態都換成休息的倒數
+    var bp = 1 - brkLeft() / BR.total;
+    $('bar').style.width = (bp * 100).toFixed(1) + '%'; $('ppct').textContent = Math.floor(bp * 100) + '%';
+    $('plab').textContent = t.brkLab[S.mode]; $('pill').textContent = PILL[S.mode].brk;
+    $('stxt').textContent = t.brkSt[S.mode][BR.long ? 'l' : 's']; $('go').textContent = t.brkSkip;
+  }
+  document.title = (BR.on ? '☕ ' + hms(ceil(brkLeft())) + ' · ' : C.status === 'run' ? 'T-' + hms(ceil(C.remain)) + ' · ' : C.status === 'done' ? '✓ ' : '') + t.title + '｜' + (S.lang === 'zh' ? '星羽號航電艙' : 'Starwing avionics');
 }
+// 休息結束（時間到或讀者按「 結束休息 」）：準備好下一段 25 分，停在待命等讀者按出發
+function endBreak() {
+  if (!BR.on) return;
+  var wasLong = BR.long; BR.on = false; if (wasLong) PO.n = 0;
+  clearTimeout(C.dockT); C.status = 'idle'; C.total = C.remain = POMO.focus; C.half = C.last5 = C.acc = C.appr = false;
+  line(wasLong ? 'brkEndLong' : 'brkEnd'); chime(); renderTimer();
+}
+function brkLine() { line(BR.long ? 'brkLong' : 'brk', { n:PO.n }); }
+// 滿版時倒數框只佔畫面約四分之一寬，用 vw 算的字級還是會撐出框外；量一下，放不下就等比縮到剛好
+function fitBig() {
+  var b = $('cd').parentNode; b.style.fontSize = '';
+  if (b.scrollWidth > b.clientWidth) b.style.fontSize = (parseFloat(getComputedStyle(b).fontSize) * b.clientWidth / b.scrollWidth * .97).toFixed(1) + 'px';
+}
+window.addEventListener('resize', fitBig);
 function setMins(m) {
   m = Math.max(1, Math.min(180, Math.round(m) || 25));
   S.mins = m; persist(); C.total = C.remain = m * 60000; C.status = 'idle'; C.half = C.last5 = C.acc = C.appr = false;
@@ -555,6 +657,7 @@ function setMins(m) {
 }
 var camHinted = false;
 function go() {
+  if (BR.on) { endBreak(); return; }   // 休息中按主按鈕＝提早結束休息，回到待命（不直接出發）
   if (C.status === 'run') { C.remain = Math.max(0, C.endAt - Date.now()); C.status = 'pause'; line('pause'); }
   else {
     if (C.status === 'done' || C.status === 'idle') {
@@ -570,19 +673,20 @@ function go() {
   }
   renderTimer();
 }
-function reset() { var was = C.status; C.status = 'idle'; C.remain = C.total; C.half = C.last5 = C.acc = C.appr = false; clearTimeout(C.dockT); if (was !== 'idle') line('reset'); renderTimer(); }
+function reset() { BR.on = false; var was = C.status; C.status = 'idle'; C.remain = C.total; C.half = C.last5 = C.acc = C.appr = false; clearTimeout(C.dockT); if (was !== 'idle') line('reset'); renderTimer(); }
 function finish() {
   C.status = 'done'; C.remain = 0; C.doneAt = Date.now();
   // 客機的收尾動畫會把鏡頭拉去會合點；讀者原本是自由視角的話，記住位置，播完滑回來
   DK.back = (S.mode === 'liner' && !S.follow && !calm.matches) ? { lat:G.lat0, lon:G.lon0 } : null;
-  LOG.unshift({ at: new Date().toISOString(), kind:'cd', mode:S.mode, world:S.world, ms:C.total, name: $('task').value.trim() });
+  LOG.unshift({ at: new Date().toISOString(), kind:'cd', mode:S.mode, world:S.world, ms:C.total, name: $('task').value.trim(), pomo: S.pomo || undefined });
+  if (S.pomo) { PO.n = Math.min(POMO.legs, PO.n + 1); var lg = PO.n >= POMO.legs; BR = { on:true, long:lg, total: lg ? POMO.long : POMO.brk, endAt: Date.now() + (lg ? POMO.long : POMO.brk), warned:false }; }
   ST[S.mode === 'defense' ? 'defMs' : 'linerMs'] += C.total; save(SK, ST);
   LOG = LOG.slice(0, 60); save(LK, LOG); renderLog();
   // 對接那一刻先由 The Loop（橙羽）報相對速度 0、對接鎖定；客機模式 3.5 秒後再由子琦接「 燃料充填完成 」
   if (S.mode === 'liner') {
     speak('orangewing', DOCK[S.lang].dock);
-    C.dockT = setTimeout(function () { if (C.status === 'done') line('done'); }, 3500);
-  } else line('done');
+    C.dockT = setTimeout(function () { if (BR.on) brkLine(); else if (C.status === 'done') line('done'); }, 3500);
+  } else if (BR.on) brkLine(); else line('done');
   chime(); renderTimer();
 }
 function tick() {
@@ -595,6 +699,10 @@ function tick() {
     if (!C.half && p >= .5 && C.total >= 4 * 60000) { C.half = true; line('half'); }
     if (!C.last5 && C.total >= 10 * 60000 && C.remain <= 5 * 60000) { C.last5 = true; line('last5'); }
     if (C.remain <= 0) finish(); else renderTimer();
+  } else if (BR.on) {
+    var bl = brkLeft();
+    if (!BR.warned && bl <= 60000) { BR.warned = true; line('brk1'); }
+    if (bl <= 0) endBreak(); else renderTimer();
   }
   if (W.running) $('sw').textContent = hms(W.acc + Date.now() - W.t0, true);
   clocks();
@@ -781,11 +889,11 @@ function renderLog() {
   renderStats();
   var t = T(), st = todayStat();
   $('logname').textContent = t.log[S.mode];
-  $('today').innerHTML = fmt(t.today, { k:'<b class="log">' + st.k + '</b>', n:'<b class="log">' + st.n + '</b>' });
+  $('today').innerHTML = fmt(t.today, { k:'<b class="log">' + st.k + '</b>', n:'<b class="log">' + st.n + '</b>' }) + (st.p ? fmt(t.pomoToday, { p:'<b class="log">' + st.p + '</b>' }) : '');
   if (!LOG.length) { $('logs').innerHTML = '<li class="empty">' + esc(t.empty) + '</li>'; return; }
   $('logs').innerHTML = LOG.slice(0, 8).map(function (e) {
     var d = new Date(e.at), p2 = function (n) { return (n < 10 ? '0' : '') + n; };
-    var tag = e.kind === 'sw' ? '⏱' : e.mode === 'defense' ? '🛡' : '✈';
+    var tag = e.kind === 'sw' ? '⏱' : (e.mode === 'defense' ? '🛡' : '✈') + (e.pomo ? '🍅' : '');
     return '<li><span>' + tag + ' ' + esc(e.name || (e.kind === 'sw' ? t.swLog : t.untitled)) + '</span><span class="log">' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()) + ' · ' + Math.round(e.ms / 60000) + (S.lang === 'zh' ? ' 分' : ' min') + '</span></li>';
   }).join('');
 }
@@ -1212,6 +1320,12 @@ function drawGlobe(now) {
   if (sv[2] > -.05) {
     var sx2 = cx + sv[0] * R * 1.06, sy2 = cy - sv[1] * R * 1.06;
     if (C.status === 'run' && !calm.matches) { g.beginPath(); g.arc(sx2, sy2, (12 + 4 * Math.sin(now / 300)) * dpr, 0, 7); g.strokeStyle = 'rgba(217,119,87,.5)'; g.lineWidth = 1.5 * dpr; g.stroke(); }
+    // 番茄鐘休息：星羽號外圍一圈加油（冷卻）環，從正上方順時針填滿＝休息進度
+    if (BR.on) {
+      var bk = 1 - brkLeft() / BR.total, bc = S.mode === 'defense' ? '#6fd3e3' : '#d97757';
+      g.beginPath(); g.arc(sx2, sy2, 17 * dpr, 0, 7); g.strokeStyle = 'rgba(236,236,234,.18)'; g.lineWidth = 3 * dpr; g.stroke();
+      g.beginPath(); g.arc(sx2, sy2, 17 * dpr, -Math.PI / 2, -Math.PI / 2 + bk * 2 * Math.PI); g.strokeStyle = bc; g.lineCap = 'round'; g.stroke();
+    }
     var sq3 = orbitLL(LOOP, t + 30, shipLag()), sv3 = toView(sq3.lat, sq3.lon);
     shipGlyph(g, sx2, sy2, 9 * dpr, shipHeading([sx2, sy2], [cx + sv3[0] * R * 1.06, cy - sv3[1] * R * 1.06]), S.mode === 'defense' ? '#6fd3e3' : '#d97757');
     g.font = 'bold ' + (10 * dpr) + 'px ' + getComputedStyle(document.body).fontFamily; g.fillStyle = '#ececea'; g.fillText('SW711', sx2 - 16 * dpr, sy2 + 22 * dpr);
@@ -1280,7 +1394,7 @@ function setView(id, quiet) { S.follow = id; persist(); kick(); markVbar(); if (
 // 選國家時，跟那個地方有關的人開口（2026-12-12 Robert 的設定）：台灣＝雙宇的國家；美國＝四羽姊妹和橙羽長大的地方（五個人輪流說）；
 // 日本＝子琦出生在京都，後來嫁來台灣。台詞 Claude 擬，記 Diff Loop
 var VIEW_LINE = {
-  tw: [['julian', '各位旅客，這裡是機長。下方是台灣，我的國家。', 'Ladies and gentlemen, this is your captain. Below us is Taiwan, my country.']],
+  tw: [['julian', '各位旅客，這裡是機長。下方是台灣{tw}，我的國家。', 'Ladies and gentlemen, this is your captain. Below us is Taiwan{tw}, my country.']],
   us: [['orangewing', '美國是我和四羽姊妹長大的地方。現在我在軌道上顧著 The Loop，經過這裡還是會多看一眼。', 'The US is where the four sisters and I grew up. I look after The Loop from orbit now, but I still glance down when we pass over.'],
        ['whitewing', '美國，我們長大的地方。從這個高度看，海岸線的弧度還是我最喜歡的。', 'The US, where we grew up. From up here, that coastline is still my favorite curve.'],
        ['goldwing', '美國，我長大的地方。鏡頭對準這裡的時候，我總會多拍幾張。', 'The US, where I grew up. Whenever the lens points here, I take a few extra shots.'],
@@ -1422,44 +1536,45 @@ var NOW = { rv:'0 km/h', d:'' };   // 給廣播台詞引用當下的數字
 // ---------- 跨星球航行：脫離重力井 → 曲速 → 抵達（台詞 Claude 擬，記 Diff Loop；雙宇不說話）----------
 var TRIP = {
   lsa: { zh:[
-      ['ginni', '各位旅客，星羽號即將脫離地球重力井，前往 LSA-711。請繫好安全帶，椅背豎直。'],
-      ['orangewing', '主引擎點火，脫離速度達成。重力井這段坡有點陡，抓穩了。'],
-      ['starwing', '航向鎖定 LSA-711，距離 38 光年。曲速引擎充能完成。'],
-      ['whitewing', '窗外的星星拉成線了。這個畫面，我很滿意。'],
-      ['julian', '各位旅客，這裡是機長。即將脫離曲速，約十分鐘後進入 LSA-711 軌道；兩顆恆星都在地平線上，氣流平穩。感謝搭乘星羽號。'],
-      ['ginni', '歡迎來到 LSA-711。今天天上有兩顆太陽，請記得防曬。'] ],
+      ['ginni', '各位旅客好，這裡是座艙長子琦。星羽號準備脫離地球重力井，前往 LSA-711。安全帶繫好、椅背豎直，手上的餅乾先收一下，等等會有點晃，碎屑會飄得滿艙都是。'],
+      ['orangewing', '主引擎點火，脫離速度達成。重力井這段就像騎腳踏車爬陡坡，前面最吃力，撐過去就輕鬆了，抓穩喔。'],
+      ['starwing', '航向鎖定 LSA-711，距離 38 光年。曲速引擎充能完成，泡泡也吹好了。想喝點什麼的，現在是按服務鈴的最後機會。'],
+      ['whitewing', '窗外的星星拉成線了。這個畫面我等了一整趟，誰都不准拉下遮光板。'],
+      ['julian', '各位旅客，這裡是機長。我們即將脫離曲速，約十分鐘後進入 LSA-711 軌道。今天兩顆恆星都在地平線上，氣流平穩，天氣好得不像話。謝謝大家一路陪我們飛，下船前別忘了隨身行李。'],
+      ['ginni', '歡迎來到 LSA-711。今天天上有兩顆太陽，防曬記得擦兩倍——開玩笑的，一倍就好。不過影子會有兩個，拍照很好看。'] ],
     en:[
-      ['ginni', 'Ladies and gentlemen, Starwing is about to climb out of Earth’s gravity well, bound for LSA-711. Seatbelts on, seatbacks upright.'],
-      ['orangewing', 'Main engines lit, escape velocity reached. The gravity well is a steep climb, so hold on.'],
-      ['starwing', 'Course locked on LSA-711, 38 light-years out. Warp drive fully charged.'],
-      ['whitewing', 'The stars outside are stretching into lines. I’m very happy with this shot.'],
-      ['julian', 'Ladies and gentlemen, this is your captain. We’re about to drop out of warp and should enter LSA-711 orbit in about ten minutes. Both suns are above the horizon, and the ride is smooth. Thank you for flying Starwing.'],
-      ['ginni', 'Welcome to LSA-711. Two suns in the sky today, so sunscreen is recommended.'] ] },
+      ['ginni', 'Hi everyone, this is Ginni, your cabin manager. Starwing is about to climb out of Earth’s gravity well, bound for LSA-711. Seatbelts on, seatbacks upright, and please put the cookies away for a moment. It gets a little bumpy, and crumbs float everywhere.'],
+      ['orangewing', 'Main engines lit, escape velocity reached. The gravity well is like cycling up a steep hill: the first stretch is the hardest, then it gets easy. Hold on.'],
+      ['starwing', 'Course locked on LSA-711, 38 light-years out. Warp drive charged, bubble inflated. If you’d like a drink, now’s your last chance to press the call button.'],
+      ['whitewing', 'The stars outside are stretching into lines. I waited the whole trip for this shot, so nobody touch the window shades.'],
+      ['julian', 'Ladies and gentlemen, this is your captain. We’re about to drop out of warp and should enter LSA-711 orbit in about ten minutes. Both suns are above the horizon, the ride is smooth, and the weather is almost suspiciously nice. Thanks for flying with us; don’t forget your carry-on.'],
+      ['ginni', 'Welcome to LSA-711. Two suns in the sky today, so double the sunscreen. Kidding, once is enough. But you do get two shadows, which looks great in photos.'] ] },
   earth: { zh:[
-      ['ginni', '各位旅客，星羽號即將脫離 LSA-711 的重力井，返回地球。請繫好安全帶。'],
-      ['orangewing', '雙恆星的引力比較難纏，我多給一點推力。脫離完成。'],
-      ['starwing', '航向鎖定太陽系第三行星，地球。曲速引擎充能完成。'],
-      ['goldwing', '回程這段我也拍下來了，之後剪成花絮。'],
-      ['julian', '各位旅客，這裡是機長。即將脫離曲速，約十分鐘後進入地球軌道，下方是台灣。旅途辛苦了，如果你/妳也跟我一樣是台灣人，歡迎回到溫暖的家。'],
-      ['ginni', '回到地球軌道。台北的燈還亮著。'] ],
+      ['ginni', '各位旅客好，星羽號準備脫離 LSA-711 的重力井，返回地球。安全帶繫好，伴手禮請放上方置物櫃。兩顆太陽曬過的果乾很好吃，回家記得分一點出去。'],
+      ['orangewing', '雙恆星的引力比較黏人，像出門前被拉住說「 再坐一下嘛 」。我多給一點推力……好，脫離完成。'],
+      ['starwing', '航向鎖定太陽系第三行星，地球。曲速引擎充能完成。回家的路我們很熟，想睡一下也沒關係。'],
+      ['goldwing', '♪ 哼～哼哼～ Country roads～ 回家的路上，就是要哼這首。對了，剛剛誰在窗邊比 YA，我都有拍到喔。'],
+      ['julian', '各位旅客，這裡是機長。即將脫離曲速，約十分鐘後進入地球軌道，下方是台灣。旅途辛苦了，如果你/妳也跟我一樣是台灣人{tw}，歡迎回到溫暖的家。'],
+      ['ginni', '回到地球軌道。台北的燈還亮著，宵夜應該也還買得到。想聽金羽剛剛哼的〈 Take Me Home, Country Roads 〉完整版，歡迎使用機上娛樂系統：自行前往 YouTube 搜尋經典歌曲。我們下一趟見。'] ],
     en:[
-      ['ginni', 'Ladies and gentlemen, Starwing is about to leave LSA-711’s gravity well and head back to Earth. Seatbelts on, please.'],
-      ['orangewing', 'Two suns make for a stubborn pull, so I’m adding a little thrust. We’re clear.'],
-      ['starwing', 'Course locked on the third planet of the Sun: Earth. Warp drive fully charged.'],
-      ['goldwing', 'I filmed the trip back too. It’ll make a nice behind-the-scenes reel.'],
-      ['julian', 'Ladies and gentlemen, this is your captain. We’re about to drop out of warp and should enter Earth orbit in about ten minutes, with Taiwan below us. If you’re from Taiwan like me, welcome home.'],
-      ['ginni', 'Back in Earth orbit. The lights of Taipei are still on.'] ] }
+      ['ginni', 'Hi everyone, Starwing is about to leave LSA-711’s gravity well and head back to Earth. Seatbelts on, and souvenirs in the overhead bins, please. The dried fruit cured under two suns is delicious; save some to share at home.'],
+      ['orangewing', 'Two suns make for a clingy pull, like someone saying “stay a little longer” as you head out the door. Adding a bit of thrust… okay, we’re clear.'],
+      ['starwing', 'Course locked on the third planet of the Sun: Earth. Warp drive charged. We know the way home well, so feel free to take a nap.'],
+      ['goldwing', '♪ Hmm-hmm, country roads… On the way home, you just have to hum this one. Oh, and whoever was making peace signs at the window: yes, I got you.'],
+      ['julian', 'Ladies and gentlemen, this is your captain. We’re about to drop out of warp and should enter Earth orbit in about ten minutes, with Taiwan below us. If you’re from Taiwan{tw} like me, welcome home.'],
+      ['ginni', 'Back in Earth orbit. The lights of Taipei are still on, so late-night snacks should still be open. For the full “Take Me Home, Country Roads” that Goldwing was humming, feel free to use our in-flight entertainment system: just search YouTube for the classics. See you on the next trip.'] ] }
 };
 var STAGE = { zh:['登艦廣播', '脫離重力井', '曲速充能', 'WARP · 曲速航行', '機長廣播', '抵達'], en:['BOARDING', 'ESCAPING THE GRAVITY WELL', 'WARP CHARGE', 'WARP', 'CAPTAIN', 'ARRIVAL'] };
-// 時間軸（毫秒）：每一段換一句台詞。第 4 段是機長抵達前的廣播（2026-12-12 Robert：「即將抵達星球時，機長總要出來講講話」），給 3.4 秒讀
+// 時間軸（毫秒）：每一段換一句台詞。第 4 段是機長抵達前的廣播（2026-12-12 Robert：「即將抵達星球時，機長總要出來講講話」）
 // 回地球那句機長廣播（「 下方是台灣……歡迎回到溫暖的家 」）比較長，多給 1.5 秒（2026-12-13 Robert：「讓使用者有機會可以好好看清楚」）
-var PH0 = [0, 1800, 4200, 5600, 8600, 12000, 14200], PH = PH0.slice();
+// 2026-12-13 Robert：「對話都家常一些（+3～5 秒），讓對話可以好好被看完」→ 台詞拉長，每一句多給約 4 秒；抵達後停留也從 2.5 秒加到 5.5 秒
+var PH0 = [0, 6000, 12000, 17000, 23500, 31000, 33500], PH = PH0.slice(), FX_STAY = 5500;
 function phFor(to) { return PH0.map(function (v, i) { return to === 'earth' && i >= 5 ? v + 1500 : v; }); }
 var ARRIVE = 5;   // TRIP 裡「抵達」那一句的位置
 var FX = { on:false, t0:0, to:'', snap:null, streaks:null };
 function fxSay(k) {
   var L = TRIP[FX.to][S.lang][k], c = CREW.filter(function (x) { return x.id === L[0]; })[0];
-  $('fx-av').src = AV[c.av] || ''; $('fx-who').textContent = c[S.lang][0] + '｜' + c[S.lang][1].split(' · ')[0]; $('fx-txt').textContent = L[1];
+  $('fx-av').src = AV[c.av] || ''; $('fx-who').textContent = c[S.lang][0] + '｜' + c[S.lang][1].split(' · ')[0]; sayText($('fx-txt'), L[1]);
   $('fx-stage').textContent = 'SW711 · ' + STAGE[S.lang][k];
   speak(L[0], L[1]);
 }
@@ -1543,8 +1658,9 @@ function fxFrame() {
     shipGlyph(g, cx - m * .25 * a, cy + m * .28 * (1 - a) - m * .1, m * .035, -Math.PI / 4 + .3, acc);
     if (a < .35) { g.fillStyle = 'rgba(255,255,255,' + (1 - a / .35) + ')'; g.fillRect(0, 0, w, h); }
   }
-  // 新星球放大到定位後停留 2.5 秒，讓讀者看清楚到了哪裡，再自動切回主畫面（2026-12-12 Robert）
-  if (t >= PH[6] + 2500) { fxEnd(); return; }
+  // 新星球放大到定位後停留 FX_STAY 毫秒，讓讀者看清楚到了哪裡，再自動切回主畫面（2026-12-12 Robert）
+  // 回地球那句抵達台詞多了機上娛樂系統的推薦（2026-12-13 Robert），再多停 2 秒
+  if (t >= PH[6] + FX_STAY + (FX.to === 'earth' ? 2000 : 0)) { fxEnd(); return; }
   requestAnimationFrame(fxFrame);
 }
 function switchWorld(to) {
@@ -1617,7 +1733,7 @@ document.querySelector('.tg').addEventListener('click', function (e) {
   if (b.dataset.world && b.dataset.world !== S.world) {
     switchWorld(b.dataset.world); speak('ginni', WORLD_LINE[S.lang][S.world]);
   } else if (b.dataset.mode && b.dataset.mode !== S.mode) { S.mode = b.dataset.mode; persist(); apply(); line('mode'); }
-  else if (b.dataset.lang && b.dataset.lang !== S.lang) { S.lang = b.dataset.lang; persist(); apply(); line(C.status === 'idle' ? 'idle' : C.status === 'done' ? 'done' : C.status === 'pause' ? 'pause' : 'start'); }
+  else if (b.dataset.lang && b.dataset.lang !== S.lang) { S.lang = b.dataset.lang; persist(); apply(); if (BR.on) brkLine(); else line(C.status === 'idle' ? 'idle' : C.status === 'done' ? 'done' : C.status === 'pause' ? 'pause' : 'start'); }
 });
 $('spd').addEventListener('input', function () { ts(Date.now()); SIM = S.spd = +this.value; $('spdv').textContent = '×' + SIM; $('simx').textContent = 'SIM ×' + SIM; persist(); kick(); tip('speed'); });
 $('theme').onclick = function () {
@@ -1628,18 +1744,29 @@ $('theme').onclick = function () {
 $('snd').onclick = function () { S.sound = !S.sound; persist(); apply(); if (S.sound) { unlockAudio(); chime(); } };
 document.addEventListener('fullscreenchange', function () {
   document.documentElement.classList.toggle('full', !!document.fullscreenElement);
-  G.baseKey = ''; kick();
+  G.baseKey = ''; kick(); fitBig();
 });
 $('fs').onclick = function () { var d = document; if (d.fullscreenElement) d.exitFullscreen(); else if (d.documentElement.requestFullscreen) d.documentElement.requestFullscreen(); };
 if (location.protocol === 'file:') $('dl').hidden = true;   // 已經是下載回來的檔案，就不用再下載一次
+// 按下載時子琦提醒一句註明出處（2026-12-13 Robert：「尤其當下載的時候」）；檔案最上面和頁尾也都寫著
+$('dl').addEventListener('click', function () { speak('ginni', T().dlSay); });
 $('go').onclick = go; $('reset').onclick = reset;
-[].forEach.call(document.querySelectorAll('.chip'), function (b) { b.onclick = function () { setMins(+b.dataset.min); }; });
+[].forEach.call(document.querySelectorAll('.chip[data-min]'), function (b) { b.onclick = function () { setMins(+b.dataset.min); }; });
+// 番茄鐘開關：開＝固定 25 分、從第 1 段開始；關＝回到讀者原本選的分鐘數。倒數進行中不能切（按鈕會停用）
+$('pomo').onclick = function () {
+  if (C.status === 'run' || C.status === 'pause') return;
+  S.pomo = !S.pomo; persist(); BR.on = false; PO.n = 0; clearTimeout(C.dockT);
+  if (S.pomo) { C.status = 'idle'; C.total = C.remain = POMO.focus; C.half = C.last5 = C.acc = C.appr = false; renderTimer(); }
+  else setMins(S.mins);
+  line(S.pomo ? 'pomoOn' : 'pomoOff');
+};
 $('mins').addEventListener('change', function () { setMins(+this.value); });
 document.addEventListener('keydown', function (e) {
   if (e.code === 'Space' && !/^(INPUT|BUTTON|TEXTAREA|SELECT|A)$/.test(e.target.tagName)) { e.preventDefault(); go(); }
 });
 if (S.world === 'lsa') { tex(); fixSpots(); var s1 = SPOTS.lsa[0]; G.lat0 = s1.lat; G.lon0 = s1.lon; }
 $('mins').value = S.mins;
+if (S.pomo) C.total = C.remain = POMO.focus;   // 上次開著番茄鐘：這次打開頁面照樣是 25 分、從第 1 段開始
 apply(true); clocks();
 })();
 </script>
