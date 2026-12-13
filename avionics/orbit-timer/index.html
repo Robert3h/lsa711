@@ -808,7 +808,8 @@ var TEX = {};   // world → { cv: 畫好的貼圖 canvas, px: Uint8ClampedArray
 function earthTex() {
   var cv = document.createElement('canvas'); cv.width = TW; cv.height = TH; var g = cv.getContext('2d');
   g.fillStyle = '#0f2233'; g.fillRect(0, 0, TW, TH);
-  g.fillStyle = '#2b4256'; g.strokeStyle = '#5d7d96'; g.lineWidth = 1;
+  // 陸地調亮一階（2026-12-13 Robert：「非洲好像在球體上不見了」：其實在夜晚那一側，陸地和海洋太接近才看不出來）
+  g.fillStyle = '#3d5f78'; g.strokeStyle = '#86a9c2'; g.lineWidth = 1.2;
   (LAND || []).forEach(function (poly) {
     g.beginPath(); poly.forEach(function (p, i) { var x = (p[0] + 180) / 360 * TW, y = (90 - p[1]) / 180 * TH; i ? g.lineTo(x, y) : g.moveTo(x, y); });
     g.closePath(); g.fill(); g.stroke();
@@ -974,7 +975,8 @@ function toView(lat, lon) {
 }
 function renderBase(now) {
   // 球面本體（逐點取樣貼圖＋光照）只在轉動、換星球或每 10 秒重畫；衛星每一格另外疊上去
-  var w = G.cv.width, R = w * .4, N = Math.max(140, Math.min(560, Math.round(R * 2 * .95)));
+  // 解析度和畫面一比一（2026-12-13 Robert：減少鋸齒），上限 900 免得轉動時卡
+  var w = G.cv.width, R = w * .4, N = Math.max(140, Math.min(900, Math.round(R * 2)));
   var key = [S.world, (Math.round(G.lat0 * 2) / 2).toFixed(1), (Math.round(G.lon0 * 2) / 2).toFixed(1), w, S.world === 'earth' ? Math.floor(now / 10000) : Math.floor(ts(now) / 8 / 3)].join('|');
   if (key === G.baseKey) return; G.baseKey = key;
   if (!G.base) G.base = document.createElement('canvas');
@@ -986,19 +988,48 @@ function renderBase(now) {
     var y = 1 - 2 * (py + .5) / N;
     for (var pxl = 0; pxl < N; pxl++) {
       var x = 2 * (pxl + .5) / N - 1, rr = x * x + y * y, q = (py * N + pxl) * 4;
-      if (rr > 1) { d[q + 3] = 0; continue; }
+      if (rr > 1 + 4 / N) { d[q + 3] = 0; continue; }
+      var edge = Math.max(0, Math.min(1, (1 - Math.sqrt(rr)) * N / 2 + .5));   // 球的邊緣半透明一像素，圓周不再一格一格
+      if (rr > 1) { x /= Math.sqrt(rr); y /= Math.sqrt(rr); rr = 1; }
       var z = Math.sqrt(1 - rr), y1 = y * cb + z * sb, z1 = -y * sb + z * cb;
       var X = x * cl + z1 * sl, Z = -x * sl + z1 * cl;
       var lat = Math.asin(Math.max(-1, Math.min(1, y1))), lon = Math.atan2(X, Z);
-      var ti = Math.min(TW - 1, Math.floor((lon / (2 * Math.PI) + .5) * TW)), tj = Math.min(TH - 1, Math.floor((.5 - lat / Math.PI) * TH)), k = (tj * TW + ti) * 4;
-      var lit = .16;
+      // 貼圖用雙線性取樣（四個相鄰像素按距離混合），海岸線不再是鋸齒
+      var fu = (lon / (2 * Math.PI) + .5) * TW - .5, fv = (.5 - lat / Math.PI) * TH - .5, i0 = Math.floor(fu), j0 = Math.max(0, Math.min(TH - 2, Math.floor(fv))), au = fu - i0, av = Math.max(0, Math.min(1, fv - j0));
+      var i1 = ((i0 + 1) % TW + TW) % TW; i0 = (i0 % TW + TW) % TW;
+      var k00 = (j0 * TW + i0) * 4, k10 = (j0 * TW + i1) * 4, k01 = ((j0 + 1) * TW + i0) * 4, k11 = ((j0 + 1) * TW + i1) * 4;
+      var w00 = (1 - au) * (1 - av), w10 = au * (1 - av), w01 = (1 - au) * av, w11 = au * av;
+      var c0 = px[k00] * w00 + px[k10] * w10 + px[k01] * w01 + px[k11] * w11, c1 = px[k00 + 1] * w00 + px[k10 + 1] * w10 + px[k01 + 1] * w01 + px[k11 + 1] * w11, c2 = px[k00 + 2] * w00 + px[k10 + 2] * w10 + px[k01 + 2] * w01 + px[k11 + 2] * w11;
+      var lit = S.world === 'earth' ? .26 : .16;   // 地球夜晚那一側也看得出大陸
       for (var s = 0; s < L.length; s++) lit += Math.max(0, X * L[s].v[0] + y1 * L[s].v[1] + Z * L[s].v[2]) * L[s].w * .95;
       lit = Math.min(1.15, lit);
       var rim = Math.pow(1 - z, 3) * 110;
-      d[q] = px[k] * lit + rim * .3; d[q + 1] = px[k + 1] * lit + rim * .55; d[q + 2] = px[k + 2] * lit + rim; d[q + 3] = 255;
+      d[q] = c0 * lit + rim * .3; d[q + 1] = c1 * lit + rim * .55; d[q + 2] = c2 * lit + rim; d[q + 3] = 255 * edge;
     }
   }
   g.putImageData(im, 0, 0);
+}
+// 地球上的洲名和海洋名（2026-12-13 Robert：「標註上大致的洲別跟海洋名稱，應該會更逼真」）：
+//   位置是大致的中心，不是精確地理；靠近球邊的字淡出，背面不畫。LSA-711 的地名還沒設定，先不標
+var GEO = [
+  ['亞洲', 'ASIA', 47, 92, 0], ['歐洲', 'EUROPE', 53, 18, 0], ['非洲', 'AFRICA', 5, 20, 0], ['北美洲', 'NORTH AMERICA', 46, -102, 0],
+  ['南美洲', 'SOUTH AMERICA', -14, -59, 0], ['大洋洲', 'OCEANIA', -25, 134, 0],
+  ['太平洋', 'PACIFIC OCEAN', 8, -150, 1], ['太平洋', 'PACIFIC OCEAN', 25, 165, 1], ['大西洋', 'ATLANTIC OCEAN', 22, -42, 1], ['大西洋', 'ATLANTIC OCEAN', -25, -15, 1],
+  ['印度洋', 'INDIAN OCEAN', -22, 78, 1], ['北冰洋', 'ARCTIC OCEAN', 82, -30, 1], ['南冰洋', 'SOUTHERN OCEAN', -62, 40, 1]
+];
+function drawGeo(g, cx, cy, R, dpr) {
+  if (S.world !== 'earth') return;
+  var ff = getComputedStyle(document.body).fontFamily;
+  g.save(); g.textAlign = 'center'; g.textBaseline = 'middle';
+  GEO.forEach(function (e) {
+    var v = toView(e[2], e[3]); if (v[2] < .25) return;
+    var a = Math.min(1, (v[2] - .25) / .3);
+    g.globalAlpha = a * (e[4] ? .55 : .7);
+    g.font = (e[4] ? 'italic ' : '600 ') + (10.5 * dpr) + 'px ' + ff;
+    g.fillStyle = e[4] ? '#9fc3e0' : '#e8edf2';
+    g.fillText(S.lang === 'zh' ? e[0] : e[1], cx + v[0] * R, cy - v[1] * R);
+  });
+  g.restore();
 }
 function label(g, text, x, y, w, dx) {   // 字放不下時改寫在點的左邊，不被畫面邊緣切掉
   var tw = g.measureText(text).width; g.fillText(text, x + dx + tw > w - 4 ? x - dx - tw : x + dx, y);
@@ -1106,6 +1137,7 @@ function drawGlobe(now) {
     g.fillStyle = gr; g.beginPath(); g.arc(sx, sy, R * .35, 0, 7); g.fill();
   });
   g.imageSmoothingEnabled = true; g.drawImage(G.base, cx - R, cy - R, R * 2, R * 2);
+  drawGeo(g, cx, cy, R, dpr);
   // 護盾（防衛艦）：一圈隨充能變亮的光罩；客機：細細的進度弧
   if (S.mode === 'defense') {
     g.beginPath(); g.arc(cx, cy, R * 1.1, 0, 7); g.strokeStyle = 'rgba(111,211,227,' + (.08 + p * .35) + ')'; g.lineWidth = R * .05 * (.4 + p); g.stroke();
