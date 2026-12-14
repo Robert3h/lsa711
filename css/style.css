@@ -885,6 +885,9 @@ button.btn.primary { background: var(--accent); }
 .gal-open img { width: 100%; height: auto; filter: brightness(.9); transition: filter .3s ease, transform .4s ease; }
 .gal-open:hover img, .gal-open:focus-visible img { filter: brightness(1.05); transform: scale(1.03); }
 .gal-item figcaption { color: var(--muted); font-size: 0.85rem; margin-top: 6px; }
+/* 劇照的推薦閱讀：圖說下一行，橘色連結，點選範圍至少 24px 高 */
+.gal-read { display: inline-block; min-height: 24px; line-height: 24px; margin-top: 2px; color: var(--accent); }
+.gal-read:hover, .gal-read:focus-visible { text-decoration: underline; }
 
 /* 短片：按了才播放，不自動播放 */
 .clips-title { font-size: 1.05rem; margin: 32px 0 4px; }

@@ -143,6 +143,7 @@ button { cursor:pointer; }
 .talk .who { font-size:.75rem; color:var(--muted); display:block; }
 .flag-in { display:inline-block; width:21px; height:14px; vertical-align:-2px; margin:0 3px; border-radius:2px; }   /* 台詞裡的小國旗，和字差不多高 */
 .talk p { margin:2px 0 0; font-size:.95rem; }
+.talk .go-voy { white-space:nowrap; font-weight:600; display:inline-block; padding:2px 0; }   /* 長休息暗示 38 光年的連結：整段不拆行，點選範圍高一點 */
 
 /* 星球與地面軌跡 */
 .p-globe, .p-map { position:relative; }
@@ -724,7 +725,7 @@ function endBreak() {
   clearTimeout(C.dockT); C.status = 'idle'; C.total = C.remain = POMO.focus; C.half = C.last5 = C.acc = C.appr = false;
   line(wasLong ? 'brkEndLong' : 'brkEnd'); chime(); renderTimer();
 }
-function brkLine() { line(BR.long ? 'brkLong' : 'brk', { n:PO.n }); }
+function brkLine() { line(BR.long ? 'brkLong' : 'brk', { n:PO.n }); if (BR.long) voyageHint(); }
 // 滿版時倒數框只佔畫面約四分之一寬，用 vw 算的字級還是會撐出框外；量一下，放不下就等比縮到剛好
 function fitBig() {
   var b = $('cd').parentNode; b.style.fontSize = '';
@@ -1861,6 +1862,31 @@ function legTalk() {
     if (legDone || C.status !== 'run' || !S.pomo || S.mode !== 'liner') return;
     if (Date.now() - lastSay < 9000) { legTalk(); return; }
     legDone = true; speak('julian', fmt(LEG_TALK[S.lang], { k: PO.n + 1 }));
+  }, 2000);
+}
+// 長休息時暗示小遊戲 05「 38 光年航程 」和飛完才出現的戰艦模式（2026-12-14 Robert：「 只在長休息暗示 」，選子琦 A、橙羽 B）：
+//   飛滿四段才講，當成過關獎勵；專注和 5 分鐘短休息都不講，免得變成分心。38 光年本來就從 The Loop 出發，所以說成「 登機門旁的模擬器 」。
+//   不講怎麼解鎖，留給讀者自己發現。連結另開新分頁，計時器照樣倒數；每次打開頁面只講一次。
+//   下載回去的計時器（不在 avionics/orbit-timer/ 底下）沒有網站的其他頁，改連線上網址；本機預覽（file:）要連到 index.html。38 光年只有中文版，英文台詞的連結標明。
+var VOYAGE = {
+  liner:  { who:'ginni', zh:'偷偷告訴您，The Loop 登機門旁邊有一台飛行模擬器，可以開星羽號飛 38 光年，沿路收到的訊號都是真的傳訊。聽說飛完一趟，星羽號會多出一個說明書上沒寫的模式……我什麼都沒說喔。',
+            en:'Psst. There’s a flight simulator by the gate at The Loop. Fly the Starwing 38 light-years, and every signal you pick up is a real transmission. Word is, after one full run the ship unlocks a mode that isn’t in the manual… You didn’t hear it from me.' },
+  defense:{ who:'orangewing', zh:'聽說星羽號不只會載客。想知道是真是假，自己去 38 光年飛一趟。',
+            en:'Word is, the Starwing doesn’t just carry passengers. Want to know if it’s true? Go fly the 38 light-years yourself.' },
+  go: { zh:'去飛 38 光年 ↗', en:'Fly 38 light-years ↗ (in Chinese)' }
+};
+var voyDone = false, voyT = 0;
+function voyageHint() {
+  clearTimeout(voyT);
+  if (voyDone || !BR.on || !BR.long) return;
+  voyT = setTimeout(function () {
+    if (voyDone || !BR.on || !BR.long) return;
+    if (Date.now() - lastSay < 9000) { voyageHint(); return; }   // 長休息那句還在講，晚一點再說
+    var V = VOYAGE[S.mode]; voyDone = true; speak(V.who, V[S.lang]);
+    var a = document.createElement('a');
+    a.className = 'go-voy'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = VOYAGE.go[S.lang];
+    a.href = /\/avionics\/orbit-timer\//.test(location.pathname) ? '../../lsa/lab/voyage/' + (location.protocol === 'file:' ? 'index.html' : '') : 'https://robert3h.github.io/lsa711/lsa/lab/voyage/';
+    $('ttxt').appendChild(document.createTextNode(' ')); $('ttxt').appendChild(a);
   }, 2000);
 }
 function tomatoJoke() {
