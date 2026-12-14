@@ -82,7 +82,26 @@ button { cursor:pointer; }
 .p-timer { display:flex; flex-direction:column; gap:14px; }
 .status { display:flex; align-items:center; gap:10px; font-size:.875rem; color:var(--muted); }
 .status .pill { font-family:var(--mono); font-size:.75rem; padding:3px 10px; border-radius:999px; border:1px solid var(--accent); color:var(--accent); }
-.status .pomon { margin-left:auto; letter-spacing:.12em; color:var(--accent); white-space:nowrap; }   /* 番茄鐘：這一輪飛完幾段（●＝完成） */
+/* 番茄鐘航程框（2026-12-14 Robert：「 番茄鐘的圖示也做得大一點跟明顯，解說的時候，或許可以學習維修日誌那樣框起來 」）：
+   原本只有狀態列旁一排小 ○○○○，倒數時看不出「 飛完會休息 」「 現在第幾段 」。改成和維修日誌卡片同一種框：上面一行代號，
+   下面一列四顆大圓（飛完的變番茄），再一行一行寫規則，最後一行「 下一步 」跟著狀態變。 */
+#pomo .tmt { font-size:1.35rem; line-height:1; vertical-align:-3px; }
+#pomo[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:var(--accent-ink); font-weight:700; }
+#pomo[aria-pressed="true"]:disabled { opacity:1; }   /* 倒數中不能切換，但要看得出番茄鐘開著 */
+.pcard { border:1px solid var(--accent); border-radius:6px; background:var(--panel2); padding:12px 16px 14px; }
+.pcard[hidden] { display:none; }
+.pc-top { display:flex; justify-content:space-between; gap:10px; font-family:var(--mono); font-size:.75rem; letter-spacing:.1em; color:var(--muted); }
+.pc-top b { color:var(--accent); font-weight:600; letter-spacing:.04em; }
+.pc-dots { display:flex; gap:10px; list-style:none; margin:10px 0 12px; padding:0; }
+.pc-dots li { width:42px; height:42px; border-radius:50%; border:2px dashed var(--rule); display:grid; place-items:center; font-family:var(--mono); font-size:.875rem; color:var(--muted); }
+.pc-dots li.now { border:2px solid var(--accent); color:var(--accent); font-weight:700; }
+.pc-dots li.done { border:2px solid var(--accent); font-size:1.5rem; }
+.pc-dl { display:grid; grid-template-columns:auto 1fr; gap:5px 14px; margin:0; font-size:.875rem; line-height:1.5; }
+.pc-dl dt { font-family:var(--mono); font-size:.75rem; color:var(--muted); padding-top:2px; }
+.pc-dl dd { margin:0; }
+.pc-dl .pc-next { color:var(--accent); font-weight:700; }
+:root.full .pc-dl dt:nth-of-type(-n+3), :root.full .pc-dl dd:nth-of-type(-n+3) { display:none; }   /* 滿版空間小：規則收起來，只留四顆圓和「 下一步 」 */
+:root.full .pc-dots { margin:6px 0 8px; }
 .big { font-family:var(--mono); font-size:clamp(3.2rem, 11vw, 6rem); line-height:1; letter-spacing:.02em; color:var(--ink); display:flex; align-items:baseline; gap:.15em; }
 .big .tm { color:var(--accent); font-size:.38em; }
 .big.hr { font-size:clamp(2.4rem, 9vw, 4.2rem); }
@@ -270,7 +289,7 @@ canvas { display:block; width:100%; }
   <main class="grid">
     <section class="panel p-timer" aria-labelledby="h-timer">
       <h2 id="h-timer"><span data-t="hTimer">專注倒數</span><span class="log" id="leg">SW711 · T-MINUS</span></h2>
-      <div class="status"><span class="pill" id="pill">STANDBY</span><span id="stxt">待命</span><span class="log pomon" id="pomon"></span></div>
+      <div class="status"><span class="pill" id="pill">STANDBY</span><span id="stxt">待命</span></div>
       <div class="big" role="timer" aria-live="off"><span class="tm">T-</span><span id="cd">25:00</span></div>
       <div class="bar" aria-hidden="true"><i id="bar"></i></div>
       <div class="barlab"><span id="plab">對接進度</span><span id="ppct" class="log">0%</span></div>
@@ -280,10 +299,15 @@ canvas { display:block; width:100%; }
       <div class="row" role="group" data-t-aria="presetG" aria-label="時間">
         <button type="button" class="chip" data-min="1">1′</button><button type="button" class="chip" data-min="5">5′</button><button type="button" class="chip" data-min="15">15′</button>
         <button type="button" class="chip" data-min="25">25′</button><button type="button" class="chip" data-min="45">45′</button>
-        <button type="button" class="chip" data-min="60">60′</button><button type="button" class="chip" id="pomo" aria-pressed="false">🍅 <span data-t="pomo">番茄鐘</span></button>
+        <button type="button" class="chip" data-min="60">60′</button><button type="button" class="chip" id="pomo" aria-pressed="false"><span class="tmt" aria-hidden="true">🍅</span> <span data-t="pomo">番茄鐘</span></button>
         <label class="mins"><span data-t="custom">自訂</span><input id="mins" type="number" min="1" max="180" step="1" inputmode="numeric"><span data-t="min">分</span></label>
       </div>
       <div class="row"><button type="button" class="go" id="go">出發</button><button type="button" class="ghost" id="reset" data-t="reset">重設</button></div>
+      <section class="pcard" id="pcard" hidden aria-label="番茄鐘航程">
+        <div class="pc-top"><span>POMODORO · FLIGHT PLAN</span><b id="pcleg"></b></div>
+        <ol class="pc-dots" id="pcdots" aria-hidden="true"></ol>
+        <dl class="pc-dl" id="pcdl"></dl>
+      </section>
       <div class="mu" role="group" data-t-aria="muH" aria-label="機上音樂">
         <div class="mu-now"><span class="mu-h log" data-t="muH">機上音樂</span><b id="mutitle"></b><span class="log" id="muno"></span></div>
         <div class="mu-ctl">
@@ -386,6 +410,13 @@ var TX = {
     muH:'機上音樂', muPlay:'播放', muPause:'暫停', muPrev:'上一首', muNext:'下一首', muModeL:'播放方式', vol:'音量', muMode:{ seq:'順序播放', shuf:'隨機播放', one:'單曲循環' },
     cr:'歡迎下載回去修改、分享給朋友；轉載或改作時，還請註明出處，不可用於商業用途，謝謝。',
     dlSay:'下載好了！歡迎帶回去改成您喜歡的樣子；轉載或改作的時候，還請註明出處，也請不要拿去賣喔。出處和授權寫在頁尾，也寫在檔案最上面。',
+    pcRows:{ liner:[['專注','25 分鐘飛一個航段，追上 The Loop'],['休息','過站加油 5 分鐘'],['長休息','飛滿四個航段，機組輪休 15 分鐘']],
+             defense:[['專注','充能 25 分鐘，守一段'],['休息','護盾冷卻 5 分鐘'],['長休息','守滿四段，休息 15 分鐘']] },
+    pcNextL:'下一步', pcLeg:'第 {k}／4 段', pcLegBrk:'已完成 {n}／4 段', pcA:'番茄鐘航程',
+    pcRun:{ liner:'這段飛完，到 The Loop 加油休息 5 分鐘', defense:'這段守完，護盾冷卻休息 5 分鐘' },
+    pcRunLast:{ liner:'這段飛完，就是 15 分鐘長休息', defense:'這段守完，就是 15 分鐘長休息' },
+    pcIdle0:'按「 {go} 」開始第 1 段', pcIdle:'按「 {go} 」開始第 {k} 段',
+    pcBrk:'休息到 {t}，再按「 {go} 」開始第 {k} 段', pcBrkLong:'長休息到 {t}，之後新的一輪從第 1 段開始',
     pomo:'番茄鐘', pomoA:'番茄鐘：這一輪完成 {n} 段，共 4 段', brkSkip:'結束休息', pomoToday:' · 🍅 {p} 顆',
     brkLab:{ liner:'加油進度', defense:'護盾冷卻' },
     brkSt:{ liner:{ s:'停靠 The Loop 加油中，休息 5 分鐘', l:'長休息 15 分鐘，可以下機走走' }, defense:{ s:'護盾冷卻中，休息 5 分鐘', l:'長休息 15 分鐘，防線交給攔截網' } } },
@@ -405,6 +436,13 @@ var TX = {
     muH:'In-flight audio', muPlay:'Play', muPause:'Pause', muPrev:'Previous', muNext:'Next', muModeL:'Play order', vol:'Volume', muMode:{ seq:'In order', shuf:'Shuffle', one:'Repeat one' },
     cr:'You’re welcome to download, modify and share this timer. Please credit the source, and no commercial use. Thank you.',
     dlSay:'Download on its way! Feel free to make it your own. If you repost or adapt it, please credit the source, and please don’t sell it. Thanks! The credit and license are in the footer and at the top of the file.',
+    pcRows:{ liner:[['Focus','Fly a 25-minute leg to The Loop'],['Break','A 5-minute turnaround to refuel'],['Long break','After four legs, 15 minutes of crew rest']],
+             defense:[['Focus','Charge for 25 minutes per watch'],['Break','5-minute shield cooldown'],['Long break','After four watches, 15 minutes']] },
+    pcNextL:'Next', pcLeg:'Leg {k} of 4', pcLegBrk:'{n} of 4 done', pcA:'Pomodoro flight plan',
+    pcRun:{ liner:'After this leg: refuel at The Loop for 5 minutes', defense:'After this watch: a 5-minute shield cooldown' },
+    pcRunLast:{ liner:'After this leg: a 15-minute long break', defense:'After this watch: a 15-minute long break' },
+    pcIdle0:'Press “{go}” to start leg 1', pcIdle:'Press “{go}” to start leg {k}',
+    pcBrk:'Break until {t}, then press “{go}” for leg {k}', pcBrkLong:'Long break until {t}; then a new round starts at leg 1',
     pomo:'Pomodoro', pomoA:'Pomodoro: {n} of 4 legs done this round', brkSkip:'End break', pomoToday:' · 🍅 {p}',
     brkLab:{ liner:'Refueling', defense:'Shield cooldown' },
     brkSt:{ liner:{ s:'Refueling at The Loop: 5-minute break', l:'Long break, 15 minutes: stretch your legs' }, defense:{ s:'Shield cooling down: 5-minute break', l:'Long break, 15 minutes: the net holds the line' } } }
@@ -448,7 +486,7 @@ var LINES = {
       brk:'第 {n} 段完成，燃料充填中。接下來 5 分鐘是您的：喝口水、伸個懶腰、看看窗外遠一點的地方。手機？加油站不賣那個。',
       brkLong:'四段全部飛完，辛苦了！接下來 15 分鐘長休息，可以下機走走。The Loop 的甜點櫃我替您看過了，很可以。',
       brk1:'休息剩最後一分鐘。請慢慢回座，先想好下一件事就行，不用急著拿起來。',
-      brkEnd:'加油完成，各位旅客請回座。下一段準備好了，您按「 出發 」我們就走。',
+      brkEnd:'過站完成，各位旅客請回座。下一個航班準備好了，您按「 出發 」我們就走。',
       brkEndLong:'長休息結束，新的一輪從第 1 段開始。準備好了再按「 出發 」。' },
     en:{
       idle:'Ladies and gentlemen, you decide how long this leg is. Pick a time, press Depart, and Starwing is on its way.',
@@ -467,7 +505,7 @@ var LINES = {
       brk:'Leg {n} complete, refueling now. The next 5 minutes are yours: drink some water, stretch, look at something far out the window. Your phone? The fuel station doesn’t sell that.',
       brkLong:'All four legs done. Well flown! Enjoy a 15-minute long break; feel free to stretch your legs off the ship. I checked The Loop’s dessert case for you. It’s good.',
       brk1:'One minute of break left. Make your way back to your seat. Just decide what’s next; no need to pick it up yet.',
-      brkEnd:'Refueling complete. Please return to your seats. The next leg is ready; press “Depart” and we’re off.',
+      brkEnd:'Turnaround complete. Please return to your seats. The next flight is ready; press “Depart” and we’re off.',
       brkEndLong:'Long break over. A new round starts from leg 1. Press “Depart” when you’re ready.' } },
   defense: { who:'orangewing', zh:{
       idle:'防衛艦待命。設定充能時間、按啟動，四羽姊妹的衛星就會開始織網。',
@@ -626,15 +664,58 @@ function renderTimer() {
   });
   $('mins').disabled = busy || S.pomo;
   $('pomo').setAttribute('aria-pressed', String(S.pomo)); $('pomo').disabled = busy;
-  var dots = ''; for (var i = 0; i < POMO.legs; i++) dots += i < PO.n ? '●' : '○';
-  $('pomon').textContent = S.pomo ? '🍅 ' + dots : ''; $('pomon').setAttribute('aria-label', S.pomo ? fmt(t.pomoA, { n:PO.n }) : '');
+  renderPomo(t);
   if (BR.on) {   // 休息中：大數字、進度條、狀態都換成休息的倒數
     var bp = 1 - brkLeft() / BR.total;
     $('bar').style.width = (bp * 100).toFixed(1) + '%'; $('ppct').textContent = Math.floor(bp * 100) + '%';
     $('plab').textContent = t.brkLab[S.mode]; $('pill').textContent = PILL[S.mode].brk;
     $('stxt').textContent = t.brkSt[S.mode][BR.long ? 'l' : 's']; $('go').textContent = t.brkSkip;
   }
+  saveRun();
   document.title = (BR.on ? '☕ ' + hms(ceil(brkLeft())) + ' · ' : C.status === 'run' ? 'T-' + hms(ceil(C.remain)) + ' · ' : C.status === 'done' ? '✓ ' : '') + t.title + '｜' + (S.lang === 'zh' ? '星羽號航電艙' : 'Starwing avionics');
+}
+// 番茄鐘航程框：四顆圓（飛完的變番茄）＋規則＋「 下一步 」。renderTimer 每 0.2 秒呼叫一次，內容沒變就不重畫
+var pcLast = '';
+function renderPomo(t) {
+  $('pcard').hidden = !S.pomo; if (!S.pomo) { pcLast = ''; return; }
+  var md = S.mode, k = Math.min(POMO.legs, PO.n + 1), go = t.go[md], busy = C.status === 'run' || C.status === 'pause', next, i, dots = '';
+  for (i = 1; i <= POMO.legs; i++) dots += '<li class="' + (i <= PO.n ? 'done' : !BR.on && i === k ? 'now' : '') + '">' + (i <= PO.n ? '🍅' : i) + '</li>';
+  if (BR.on) {
+    var d = new Date(BR.endAt), hm = (d.getHours() < 10 ? '0' : '') + d.getHours() + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes();
+    next = BR.long ? fmt(t.pcBrkLong, { t:hm }) : fmt(t.pcBrk, { t:hm, go:go, k:k });
+  } else if (busy) next = (k >= POMO.legs ? t.pcRunLast : t.pcRun)[md];
+  else next = fmt(PO.n ? t.pcIdle : t.pcIdle0, { go:go, k:k });
+  var leg = BR.on ? fmt(t.pcLegBrk, { n:PO.n }) : fmt(t.pcLeg, { k:k });
+  var dl = t.pcRows[md].map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '<dt>' + t.pcNextL + '</dt><dd class="pc-next">' + next + '</dd>';
+  var key = dots + leg + dl; if (key === pcLast) return; pcLast = key;
+  $('pcdots').innerHTML = dots; $('pcleg').textContent = leg; $('pcdl').innerHTML = dl; $('pcard').setAttribute('aria-label', t.pcA);
+}
+// 重新整理、關掉分頁再回來，接著飛（2026-12-14 Robert：「 A 跟 B 都做 」）：
+//   原本只記得番茄鐘有沒有開；正在跑的倒數、休息、這一輪飛完幾段都沒存，一重新整理就回到全新的 25:00。
+//   狀態一變就存一份（倒數中存結束時刻，不是剩幾秒）；打開頁面時接回去。離開期間已經飛完的段，照樣記一筆、接著算休息。
+var RK = 'lsa711-orbit-run', runSig = '', runReady = false;   // 打開頁面時先讀回上次的進度，讀完才開始存（不然第一次畫面就把全新的 25:00 蓋上去）
+function saveRun() {
+  if (!runReady) return;
+  var sig = [S.pomo, C.status, C.status === 'run' ? C.endAt : C.remain, C.total, BR.on, BR.endAt, BR.warned, PO.n, C.half, C.last5, C.acc, C.appr].join('|');
+  if (sig === runSig) return; runSig = sig;
+  save(RK, { v:1, at:Date.now(), pomo:!!S.pomo, status:C.status, endAt:C.endAt, remain:C.remain, total:C.total,
+             f:[C.half, C.last5, C.acc, C.appr], br: BR.on ? BR : null, n:PO.n });
+}
+function restoreRun() {
+  runReady = true;
+  var R = load(RK, null); if (!R || R.v !== 1 || R.pomo !== !!S.pomo) return;
+  var now = Date.now(), live = R.status === 'run' || R.status === 'pause';
+  if (!live && now - R.at > 12 * 3600000) return;   // 半天前停在待命或休息的，不接了，從頭開始
+  C.total = R.total || C.total; C.half = !!R.f[0]; C.last5 = !!R.f[1]; C.acc = !!R.f[2]; C.appr = !!R.f[3]; PO.n = R.n || 0;
+  if (R.status === 'pause') { C.status = 'pause'; C.remain = R.remain; }
+  else if (R.status === 'run' && R.endAt > now) { C.status = 'run'; C.endAt = R.endAt; C.remain = R.endAt - now; }
+  else if (R.status === 'run') {   // 離開期間已經飛完：記這一段（時間記成真正飛完的那一刻），休息從那一刻起算
+    C.status = 'run'; C.remain = 0; finish();
+    LOG[0].at = new Date(R.endAt).toISOString(); save(LK, LOG); renderLog();
+    if (BR.on) { BR.endAt = R.endAt + BR.total; if (brkLeft() <= 60000) BR.warned = true; if (brkLeft() <= 0) endBreak(); }
+  } else if (R.br) { C.status = 'done'; C.remain = 0; BR = R.br; if (brkLeft() <= 0) endBreak(); }
+  else { C.status = 'idle'; C.remain = C.total; }
+  renderTimer();
 }
 // 休息結束（時間到或讀者按「 結束休息 」）：準備好下一段 25 分，停在待命等讀者按出發
 function endBreak() {
@@ -665,7 +746,7 @@ function go() {
       // 新的一段倒數：鏡頭自動跟著星羽號（主角是追 The Loop 的那艘船）。「繼續」不切，免得蓋掉讀者暫停時自己選的視角。
       // 切換視角的提示只在這次打開頁面的第一趟說，之後回到原本的台詞（重複的提示不需要一直講）
       setView('ship');
-      line(camHinted ? 'start' : 'startCam'); camHinted = true;
+      line(camHinted ? 'start' : 'startCam'); camHinted = true; legTalk();
     }
     else line('resume');
     C.endAt = Date.now() + C.remain; C.status = 'run';
@@ -1667,7 +1748,7 @@ function switchWorld(to) {
   if (to === S.world) return;
   S.world = to; if (S.world === 'lsa') { tex(); fixSpots(); }
   var s0 = SPOTS[S.world][0]; G.lat0 = Math.max(-60, Math.min(60, s0.lat)); G.lon0 = s0.lon; G.baseKey = '';
-  persist(); apply(); drawGlobe(Date.now());
+  persist(); apply(); drawGlobe(Date.now()); tomatoJoke();
 }
 $('warp').onclick = trip;
 
@@ -1759,8 +1840,38 @@ $('pomo').onclick = function () {
   S.pomo = !S.pomo; persist(); BR.on = false; PO.n = 0; clearTimeout(C.dockT);
   if (S.pomo) { C.status = 'idle'; C.total = C.remain = POMO.focus; C.half = C.last5 = C.acc = C.appr = false; renderTimer(); }
   else setMins(S.mins);
-  line(S.pomo ? 'pomoOn' : 'pomoOff');
+  line(S.pomo ? 'pomoOn' : 'pomoOff'); tomatoJoke();
 };
+// LSA-711 的大番茄（2026-12-14 Robert：「 讓子琦這個京都女發揮更多幽默感，說 LSA-711 星球的番茄都因為陽光充足，長得特別大顆之類的 」）：
+//   在 LSA-711 開著番茄鐘時（先開番茄鐘再過去、或在那裡打開都算），子琦補一句。每次打開頁面只講一次；
+//   等前一句講完、安靜 5 秒才開口（照「 別人剛說完幾秒內不插話 」），客機模式才講（防衛艦那邊不是她值勤）。
+var TOMATO = { zh:'順帶一提，LSA-711 有兩顆太陽，日照充足，這裡的番茄都長得特別大顆。不過一顆還是算 25 分鐘喔，番茄比較大，休息可不會比較長。',
+               en:'By the way, LSA-711 has two suns, so the tomatoes here grow extra big. One is still 25 minutes, though. A bigger tomato doesn’t buy you a longer break.' };
+var tomatoDone = false, tomatoT = 0;
+// 番茄鐘第 2 段起「 加完油又離開 The Loop 」的一本正經解釋（2026-12-14 Robert：「 如果可以合情理與有趣的一本正經解釋，應該滿好笑的 」）：
+//   星羽號是一天飛四個航段的接駁班機（航段＝一段、過站＝加油休息、機組輪休＝長休息）；離港先降軌道，是真的軌道力學：低軌道跑得比較快，繞一圈從後面追上。
+//   機長廣播，每次打開頁面只講一次；等子琦的出發台詞講完才開口。
+var LEG_TALK = { zh:'機長廣播。本班機為今天第 {k} 個航段。依照軌道力學，離港後我們會先下降高度：低軌道跑得比較快，繞一圈就能從後方追上 The Loop。看起來像在遠離，其實是在追。',
+                 en:'This is your captain. This is leg {k} of the day. Per orbital mechanics, after undocking we first drop to a lower orbit. Lower orbits are faster, so we’ll come around and catch The Loop from behind. It looks like we’re leaving. We’re actually chasing.' };
+var legDone = false, legT = 0;
+function legTalk() {
+  clearTimeout(legT);
+  if (legDone || !S.pomo || PO.n < 1 || S.mode !== 'liner') return;
+  legT = setTimeout(function () {
+    if (legDone || C.status !== 'run' || !S.pomo || S.mode !== 'liner') return;
+    if (Date.now() - lastSay < 9000) { legTalk(); return; }
+    legDone = true; speak('julian', fmt(LEG_TALK[S.lang], { k: PO.n + 1 }));
+  }, 2000);
+}
+function tomatoJoke() {
+  clearTimeout(tomatoT);
+  if (tomatoDone || !S.pomo || S.world !== 'lsa' || S.mode !== 'liner') return;
+  tomatoT = setTimeout(function () {
+    if (tomatoDone || !S.pomo || S.world !== 'lsa' || S.mode !== 'liner') return;
+    if (Date.now() - lastSay < 9000) { tomatoJoke(); return; }   // 前一句還在講（長句大約要 8 秒讀完），晚一點再說
+    tomatoDone = true; speak('ginni', TOMATO[S.lang]);
+  }, 2000);
+}
 $('mins').addEventListener('change', function () { setMins(+this.value); });
 document.addEventListener('keydown', function (e) {
   if (e.code === 'Space' && !/^(INPUT|BUTTON|TEXTAREA|SELECT|A)$/.test(e.target.tagName)) { e.preventDefault(); go(); }
@@ -1768,7 +1879,7 @@ document.addEventListener('keydown', function (e) {
 if (S.world === 'lsa') { tex(); fixSpots(); var s1 = SPOTS.lsa[0]; G.lat0 = s1.lat; G.lon0 = s1.lon; }
 $('mins').value = S.mins;
 if (S.pomo) C.total = C.remain = POMO.focus;   // 上次開著番茄鐘：這次打開頁面照樣是 25 分、從第 1 段開始
-apply(true); clocks();
+apply(true); clocks(); restoreRun();
 })();
 </script>
 </body>
