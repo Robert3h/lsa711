@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>對話影片 01｜航電艙：軌道計時器</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="雙宇和子琦私下在 LINE 上聊航電艙的軌道計時器：倒數出發、追上 The Loop、防衛艦、番茄鐘和航行統計，大約兩分鐘。">
+<style>
+/* 對話影片 01：16:9 舞台（1920×1080）縮放到視窗大小，全螢幕錄影就是一支影片。
+   配色、字型照網站（css/style.css 的深色主題），讀者從影片點進網站不會覺得換了一個地方。 */
+:root {
+  --bg:#0f1113; --panel:#16191c; --panel2:#1d2125; --ink:#ececea; --muted:#a2a6aa; --rule:#3b4046;
+  --accent:#d97757; --data:#6fd3e3;
+  --font-body: system-ui, -apple-system, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --font-log: "Cascadia Mono", Consolas, "SFMono-Regular", Menlo, "Noto Sans Mono", "Noto Sans TC", "Microsoft JhengHei", monospace;
+}
+* { box-sizing:border-box; }
+html, body { margin:0; height:100%; background:#000; overflow:hidden; }
+body { font-family:var(--font-body); color:var(--ink); }
+body.rec.playing { cursor:none; }   /* 錄影（網址加 ?rec）時不要拍到滑鼠 */
+#stage { position:absolute; left:50%; top:50%; width:1920px; height:1080px; transform-origin:0 0; background:var(--bg); overflow:hidden; }
+
+/* ---- 左：計時器螢幕 ---- */
+.mon { position:absolute; left:64px; top:118px; width:1248px; height:702px; border-radius:22px; overflow:hidden;
+  border:1px solid var(--rule); background:#08090a; box-shadow:0 0 0 6px #0b0d0f, 0 30px 80px rgba(0,0,0,.55); }
+.mon img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0;
+  transition:opacity .7s ease; will-change:transform, opacity; }
+.mon img.on { opacity:1; }
+.mon-cap { position:absolute; left:64px; top:62px; font:600 22px/1 var(--font-log); letter-spacing:.14em; color:var(--muted); }
+.mon-cap b { color:var(--accent); font-weight:600; }
+.mon-foot { position:absolute; left:64px; top:850px; width:1248px; display:flex; justify-content:space-between;
+  font:20px/1.4 var(--font-log); letter-spacing:.08em; color:var(--muted); }
+#scene { color:var(--data); }
+
+/* ---- 右：LINE 風格的對話 ---- */
+.chat { position:absolute; right:64px; top:62px; width:500px; height:958px; border-radius:26px; overflow:hidden;
+  background:var(--panel); border:1px solid var(--rule); display:flex; flex-direction:column; }
+.chat-head { display:flex; align-items:center; gap:14px; padding:20px 24px; border-bottom:1px solid var(--rule); background:var(--panel2); }
+.chat-head .pair { display:flex; }
+.chat-head .pair img { width:46px; height:46px; border-radius:50%; border:2px solid var(--panel2); }
+.chat-head .pair img + img { margin-left:-14px; }
+.chat-head b { font-size:24px; }
+.chat-head span { display:block; font:16px/1.3 var(--font-log); color:var(--muted); letter-spacing:.06em; margin-top:3px; }
+.log { flex:1; position:relative; overflow:hidden; }
+.flow { position:absolute; left:0; right:0; bottom:0; padding:20px 22px 26px; display:flex; flex-direction:column; gap:18px;
+  transition:transform .5s cubic-bezier(.2,.7,.2,1); }
+.msg { display:flex; gap:12px; align-items:flex-start; opacity:0; transform:translateY(16px) scale(.98);
+  transition:opacity .35s ease, transform .35s cubic-bezier(.2,.8,.2,1); }
+.msg.in { opacity:1; transform:none; }
+.msg img { width:54px; height:54px; border-radius:50%; flex:none; }
+.msg .who { font-size:17px; color:var(--muted); margin:0 0 6px 4px; }
+.bub { font-size:27px; line-height:1.5; padding:13px 18px; border-radius:22px; max-width:340px; }
+.msg.g .bub { background:#2a2f34; border-top-left-radius:6px; }
+.msg.j { flex-direction:row-reverse; }
+.msg.j .who { text-align:right; margin:0 4px 6px 0; }
+.msg.j .bub { background:var(--accent); color:#1a0f0a; border-top-right-radius:6px; }
+.meta { font:15px/1 var(--font-log); color:var(--muted); align-self:flex-end; margin-bottom:4px; white-space:nowrap; }
+.typing .bub { display:flex; gap:7px; padding:20px 20px; }
+.typing .bub i { width:10px; height:10px; border-radius:50%; background:currentColor; opacity:.35; animation:dot 1s infinite; }
+.typing .bub i:nth-child(2) { animation-delay:.15s; } .typing .bub i:nth-child(3) { animation-delay:.3s; }
+@keyframes dot { 30% { opacity:1; transform:translateY(-4px); } }
+
+/* ---- 片頭、片尾字卡 ---- */
+.card { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:26px;
+  background:rgba(10,11,13,.86); opacity:0; pointer-events:none; transition:opacity .8s ease; text-align:center; }
+.card.on { opacity:1; }
+.card .k { font:600 26px/1 var(--font-log); letter-spacing:.22em; color:var(--data); }
+.card h1 { margin:0; font-size:84px; letter-spacing:.04em; }
+.card h1 em { font-style:normal; color:var(--accent); }
+.card .url { font:600 40px/1 var(--font-log); color:var(--accent); letter-spacing:.04em; }
+.card .sub { font-size:30px; color:var(--muted); }
+.card .pair img { width:96px; height:96px; border-radius:50%; border:3px solid var(--bg); }
+.card .pair img + img { margin-left:-22px; }
+
+/* ---- 播放鈕（錄影前按一下；播放中隱藏）---- */
+#play { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:22px;
+  background:rgba(0,0,0,.35); border:0; color:var(--ink); font:inherit; cursor:pointer; }
+#play .btn { width:150px; height:150px; border-radius:50%; background:var(--accent); display:grid; place-items:center; }
+#play .btn svg { width:64px; height:64px; margin-left:8px; }
+#play .hint { font-size:24px; color:var(--muted); }
+#play:focus-visible .btn { outline:4px solid var(--ink); outline-offset:6px; }
+#play[hidden] { display:none; }
+
+/* ---- 播放控制列（2026-12-15 Robert：「 影片似乎沒有播放進度條？也沒有辦法中途暫停 」）----
+   放在舞台最下面的空白處，平常淡淡的，滑鼠移上去才清楚；網址加 ?rec 錄影時整列不出現。
+   進度條上的小刻度＝每一句的開頭，點進度條就從那一句開始播（不從一句講到一半的地方開始） */
+.ctl { position:absolute; left:64px; right:64px; top:1028px; height:44px; display:flex; align-items:center; gap:20px; opacity:.55; transition:opacity .3s; }
+.ctl:hover, .ctl:focus-within, body.paused .ctl { opacity:1; }
+body.rec .ctl { display:none; }
+.ctl button { width:44px; height:44px; border-radius:50%; border:1px solid var(--rule); background:var(--panel2); color:var(--ink); display:grid; place-items:center; cursor:pointer; flex:none; padding:0; }
+.ctl button svg { width:20px; height:20px; }
+.ctl button:focus-visible, .track:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+.track { position:relative; flex:1; height:44px; cursor:pointer; }
+.track .rail, .track .fill { position:absolute; left:0; top:19px; height:6px; border-radius:3px; }
+.track .rail { right:0; background:var(--rule); }
+.track .fill { width:0; background:var(--accent); }
+.track .tick { position:absolute; top:16px; width:2px; height:12px; background:var(--muted); opacity:.5; }
+.ctl .time { font:18px/1 var(--font-log); color:var(--muted); letter-spacing:.06em; min-width:120px; text-align:right; }
+@media (prefers-reduced-motion: reduce) { .mon img, .msg, .flow { transition:none !important; } }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="mon-cap"><b>SW711</b> · AVIONICS · ORBIT TIMER</div>
+  <div class="mon" id="mon"><img id="imA" alt=""><img id="imB" alt=""></div>
+  <div class="mon-foot"><span id="scene">航電艙</span><span>robert3h.github.io/lsa711</span></div>
+
+  <section class="chat" aria-label="對話">
+    <div class="chat-head"><div class="pair"><img src="img/ginni.jpg" alt=""><img src="img/julian.jpg" alt=""></div>
+      <div><b>雙宇・子琦</b><span>PRIVATE CHAT · SW711</span></div></div>
+    <div class="log"><div class="flow" id="flow"></div></div>
+  </section>
+
+  <div class="card" id="title">
+    <div class="pair"><img src="img/ginni.jpg" alt=""><img src="img/julian.jpg" alt=""></div>
+    <div class="k">PRIVATE CHAT · DO NOT FORWARD</div>
+    <h1>航電艙篇：<em>軌道計時器</em></h1>
+    <div class="sub">雙宇跟子琦私下的聊天紀錄（噓）</div>
+  </div>
+  <div class="card" id="end">
+    <div class="k">AVIONICS → ORBIT TIMER</div>
+    <h1>航電艙 → <em>軌道計時器</em></h1>
+    <div class="url">robert3h.github.io/lsa711</div>
+  </div>
+
+  <button type="button" id="play" aria-label="播放"><span class="btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l14-8z" fill="#1a0f0a"/></svg></span>
+    <span class="hint">按一下開始（全螢幕按 F11）· 空白鍵暫停 · R 重播</span></button>
+
+  <div class="ctl" id="ctl">
+    <button type="button" id="pp" aria-label="暫停"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="ppi" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg></button>
+    <div class="track" id="track" role="slider" tabindex="0" aria-label="播放進度（←→ 換一句）" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="rail"></div><div class="fill" id="fill"></div></div>
+    <span class="time" id="time">0:00 / 0:00</span>
+  </div>
+</div>
+
+<script>
+// 台詞照 進度與下一步紀錄/草稿與定稿/對話影片腳本_01_軌道計時器（v4）。改台詞只改這裡。
+// who：g＝子琦（左）、j＝雙宇（右）。shot：計時器畫面（shots/ 裡的檔名，陣列＝同一句裡依序換），
+// f：鏡頭對準畫面的哪裡（左右 %、上下 %；有 f2 就在這一句裡從 f 平移到 f2，例如先看按鈕、再看角色台詞），z：這一句從幾倍推到幾倍（慢慢推近，靜態畫面也有動感）。
+// 畫面由 工具/對話影片/capture_01_timer.mjs 拍網站上真正的計時器；計時器改版後重拍就好。
+var LINES = [
+  { who:'g', t:'機長，航電艙多了一具新儀表，你看過了嗎？', shot:'av', f:[30,55], z:[1.0,1.12], tag:'航電艙 · 三具儀表' },
+  { who:'j', t:'軌道計時器。想專心做一件事，按下倒數，星羽號就出發。', shot:'s02-go', f:[28,30], z:[1.15,1.3], tag:'出發 · T-MINUS' },
+  { who:'g', t:'手機也有計時器啊，為什麼要開一艘船？', shot:'s03-fly', f:[72,55], z:[1.1,1.25], tag:'追趕 The Loop' },
+  { who:'j', t:'老實說，這艘船是有點讓人分心。但每專注一段，就多飛一段航程，一段一段累積起來，像在闖關。', shot:'s03-fly', f:[72,55], z:[1.25,1.45] },
+  { who:'g', t:'所以是專注版的集點卡？', shot:'s15-stats', f:[38,92], z:[1.75,1.95], tag:'航行統計' },
+  { who:'g', t:'所以船在追什麼？', shot:'s05-loop', f:[72,55], z:[1.1,1.3], tag:'鏡頭：The Loop' },
+  { who:'j', t:'軌道上的 The Loop 對接站。時間到，剛好對接，橙羽會報「 相對速度 0 」。', shot:['s06-dock-a','s06-dock-b','s06-dock-c'], f:[72,48], z:[1.2,1.5], tag:'DOCKED · 對接完成' },
+  { who:'g', t:'開客機太溫和？還有防衛艦模式，四羽姊妹的軌道會一起亮起來。', shot:['s07-def-a','s07-def-b'], f:[72,50], z:[1.2,1.45], tag:'防衛艦 · SECURED' },
+  { who:'g', t:'欸，軌道可以用拉的耶！', shot:'s08-speed', f:[60,80], z:[1.1,1.3], tag:'軌道快轉' },
+  { who:'j', t:'你一拉，星羽小姐就會出來說明。四羽姊妹在你操作的當下開口，不用讀說明書。', shot:'s08-speed', f:[60,85], f2:[24,97], z:[1.3,1.7], tag:'星羽小姐 · 操作當下開口' },
+  { who:'g', t:'那我要切到日本，看看京都。', shot:'s10-jp', f:[70,52], z:[1.15,1.4], tag:'視角：日本' },
+  { who:'j', t:'台灣、美國、日本，點國旗就換視角；也可以飛去 LSA-711 星球。', shot:['s10-jp','s11-lsa-a','s11-lsa-b'], f:[72,60], z:[1.1,1.3], tag:'LSA-711' },
+  { who:'g', t:'等等，有番茄鐘？……我還以為是午餐。', shot:'s12-pomo', f:[27,70], z:[1.3,1.55], tag:'🍅 番茄鐘' },
+  { who:'j', t:'專注 25 分鐘，到 The Loop 加油休息 5 分鐘；飛滿四段，長休息一次。', shot:'s13-refuel', f:[27,62], z:[1.3,1.55], tag:'REFUEL · 加油休息' },
+  { who:'g', t:'加完油又要離開 The Loop？那剛剛不是白追了？', shot:'s13-refuel', f:[70,50], z:[1.15,1.35], tag:'過站 · TURNAROUND' },
+  { who:'j', t:'客機一天本來就飛好幾個航段。而且想追得快，要先往下降一點：低軌道跑得比較快。', shot:'s03-fly', f:[70,55], z:[1.2,1.45], tag:'先下降，再追上' },
+  // 12/15 Robert：「 聊到 The Loop 有很好吃的甜點店跟鹹食店，而且景色很壯觀，讓雙宇跟子琦稍微有一小段有點親密的對話，例如幫忙買點心、記得對方的喜好 」
+  { who:'g', t:'不過說真的，The Loop 的甜點店很可以，隔壁的鹹食也不錯。坐在窗邊看地球轉過去，超壯觀。', shot:'s05-loop', f:[72,55], z:[1.15,1.35], tag:'The Loop · 甜點店' },
+  { who:'j', t:'下次過站，我幫你帶一份。檸檬塔，不要太甜，對吧？', shot:'s06-dock-c', f:[72,48], z:[1.3,1.4] },
+  { who:'g', t:'……你怎麼記得？', shot:'s06-dock-c', f:[72,48], z:[1.4,1.48] },
+  { who:'j', t:'上次過站，你在甜點櫃前面站了很久。', shot:'s06-dock-c', f:[72,48], z:[1.48,1.58] },
+  { who:'g', t:'……機長，上班時間請專心。鹹派我也幫你留一份。', shot:'s13-refuel', f:[27,62], z:[1.3,1.45] },
+  { who:'g', t:'休息剩一分鐘，我會請大家回座。不准偷滑手機喔。', shot:'s14-brk1', f:[26,97], z:[1.3,1.65], tag:'休息剩一分鐘' },
+  { who:'j', t:'飛完的每一段都記在航程日誌，今天飛了幾段一眼就看得到；紀錄只存在你自己的瀏覽器。', shot:'s15-stats', f:[38,92], z:[1.8,2.1], tag:'航程日誌' },
+  { who:'g', t:'還能整頁下載帶走，沒有網路也能飛。', shot:['s16-dl','s16-dl-b'], f:[84,3], f2:[26,97], z:[1.55,1.6], tag:'下載帶走' },
+  { who:'j', t:'今天想專心飛哪一段？航電艙見。', shot:'av', f:[30,55], z:[1.12,1.0], tag:'航電艙' }
+];
+var WHO = { g:{ name:'子琦', img:'img/ginni.jpg' }, j:{ name:'雙宇', img:'img/julian.jpg' } };
+// 背景音樂：之後有授權音樂或 AI 音樂，把檔案放進這個資料夾、檔名寫在這裡（例：'music/bgm.mp3'）。空字串＝不放音樂。
+var MUSIC = '';
+var TITLE_MS = 3200, END_MS = 4500, TYPE_MS = 750;
+// 一句停多久：照字數算，中文讀者大約一秒 6 個字，最短 3.2 秒、最長 7.5 秒
+function dur(t) { return Math.max(3200, Math.min(7500, 1500 + t.length * 160)); }
+
+var $ = function (id) { return document.getElementById(id); };
+var stage = $('stage'), flow = $('flow'), imgs = [$('imA'), $('imB')], cur = 0, curShot = '', timers = [], audio = null;
+function fit() { var s = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = 'scale(' + s + ') translate(-50%,-50%)'; }
+addEventListener('resize', fit); fit();
+// 先把每張畫面載好，播放時才不會閃
+LINES.forEach(function (l) { [].concat(l.shot).forEach(function (s) { new Image().src = 'shots/' + s + '.jpg'; }); });
+
+function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+function show(shot, f, z0, z1, ms, f2) {
+  var im;
+  if (shot === curShot) im = imgs[cur];
+  else {
+    cur = 1 - cur; im = imgs[cur]; curShot = shot;
+    im.style.transition = 'none'; im.src = 'shots/' + shot + '.jpg';
+    im.style.transformOrigin = f[0] + '% ' + f[1] + '%'; im.style.transform = 'scale(' + z0 + ')';
+    void im.offsetWidth; im.classList.add('on'); imgs[1 - cur].classList.remove('on');
+  }
+  im.style.transition = 'opacity .7s ease, transform ' + ms + 'ms linear, transform-origin ' + ms + 'ms ease';
+  var g = f2 || f; im.style.transformOrigin = g[0] + '% ' + g[1] + '%'; im.style.transform = 'scale(' + z1 + ')';
+}
+function bubble(l, typing, still, ms) {
+  var w = WHO[l.who], el = document.createElement('div');
+  el.className = 'msg ' + l.who + (typing ? ' typing' : '');
+  el.innerHTML = '<img alt=""><div><div class="who">' + w.name + '</div><div class="bub"></div></div>' +
+    (typing ? '' : '<span class="meta">' + clock(ms) + '</span>');
+  el.querySelector('img').src = w.img;   // 不寫進上面的字串：網站的連結檢查會把字串裡的 src 當成壞連結
+  var b = el.querySelector('.bub');
+  if (typing) b.innerHTML = '<i></i><i></i><i></i>'; else b.textContent = l.t;
+  flow.appendChild(el);
+  if (still) { el.style.transition = 'none'; el.classList.add('in'); void el.offsetWidth; el.style.transition = ''; }   // 跳到中間或繼續播放：講完的句子直接擺好，不再彈一次
+  else { void el.offsetWidth; el.classList.add('in'); }
+  return el;
+}
+// 對話的時間戳：從 01:41（台北 09:41）開始，跟著影片時間走
+function clock(ms) { var d = new Date(Date.UTC(2026, 0, 1, 1, 41) + (ms == null ? now() : ms)); return String(d.getUTCHours() + 8).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0'); }
+function trim() { while (flow.children.length > 9) flow.removeChild(flow.firstChild); }
+
+// ---- 時間軸：每一句從第幾毫秒開始；暫停、拖進度都從這張表重新排 ----
+var START = [], TOTAL = 0;
+(function () { var t = TITLE_MS; LINES.forEach(function (l) { START.push(t); t += TYPE_MS + dur(l.t); }); TOTAL = t + END_MS; })();
+var END_AT = TOTAL - END_MS + 300;   // 片尾字卡出現的時間
+var state = 'idle', base = 0, at = 0, raf = 0;   // base：影片第 0 毫秒對應的 Date.now()；at：停在第幾毫秒
+var REC = /[?&]rec\b/.test(location.search);   // 錄影用：不顯示控制列、不顯示滑鼠
+if (REC) document.body.classList.add('rec');
+function now() { return state === 'run' ? Date.now() - base : at; }
+function lineAt(ms) { var i = -1; START.forEach(function (s, k) { if (s <= ms) i = k; }); return i; }
+
+// 第 k 句已經播了 offset 毫秒，從這裡接著播（offset＝0 就是剛開始）
+function playLine(k, offset) {
+  var l = LINES[k], shots = [].concat(l.shot), total = TYPE_MS + dur(l.t);
+  var multi = shots.length > 1, f2 = l.f2 || l.f, seg = total / shots.length;
+  var si = Math.min(shots.length - 1, Math.floor(offset / seg));
+  // 好幾張又有 f2：第一張看 f，後面幾張看 f2（例如先看下載按鈕、再看子琦的台詞）；只有一張才在同一張裡平移
+  if (si === 0) show(shots[0], l.f, l.z[0] + (l.z[1] - l.z[0]) * offset / total, l.z[1], total - offset, multi ? null : l.f2);
+  else show(shots[si], f2, l.z[1] - .05 + .1 * (offset - si * seg) / seg, l.z[1] + .05, seg * (si + 1) - offset);
+  for (var j = k; j >= 0; j--) if (LINES[j].tag) { $('scene').textContent = LINES[j].tag; break; }
+  if (offset < TYPE_MS) {
+    var ty = bubble(l, true); trim();
+    later(function () { ty.remove(); bubble(l, false, false, START[k] + TYPE_MS); trim(); }, TYPE_MS - offset);
+  }
+  // 同一句裡要換好幾張（例如對接：瞬間 → 光環 → 子琦接話），平均分配時間
+  shots.forEach(function (s, i) { if (i > si) later(function () { show(s, f2, l.z[1] - .05, l.z[1] + .05, seg); }, seg * i - offset); });
+}
+
+// 從影片第 from 毫秒開始播；resume＝暫停後繼續（鏡頭從停住的地方接著推）
+function run(from, resume) {
+  timers.forEach(clearTimeout); timers = [];
+  state = 'run'; base = Date.now() - from;
+  $('play').hidden = true; document.body.classList.add('playing'); document.body.classList.remove('paused'); setPP();
+  if (!resume) { curShot = ''; imgs.forEach(function (i) { i.classList.remove('on'); }); }
+  var k = lineAt(from);
+  flow.innerHTML = '';
+  for (var j = 0; j <= k; j++) if (j < k || from - START[j] >= TYPE_MS) bubble(LINES[j], false, true, START[j] + TYPE_MS);
+  trim();
+  $('title').classList.toggle('on', from < TITLE_MS - 600);
+  if (from < TITLE_MS - 600) later(function () { $('title').classList.remove('on'); }, TITLE_MS - 600 - from);
+  $('end').classList.toggle('on', from >= END_AT);
+  if (k < 0) { show(LINES[0].shot, LINES[0].f, 1, 1, 10); $('scene').textContent = LINES[0].tag; }
+  else playLine(k, from - START[k]);
+  for (var n = k + 1; n < LINES.length; n++) (function (n) { later(function () { playLine(n, 0); }, START[n] - from); })(n);
+  if (from < END_AT) later(function () { $('end').classList.add('on'); }, END_AT - from);
+  later(finish, TOTAL - from);
+  if (MUSIC) { audio = audio || new Audio(MUSIC); audio.currentTime = from / 1000; audio.volume = .5; audio.play().catch(function () {}); }
+  tickBar();
+}
+function finish() {
+  timers.forEach(clearTimeout); timers = []; at = TOTAL; state = 'end';
+  document.body.classList.remove('playing'); if (audio) audio.pause(); setPP(); bar();
+}
+function pause() {
+  if (state !== 'run') return;
+  at = now(); state = 'pause'; timers.forEach(clearTimeout); timers = [];
+  // 鏡頭停在這一刻：把正在推近的畫面凍在目前的倍率
+  imgs.forEach(function (im) { var cs = getComputedStyle(im); im.style.transition = 'opacity .7s ease'; im.style.transform = cs.transform; im.style.transformOrigin = cs.transformOrigin; });
+  document.body.classList.add('paused'); if (audio) audio.pause(); setPP(); bar();
+}
+function toggle() { if (state === 'run') pause(); else if (state === 'pause') run(at, true); else run(0); }
+// 跳到某個時間：從那一句的開頭播，不從一句講到一半的地方開始
+function seekTo(ms) { var k = lineAt(ms); run(k < 0 ? 0 : START[k]); }
+
+// ---- 控制列 ----
+function setPP() {
+  var stop = state !== 'run';
+  $('ppi').setAttribute('d', stop ? 'M7 4.5v15l12-7.5z' : 'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z');
+  $('pp').setAttribute('aria-label', stop ? '播放' : '暫停');
+}
+function mmss(ms) { var s = Math.round(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function bar() {
+  var t = Math.min(TOTAL, now());
+  $('fill').style.width = (t / TOTAL * 100) + '%';
+  $('time').textContent = mmss(t) + ' / ' + mmss(TOTAL);
+  $('track').setAttribute('aria-valuenow', Math.round(t / TOTAL * 100));
+}
+function tickBar() { cancelAnimationFrame(raf); (function f() { bar(); if (state === 'run') raf = requestAnimationFrame(f); })(); }
+START.forEach(function (s) { var d = document.createElement('i'); d.className = 'tick'; d.style.left = (s / TOTAL * 100) + '%'; $('track').appendChild(d); });
+$('track').addEventListener('click', function (e) { var r = this.getBoundingClientRect(); seekTo((e.clientX - r.left) / r.width * TOTAL); });
+$('track').addEventListener('keydown', function (e) {
+  var k = lineAt(now());
+  if (e.key === 'ArrowRight') { e.preventDefault(); seekTo(START[Math.min(LINES.length - 1, k + 1)]); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); seekTo(k <= 0 ? 0 : START[k - 1]); }
+});
+$('pp').addEventListener('click', toggle);
+$('play').addEventListener('click', function () { run(0); });
+// 點畫面其他地方＝暫停／繼續（手機也一樣）
+stage.addEventListener('click', function (e) { if (state === 'idle' || e.target.closest('.ctl') || e.target.closest('#play')) return; toggle(); });
+addEventListener('keydown', function (e) {
+  if (e.key === 'r' || e.key === 'R') run(0);
+  else if (e.code === 'Space' && e.target.tagName !== 'BUTTON') { e.preventDefault(); toggle(); }
+});
+// 先顯示第一張畫面當封面
+show(LINES[0].shot, LINES[0].f, 1, 1, 10); bar();
+</script>
+</body>
+</html>

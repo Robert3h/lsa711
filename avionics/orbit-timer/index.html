@@ -239,6 +239,19 @@ canvas { display:block; width:100%; }
 .foot a { color:var(--muted); }
 .foot .cr { flex-basis:100%; margin:0; font-size:.75rem; line-height:1.6; }
 .foot .cr a { overflow-wrap:anywhere; }
+/* 藏起來的導覽影片：小圖示平常淡淡的；移過去、點一下或用鍵盤停在上面，子琦的泡泡才出來（泡泡和圖示之間不留空隙，滑鼠移進泡泡不會消失） */
+.egg { position:relative; display:inline-block; vertical-align:middle; margin-left:4px; }
+.egg-btn { background:none; border:0; padding:0; width:28px; height:28px; display:inline-grid; place-items:center; color:var(--muted); opacity:.45; cursor:pointer; border-radius:6px; }
+.egg-btn svg { width:18px; height:18px; }
+.egg:hover .egg-btn, .egg-btn:focus-visible, .egg.open .egg-btn { opacity:1; color:var(--accent); }
+.egg-pop { display:none; position:absolute; left:-8px; bottom:100%; padding-bottom:8px; width:min(300px, 78vw); z-index:5; }
+.egg-pop > span { display:block; background:var(--panel); color:var(--ink); border:1px solid var(--rule); border-left:3px solid var(--accent); border-radius:10px; padding:10px 12px 10px 56px; font-size:.875rem; line-height:1.55; box-shadow:0 6px 18px rgba(0,0,0,.35); }
+.egg-pop img { position:absolute; left:12px; top:10px; width:36px; height:36px; border-radius:50%; object-fit:cover; }
+.egg-pop b { display:block; font-size:.75rem; color:var(--muted); font-weight:500; }
+.egg-pop a { color:var(--accent); font-weight:600; white-space:nowrap; display:inline-block; padding:2px 0; }
+.egg:hover .egg-pop, .egg:has(:focus-visible) .egg-pop, .egg.open .egg-pop { display:block; }   /* 用鍵盤移到這裡才算 focus；滑鼠點了再點一次要能收起來 */
+/* 手機：小圖示常被擠到行尾，泡泡改成貼著整個頁尾的左右兩邊，不超出螢幕（手機是點一下才出來，不怕泡泡離圖示遠） */
+@media (max-width:560px) { .foot { position:relative; } .egg { position:static; } .egg-pop { left:0; right:0; width:auto; } }
 .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
 @media (max-width:560px) { .clocks { justify-content:flex-start; } .brand small { display:none; } }
 /* ---------- 滿版（按全螢幕時）：16:9 一個畫面放得下，不用捲動 ----------
@@ -375,7 +388,10 @@ canvas { display:block; width:100%; }
   </main>
 
   <footer class="foot">
-    <span>🌍 <span data-t="sign">訊息來自 LSA-711 星球</span> · Robert Huang 黃星翰</span>
+    <span>🌍 <span data-t="sign">訊息來自 LSA-711 星球</span> · Robert Huang 黃星翰
+      <!-- 藏起來的導覽影片（2026-12-15）：平常是一顆灰色小圖示；滑鼠移過去、或手指點一下，子琦冒出來，泡泡裡的連結才開影片 -->
+      <span class="egg" id="egg"><button type="button" class="egg-btn" id="eggbtn" aria-expanded="false" data-t-aria="eggAria" aria-label="藏起來的導覽影片"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg></button>
+        <span class="egg-pop" id="eggpop"><img id="eggav" src="" width="36" height="36" alt=""><span><b data-t="eggWho">子琦</b><span data-t="eggSay"></span> <a id="tour" href="tour/" target="_blank" rel="noopener" data-t="eggGo">偷看聊天紀錄 ↗</a></span></span></span></span>
     <a id="back" href="https://robert3h.github.io/lsa711/avionics/">← <span data-t="back">回星羽號航電艙</span></a>
     <!-- 版權註記（2026-12-13 Robert：「歡迎下載回去修改，但還請註明出處，謝謝」）：下載回去的檔案也看得到，出處寫成完整網址 -->
     <!-- 授權用 CC BY-NC 4.0（2026-12-13 Robert 選）：可以改、要註明出處、不可商用 -->
@@ -398,7 +414,7 @@ var TX = {
   zh: { title:'軌道計時器', earth:'地球', liner:'客機', defense:'防衛艦', worldG:'星球', modeG:'模式', sound:'提示音', full:'全螢幕', theme:'切換深淺色', speed:'軌道快轉', dl:'下載帶走', tpe:'台北',
     hTimer:'專注倒數', task:'任務', taskPh:'例如：寫週報', presetG:'時間', custom:'自訂', min:'分', reset:'重設', drag:'拖曳可以轉動星球',
     aimL:'母港', follow:'追蹤', fShip:'星羽號', gs:'對地速度', alt:'對地高度', dist:'相對距離', rv:'相對速度', simv:'快轉畫面速度', docked:'已對接', free:'自由視角', skip:'跳過 ›', warpTo:{ lsa:'✦ 啟程前往 LSA-711', earth:'✦ 啟程返回地球' }, hMap:'地面軌跡', hCrew:'機組與衛星', crewTip:'機組與衛星：點任何一位，聽聽他們在忙什麼。', hSw:'碼錶', lap:'分段',
-    logNote:'紀錄只存在這台裝置的瀏覽器，不會上傳。', clear:'清除紀錄', sign:'訊息來自 LSA-711 星球', back:'回星羽號航電艙',
+    logNote:'紀錄只存在這台裝置的瀏覽器，不會上傳。', clear:'清除紀錄', eggAria:'藏起來的導覽影片', eggWho:'子琦', eggSay:'哎呀，被您發現了。這裡藏著我和雙宇私下的聊天紀錄，聊的就是這台計時器，連番茄鐘都聊到了，大約兩分鐘。要偷看嗎？', eggGo:'偷看聊天紀錄 ↗', sign:'訊息來自 LSA-711 星球', back:'回星羽號航電艙',
     globeA:'可以拖曳旋轉的星球，顯示星羽號和衛星的位置', mapA:'平面地圖，顯示衛星的地面軌跡',
     gEarth:'地球', gLsa:'LSA-711 星球', start:'開始', pause:'暫停', resume:'繼續', go:{liner:'出發', defense:'啟動'},
     st:{ liner:{idle:'待命，等候登機', run:'航行中，前往 The Loop 軌道站', pause:'盤旋等待', done:'已對接 The Loop，充填完成'},
@@ -424,7 +440,7 @@ var TX = {
   en: { title:'Orbit Timer', earth:'Earth', liner:'Airliner', defense:'Defense', worldG:'World', modeG:'Mode', sound:'Sound', full:'Full screen', theme:'Light or dark', speed:'Orbit speed', dl:'Download', tpe:'Taipei',
     hTimer:'Focus countdown', task:'Task', taskPh:'e.g. Weekly report', presetG:'Duration', custom:'Custom', min:'min', reset:'Reset', drag:'Drag to turn the globe',
     aimL:'Home port', follow:'Follow', fShip:'Starwing', gs:'Ground speed', alt:'Altitude', dist:'Distance', rv:'Closing speed', simv:'Time-lapse speed', docked:'docked', free:'Free view', skip:'Skip ›', warpTo:{ lsa:'✦ Depart for LSA-711', earth:'✦ Head back to Earth' }, hMap:'Ground track', hCrew:'Crew & satellites', crewTip:'Crew & satellites: tap anyone to hear what they’re up to.', hSw:'Stopwatch', lap:'Lap',
-    logNote:'Logs stay in this browser on this device. Nothing is uploaded.', clear:'Clear logs', sign:'Transmission from planet LSA-711', back:'Back to the Starwing avionics bay',
+    logNote:'Logs stay in this browser on this device. Nothing is uploaded.', clear:'Clear logs', eggAria:'Hidden tour video', eggWho:'Ginni', eggSay:'Oh my, you found it. Hidden here is a private chat between Julian and me, all about this timer, tomatoes included. About two minutes. Care to peek?', eggGo:'Peek at the chat ↗ (in Chinese)', sign:'Transmission from planet LSA-711', back:'Back to the Starwing avionics bay',
     globeA:'A globe you can drag to turn, showing Starwing and the satellites', mapA:'Flat map showing the satellites’ ground tracks',
     gEarth:'Earth', gLsa:'Planet LSA-711', start:'Start', pause:'Pause', resume:'Resume', go:{liner:'Depart', defense:'Engage'},
     st:{ liner:{idle:'Standing by for boarding', run:'En route to The Loop station', pause:'Holding pattern', done:'Docked at The Loop, refuel complete'},
@@ -1889,6 +1905,17 @@ function voyageHint() {
     $('ttxt').appendChild(document.createTextNode(' ')); $('ttxt').appendChild(a);
   }, 2000);
 }
+// 藏起來的導覽影片：手機沒有「 移過去 」，點小圖示先讓子琦出來，再點泡泡裡的連結；點別的地方收起來。
+//   下載回去的計時器沒有 tour/ 這一頁，改連線上網址；本機預覽（file:）要連到 index.html。
+(function () {
+  $('eggav').src = AV.ginni || '';
+  $('tour').href = /\/avionics\/orbit-timer\//.test(location.pathname) ? 'tour/' + (location.protocol === 'file:' ? 'index.html' : '') : 'https://robert3h.github.io/lsa711/avionics/orbit-timer/tour/';
+  var egg = $('egg'), btn = $('eggbtn');
+  function set(on) { egg.classList.toggle('open', on); btn.setAttribute('aria-expanded', String(on)); }
+  btn.addEventListener('click', function () { set(!egg.classList.contains('open')); });
+  document.addEventListener('click', function (e) { if (!egg.contains(e.target)) set(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
+})();
 function tomatoJoke() {
   clearTimeout(tomatoT);
   if (tomatoDone || !S.pomo || S.world !== 'lsa' || S.mode !== 'liner') return;
