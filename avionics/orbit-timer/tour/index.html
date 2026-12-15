@@ -17,6 +17,7 @@
 }
 * { box-sizing:border-box; }
 html, body { margin:0; height:100%; background:#000; overflow:hidden; }
+body { position:fixed; inset:0; }   /* 舞台 1920 寬只在這個螢幕大小的框裡縮放；不這樣做，手機會被舞台原本的寬度撐寬版面，畫面放大好幾倍 */
 body { font-family:var(--font-body); color:var(--ink); }
 body.rec.playing { cursor:none; }   /* 錄影（網址加 ?rec）時不要拍到滑鼠 */
 #stage { position:absolute; left:50%; top:50%; width:1920px; height:1080px; transform-origin:0 0; background:var(--bg); overflow:hidden; }
@@ -177,7 +178,23 @@ function dur(t) { return Math.max(3200, Math.min(7500, 1500 + t.length * 160)); 
 
 var $ = function (id) { return document.getElementById(id); };
 var stage = $('stage'), flow = $('flow'), imgs = [$('imA'), $('imB')], cur = 0, curShot = '', timers = [], audio = null;
-function fit() { var s = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = 'scale(' + s + ') translate(-50%,-50%)'; }
+// 手機（2026-12-15 Robert：「 希望影片播放時，手機可以自動變成全螢幕與轉向 」）：
+//   Android：按播放的那一下要求全螢幕＋鎖定橫向；iPhone 網頁鎖不了方向，直拿時就把 16:9 舞台轉 90 度鋪滿螢幕，看起來像橫向。
+var PHONE = matchMedia('(pointer:coarse)').matches, ROT = false;
+function fit() {
+  ROT = PHONE && innerHeight > innerWidth;   // 手機直拿：轉 90 度（鎖定橫向成功的 Android 會變橫的，就不用轉）
+  var s = ROT ? Math.min(innerHeight / 1920, innerWidth / 1080) : Math.min(innerWidth / 1920, innerHeight / 1080);
+  stage.style.transform = (ROT ? 'rotate(90deg) ' : '') + 'scale(' + s + ') translate(-50%,-50%)';
+}
+function goFull() {
+  if (!PHONE || REC) return;
+  var el = document.documentElement, rq = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (!rq || document.fullscreenElement) return;
+  try {
+    var p = rq.call(el);
+    if (p && p.then) p.then(function () { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {}); }).catch(function () {});
+  } catch (e) {}
+}
 addEventListener('resize', fit); fit();
 // 先把每張畫面載好，播放時才不會閃
 LINES.forEach(function (l) { [].concat(l.shot).forEach(function (s) { new Image().src = 'shots/' + s + '.jpg'; }); });
@@ -290,14 +307,14 @@ function bar() {
 }
 function tickBar() { cancelAnimationFrame(raf); (function f() { bar(); if (state === 'run') raf = requestAnimationFrame(f); })(); }
 START.forEach(function (s) { var d = document.createElement('i'); d.className = 'tick'; d.style.left = (s / TOTAL * 100) + '%'; $('track').appendChild(d); });
-$('track').addEventListener('click', function (e) { var r = this.getBoundingClientRect(); seekTo((e.clientX - r.left) / r.width * TOTAL); });
+$('track').addEventListener('click', function (e) { var r = this.getBoundingClientRect(); seekTo((ROT ? (e.clientY - r.top) / r.height : (e.clientX - r.left) / r.width) * TOTAL); });   // 轉 90 度時進度條是直的
 $('track').addEventListener('keydown', function (e) {
   var k = lineAt(now());
   if (e.key === 'ArrowRight') { e.preventDefault(); seekTo(START[Math.min(LINES.length - 1, k + 1)]); }
   else if (e.key === 'ArrowLeft') { e.preventDefault(); seekTo(k <= 0 ? 0 : START[k - 1]); }
 });
 $('pp').addEventListener('click', toggle);
-$('play').addEventListener('click', function () { run(0); });
+$('play').addEventListener('click', function () { goFull(); run(0); });
 // 點畫面其他地方＝暫停／繼續（手機也一樣）
 stage.addEventListener('click', function (e) { if (state === 'idle' || e.target.closest('.ctl') || e.target.closest('#play')) return; toggle(); });
 addEventListener('keydown', function (e) {
