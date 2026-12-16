@@ -230,7 +230,7 @@ canvas { display:block; width:100%; }
 .laps, .logs { list-style:none; margin:8px 0 0; padding:0; font-size:.8125rem; color:var(--muted); }
 .laps li, .logs li { display:flex; justify-content:space-between; gap:8px; padding:5px 0; border-top:1px solid var(--rule); }
 /* 分段：這一段花多久當主角，總計退後（2026-12-16 Robert：只看得到累計，看不出那一次多久） */
-.laps li { display:grid; grid-template-columns:2.5em 1fr 1fr; }
+.laps li { display:grid; grid-template-columns:6.8em 1fr 1fr; white-space:nowrap; }
 .laps li > :nth-child(n+2) { text-align:right; }
 .laps b { color:var(--ink); font-weight:600; }
 .laps .lh { border-top:0; padding-bottom:2px; font-size:.75rem; }
@@ -439,7 +439,7 @@ var TX = {
     pcRunLast:{ liner:'這段飛完，就是 15 分鐘長休息', defense:'這段守完，就是 15 分鐘長休息' },
     pcIdle0:'按「 {go} 」開始第 1 段', pcIdle:'按「 {go} 」開始第 {k} 段',
     pcBrk:'休息到 {t}，再按「 {go} 」開始第 {k} 段', pcBrkLong:'長休息到 {t}，之後新的一輪從第 1 段開始',
-    lapOne:'這一段', lapSum:'總計', pomo:'番茄鐘', pomoA:'番茄鐘：這一輪完成 {n} 段，共 4 段', brkSkip:'結束休息', pomoToday:' · 🍅 {p} 顆',
+    legNo:'航段 LEG ', lapOne:'這一段', lapSum:'總計', pomo:'番茄鐘', pomoA:'番茄鐘：這一輪完成 {n} 段，共 4 段', brkSkip:'結束休息', pomoToday:' · 🍅 {p} 顆',
     brkLab:{ liner:'加油進度', defense:'護盾冷卻' },
     brkSt:{ liner:{ s:'停靠 The Loop 加油中，休息 5 分鐘', l:'長休息 15 分鐘，可以下機走走' }, defense:{ s:'護盾冷卻中，休息 5 分鐘', l:'長休息 15 分鐘，防線交給攔截網' } } },
   en: { title:'Orbit Timer', earth:'Earth', liner:'Airliner', defense:'Defense', worldG:'World', modeG:'Mode', sound:'Sound', full:'Full screen', theme:'Light or dark', speed:'Orbit speed', dl:'Download', tpe:'Taipei',
@@ -465,7 +465,7 @@ var TX = {
     pcRunLast:{ liner:'After this leg: a 15-minute long break', defense:'After this watch: a 15-minute long break' },
     pcIdle0:'Press “{go}” to start leg 1', pcIdle:'Press “{go}” to start leg {k}',
     pcBrk:'Break until {t}, then press “{go}” for leg {k}', pcBrkLong:'Long break until {t}; then a new round starts at leg 1',
-    lapOne:'This lap', lapSum:'Total', pomo:'Pomodoro', pomoA:'Pomodoro: {n} of 4 legs done this round', brkSkip:'End break', pomoToday:' · 🍅 {p}',
+    legNo:'LEG ', lapOne:'This leg', lapSum:'Total', pomo:'Pomodoro', pomoA:'Pomodoro: {n} of 4 legs done this round', brkSkip:'End break', pomoToday:' · 🍅 {p}',
     brkLab:{ liner:'Refueling', defense:'Shield cooldown' },
     brkSt:{ liner:{ s:'Refueling at The Loop: 5-minute break', l:'Long break, 15 minutes: stretch your legs' }, defense:{ s:'Shield cooling down: 5-minute break', l:'Long break, 15 minutes: the net holds the line' } } }
 };
@@ -978,7 +978,7 @@ function swRender() {
   $('swgo').textContent = W.running ? t.pause : el ? t.resume : t.start;
   // laps 存的是按下當時的總時間；這一段＝和前一筆相減（第 1 段就是總時間本身）
   $('laps').innerHTML = (W.laps.length ? '<li class="lh"><span></span><span>' + t.lapOne + '</span><span>' + t.lapSum + '</span></li>' : '') + W.laps.map(function (l, i) {
-    return '<li><span class="log">#' + (i + 1) + '</span><b class="log">' + hms(l - (i ? W.laps[i - 1] : 0), true) + '</b><span class="log">' + hms(l, true) + '</span></li>';
+    return '<li><span class="log">' + t.legNo + (i + 1) + '</span><b class="log">' + hms(l - (i ? W.laps[i - 1] : 0), true) + '</b><span class="log">' + hms(l, true) + '</span></li>';
   }).slice(-5).reverse().join('');
 }
 $('swgo').onclick = function () { if (W.running) { W.acc += Date.now() - W.t0; W.running = false; } else { W.t0 = Date.now(); W.running = true; tip('sw'); } swRender(); };
