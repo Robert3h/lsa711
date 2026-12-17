@@ -236,6 +236,19 @@ canvas { display:block; width:100%; }
 .laps .lh { border-top:0; padding-bottom:2px; font-size:.75rem; }
 .logs li span:first-child { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .logs .empty { justify-content:flex-start; }
+/* 今日時段條＋近 7 天（2026-12-17 Robert 選 A）：只讀不能按，所以用資料色，不用橘色 */
+.rhy { margin:10px 0 4px; font-size:.75rem; color:var(--muted); }
+.rhy p { margin:0 0 5px; }
+.day { position:relative; height:16px; background:var(--panel2); border:1px solid var(--rule); border-radius:4px; overflow:hidden; }
+.day i { position:absolute; top:0; bottom:0; min-width:2px; background:var(--data); }
+.hrs { display:flex; justify-content:space-between; margin-top:2px; }
+.week { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-top:12px; text-align:center; }
+.week > p { grid-column:1/-1; text-align:left; margin:0; }
+.week .col { display:flex; flex-direction:column; justify-content:flex-end; height:64px; }
+.week .col i { display:block; background:var(--muted); border-radius:2px 2px 0 0; }
+.week .now, .week .now .log { color:var(--data); } .week .now i { background:var(--data); }
+.week .dn { display:block; border-top:1px solid var(--rule); padding-top:2px; }
+:root.full .week { display:none; }
 .sum { font-size:.8125rem; color:var(--muted); margin:0; }
 .sum b { color:var(--data); font-weight:500; }
 .link { background:none; border:0; padding:4px 0; color:var(--muted); text-decoration:underline; font-size:.8125rem; min-height:24px; }
@@ -387,6 +400,7 @@ canvas { display:block; width:100%; }
     <section class="panel p-log" aria-labelledby="h-log">
         <h2 id="h-log"><span id="logname">航程日誌</span><span class="log">LOGBOOK</span></h2>
         <p class="sum" id="today"></p>
+        <div class="rhy" id="rhy" hidden></div>
         <ul class="logs" id="logs"></ul>
         <p class="sum" style="margin-top:8px"><span data-t="logNote">紀錄只存在這台裝置的瀏覽器，不會上傳。</span> <button type="button" class="link" id="clear" data-t="clear">清除紀錄</button></p>
       </section>
@@ -439,7 +453,7 @@ var TX = {
     pcRunLast:{ liner:'這段飛完，就是 15 分鐘長休息', defense:'這段守完，就是 15 分鐘長休息' },
     pcIdle0:'按「 {go} 」開始第 1 段', pcIdle:'按「 {go} 」開始第 {k} 段',
     pcBrk:'休息到 {t}，再按「 {go} 」開始第 {k} 段', pcBrkLong:'長休息到 {t}，之後新的一輪從第 1 段開始',
-    legNo:'航段 LEG ', lapOne:'這一段', lapSum:'總計', pomo:'番茄鐘', pomoA:'番茄鐘：這一輪完成 {n} 段，共 4 段', brkSkip:'結束休息', pomoToday:' · 🍅 {p} 顆',
+    rhyDay:'今天的專注時段', rhyWeek:'近 7 天（分鐘）', rhyNow:'今天', wd:['日','一','二','三','四','五','六'], legNo:'航段 LEG ', lapOne:'這一段', lapSum:'總計', pomo:'番茄鐘', pomoA:'番茄鐘：這一輪完成 {n} 段，共 4 段', brkSkip:'結束休息', pomoToday:' · 🍅 {p} 顆',
     brkLab:{ liner:'加油進度', defense:'護盾冷卻' },
     brkSt:{ liner:{ s:'停靠 The Loop 加油中，休息 5 分鐘', l:'長休息 15 分鐘，可以下機走走' }, defense:{ s:'護盾冷卻中，休息 5 分鐘', l:'長休息 15 分鐘，防線交給攔截網' } } },
   en: { title:'Orbit Timer', earth:'Earth', liner:'Airliner', defense:'Defense', worldG:'World', modeG:'Mode', sound:'Sound', full:'Full screen', theme:'Light or dark', speed:'Orbit speed', dl:'Download', tpe:'Taipei',
@@ -465,7 +479,7 @@ var TX = {
     pcRunLast:{ liner:'After this leg: a 15-minute long break', defense:'After this watch: a 15-minute long break' },
     pcIdle0:'Press “{go}” to start leg 1', pcIdle:'Press “{go}” to start leg {k}',
     pcBrk:'Break until {t}, then press “{go}” for leg {k}', pcBrkLong:'Long break until {t}; then a new round starts at leg 1',
-    legNo:'LEG ', lapOne:'This leg', lapSum:'Total', pomo:'Pomodoro', pomoA:'Pomodoro: {n} of 4 legs done this round', brkSkip:'End break', pomoToday:' · 🍅 {p}',
+    rhyDay:'Focus hours today', rhyWeek:'Last 7 days (minutes)', rhyNow:'Today', wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], legNo:'LEG ', lapOne:'This leg', lapSum:'Total', pomo:'Pomodoro', pomoA:'Pomodoro: {n} of 4 legs done this round', brkSkip:'End break', pomoToday:' · 🍅 {p}',
     brkLab:{ liner:'Refueling', defense:'Shield cooldown' },
     brkSt:{ liner:{ s:'Refueling at The Loop: 5-minute break', l:'Long break, 15 minutes: stretch your legs' }, defense:{ s:'Shield cooling down: 5-minute break', l:'Long break, 15 minutes: the net holds the line' } } }
 };
@@ -608,6 +622,12 @@ var LOG = load(LK, []);
 var SK = 'lsa711-orbit-stats';
 var ST = load(SK, null);
 if (!ST) { ST = { toLsa:0, toEarth:0, linerMs:0, defMs:0 }; LOG.forEach(function (e) { if (e.kind === 'cd') ST[e.mode === 'defense' ? 'defMs' : 'linerMs'] += e.ms || 0; }); save(SK, ST); }
+// 近 7 天的專注紀錄（結束時間＋長度）：日誌只留 60 筆，用得勤的人撐不到 7 天，所以另外存、照日期刪。第一次打開時用現有日誌補
+var WK = 'lsa711-orbit-week';
+var WEEK = load(WK, null);
+if (!Array.isArray(WEEK)) WEEK = LOG.map(function (e) { return { at:new Date(e.at).getTime(), ms:e.ms || 0 }; });
+function dayStart(back) { var d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate() - back).getTime(); }
+function addWeek(at, ms) { WEEK.unshift({ at:at, ms:ms }); WEEK = WEEK.filter(function (e) { return e.at >= dayStart(6); }); save(WK, WEEK); }
 function addTrip(to) { ST[to === 'lsa' ? 'toLsa' : 'toEarth']++; save(SK, ST); renderStats(); }
 function dur(ms) {
   var t = T(), m = Math.round(ms / 60000), h = Math.floor(m / 60);
@@ -733,7 +753,7 @@ function restoreRun() {
   else if (R.status === 'run' && R.endAt > now) { C.status = 'run'; C.endAt = R.endAt; C.remain = R.endAt - now; }
   else if (R.status === 'run') {   // 離開期間已經飛完：記這一段（時間記成真正飛完的那一刻），休息從那一刻起算
     C.status = 'run'; C.remain = 0; finish();
-    LOG[0].at = new Date(R.endAt).toISOString(); save(LK, LOG); renderLog();
+    LOG[0].at = new Date(R.endAt).toISOString(); save(LK, LOG); WEEK[0].at = R.endAt; save(WK, WEEK); renderLog();
     if (BR.on) { BR.endAt = R.endAt + BR.total; if (brkLeft() <= 60000) BR.warned = true; if (brkLeft() <= 0) endBreak(); }
   } else if (R.br) { C.status = 'done'; C.remain = 0; BR = R.br; if (brkLeft() <= 0) endBreak(); }
   else { C.status = 'idle'; C.remain = C.total; }
@@ -784,7 +804,7 @@ function finish() {
   LOG.unshift({ at: new Date().toISOString(), kind:'cd', mode:S.mode, world:S.world, ms:C.total, name: $('task').value.trim(), pomo: S.pomo || undefined });
   if (S.pomo) { PO.n = Math.min(POMO.legs, PO.n + 1); var lg = PO.n >= POMO.legs; BR = { on:true, long:lg, total: lg ? POMO.long : POMO.brk, endAt: Date.now() + (lg ? POMO.long : POMO.brk), warned:false }; }
   ST[S.mode === 'defense' ? 'defMs' : 'linerMs'] += C.total; save(SK, ST);
-  LOG = LOG.slice(0, 60); save(LK, LOG); renderLog();
+  LOG = LOG.slice(0, 60); save(LK, LOG); addWeek(Date.now(), C.total); renderLog();
   // 對接那一刻先由 The Loop（橙羽）報相對速度 0、對接鎖定；客機模式 3.5 秒後再由子琦接「 燃料充填完成 」
   if (S.mode === 'liner') {
     speak('orangewing', DOCK[S.lang].dock);
@@ -981,18 +1001,36 @@ function swRender() {
     return '<li><span class="log">' + t.legNo + (i + 1) + '</span><b class="log">' + hms(l - (i ? W.laps[i - 1] : 0), true) + '</b><span class="log">' + hms(l, true) + '</span></li>';
   }).slice(-5).reverse().join('');
 }
-$('swgo').onclick = function () { if (W.running) { W.acc += Date.now() - W.t0; W.running = false; } else { W.t0 = Date.now(); W.running = true; tip('sw'); } swRender(); };
+$('swgo').onclick = function () { if (W.running) { W.acc += Date.now() - W.t0; W.running = false; W.end = Date.now(); } else { W.t0 = Date.now(); W.running = true; tip('sw'); } swRender(); };
 $('swlap').onclick = function () { var el = W.acc + (W.running ? Date.now() - W.t0 : 0); if (el) { W.laps.push(el); swRender(); } };
 $('swreset').onclick = function () {
   var el = W.acc + (W.running ? Date.now() - W.t0 : 0);
-  if (el >= 60000) { LOG.unshift({ at:new Date().toISOString(), kind:'sw', mode:S.mode, world:S.world, ms:el, name:$('task').value.trim() }); LOG = LOG.slice(0, 60); save(LK, LOG); renderLog(); }
+  if (el >= 60000) { LOG.unshift({ at:new Date().toISOString(), kind:'sw', mode:S.mode, world:S.world, ms:el, name:$('task').value.trim() }); LOG = LOG.slice(0, 60); save(LK, LOG); addWeek(W.running ? Date.now() : W.end, el); renderLog(); }   // 用按暫停的時間，隔很久才重設也不會畫錯時段
   W = { running:false, acc:0, t0:0, laps:[] }; swRender();
 };
 
 // ---------- 日誌 ----------
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
+function renderRhythm() {
+  var t = T(), d0 = dayStart(0), d1 = dayStart(-1), box = $('rhy'), segs = '', cols = '', say = [], sums = [], i, max = 1;
+  for (i = 6; i >= 0; i--) sums.push(WEEK.reduce(function (n, e) { return e.at >= dayStart(i) && e.at < dayStart(i - 1) ? n + Math.round(e.ms / 60000) : n; }, 0));
+  max = Math.max.apply(null, sums);
+  box.hidden = !max; if (!max) return;      // 7 天都沒有紀錄就不畫空圖
+  WEEK.forEach(function (e) {
+    if (e.at < d0 || e.at >= d1) return;
+    var a = Math.max(d0, e.at - e.ms);      // 跨午夜的那段只畫今天的部分
+    segs += '<i style="left:' + ((a - d0) / (d1 - d0) * 100).toFixed(2) + '%;width:' + ((e.at - a) / (d1 - d0) * 100).toFixed(2) + '%"></i>';
+  });
+  sums.forEach(function (n, k) {
+    var nm = k === 6 ? t.rhyNow : t.wd[new Date(dayStart(6 - k)).getDay()];
+    say.push(nm + ' ' + n);
+    cols += '<div' + (k === 6 ? ' class="now"' : '') + '><div class="col"><span class="log">' + (n || '') + '</span><i style="height:' + (n ? Math.max(2, Math.round(n / max * 44)) : 0) + 'px"></i></div><span class="dn">' + nm + '</span></div>';
+  });
+  box.innerHTML = '<p>' + t.rhyDay + '</p><div class="day" aria-hidden="true">' + segs + '</div><div class="hrs log" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>' +
+    '<div class="week" role="img" aria-label="' + t.rhyWeek + (S.lang === 'zh' ? '：' : ': ') + say.join(S.lang === 'zh' ? '、' : ', ') + '"><p>' + t.rhyWeek + '</p>' + cols + '</div>';
+}
 function renderLog() {
-  renderStats();
+  renderStats(); renderRhythm();
   var t = T(), st = todayStat();
   $('logname').textContent = t.log[S.mode];
   $('today').innerHTML = fmt(t.today, { k:'<b class="log">' + st.k + '</b>', n:'<b class="log">' + st.n + '</b>' }) + (st.p ? fmt(t.pomoToday, { p:'<b class="log">' + st.p + '</b>' }) : '');
@@ -1004,8 +1042,8 @@ function renderLog() {
   }).join('');
 }
 $('clear').onclick = function () {
-  var any = LOG.length || ST.toLsa || ST.toEarth || ST.linerMs || ST.defMs;
-  if (any && confirm(T().clearAsk)) { LOG = []; save(LK, LOG); ST = { toLsa:0, toEarth:0, linerMs:0, defMs:0 }; save(SK, ST); renderLog(); }
+  var any = LOG.length || WEEK.length || ST.toLsa || ST.toEarth || ST.linerMs || ST.defMs;
+  if (any && confirm(T().clearAsk)) { LOG = []; save(LK, LOG); WEEK = []; save(WK, WEEK); ST = { toLsa:0, toEarth:0, linerMs:0, defMs:0 }; save(SK, ST); renderLog(); }
 };
 
 // ---------- 時鐘 ----------
