@@ -1,12 +1,12 @@
 # Robert Huang 黃星翰 × LSA-711
 
-> Robert Huang（黃星翰）的個人網站兼作品集：工作系統（證券業經營分析、Excel VBA 自動化）與寫作系統 LSA 人生系統架構（五層電子報、生活隨筆、虛構角色子琦與雙宇的小劇場）。主要語言：繁體中文。
+> Robert Huang（黃星翰）的個人網站兼作品集：工作系統（證券業經營分析、Excel VBA 自動化）與創作系統 LSA-711（以 LSA 人生系統架構寫的五層電子報、生活隨筆，虛構角色子琦與雙宇的小劇場、設定集、影片和小遊戲）。主要語言：繁體中文。
 
 ## 主要頁面
 
 - [首頁](https://robert3h.github.io/lsa711/)
 - [工作系統](https://robert3h.github.io/lsa711/work/)
-- [寫作系統 LSA](https://robert3h.github.io/lsa711/lsa/)
+- [創作系統 LSA-711](https://robert3h.github.io/lsa711/lsa/)
 - [全部傳訊（文章列表）](https://robert3h.github.io/lsa711/lsa/archive/)
 - [帶走五層提問：可以直接貼給 AI 的提示詞](https://robert3h.github.io/lsa711/lsa/toolkit/)
 - [賽博創界 設定集：子琦與雙宇的角色、星羽號機體與制服設定](https://robert3h.github.io/lsa711/lsa/cybertron/)

@@ -151,6 +151,12 @@ a[target="_blank"]::after { content: " ↗"; font-size: 0.85em; }
   .lang-switch > span[aria-hidden="true"]:first-child { display: none; }
 }
 
+/* 2026-12-19「寫作系統 LSA」改名「創作系統 LSA-711」後多了 4 個字元：手機選單在 375px 剛好塞滿，360px 的 Android 會整頁橫向捲動。
+   400px 以下只顯示「創作系統」（英文版「Creations」），後半段在畫面上收起來，報讀軟體照樣唸完整名稱（和 English → EN 同一招）；頁面標題仍是全名 */
+@media (max-width: 400px) {
+  .site-nav .nav-ext { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+
 /* ---------- 頁尾 ---------- */
 .site-footer { border-top: 1px solid var(--rule); margin-top: 96px; padding: 28px 0 40px; color: var(--muted); font-size: 0.9rem; }
 .site-footer p { margin: 0 0 6px; }
@@ -1863,10 +1869,10 @@ button.btn.primary { background: var(--accent); }
 }
 @media (prefers-reduced-motion: no-preference) { .dp-room { transition: border-color .15s, box-shadow .15s; } }
 
-/* ---------- 寫作系統首頁的兩張入口圖卡（2026-11-17）----------
-   原本是兩行文字連結，整頁最重要的兩個入口最不顯眼。改成左右兩張圖卡：整張是一個連結，滑過去框線變橘、圖片微微放大。
-   圖片用固定比例裁切，兩張高度一樣；手機上下排。 */
-.lsa-doors { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 24px 0 40px; }
+/* ---------- 創作系統首頁的入口圖卡（2026-11-17；2026-12-19 加「玩」變三張）----------
+   原本是兩行文字連結，整頁最重要的入口最不顯眼。改成並排圖卡：整張是一個連結，滑過去框線變橘、圖片微微放大。
+   圖片用固定比例裁切，每張高度一樣；手機上下排。2026-12-19「寫作系統」改名「創作系統 LSA-711」，入口改成讀／看／玩三條路。 */
+.lsa-doors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin: 24px 0 40px; }
 .lsa-door { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--rule); border-radius: 14px;
   background: var(--surface); color: var(--ink); text-decoration: none; }
 .lsa-door img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
@@ -1882,6 +1888,12 @@ button.btn.primary { background: var(--accent); }
   .lsa-door img { transition: transform .4s ease; }
   .lsa-door:hover img, .lsa-door:focus-visible img { transform: scale(1.03); }
   .lsa-door { transition: border-color .15s; }
+}
+/* 平板直拿（約 768px）三欄每張只剩 220px 上下：內距和標題縮一點，說明不會被擠成一長條 */
+@media (min-width: 641px) and (max-width: 899px) {
+  .lsa-doors { gap: 12px; }
+  .lsa-door-body { padding: 14px 14px 16px; }
+  .lsa-door-title { font-size: 1.2rem; }
 }
 @media (max-width: 640px) { .lsa-doors { grid-template-columns: 1fr; gap: 14px; } }
 

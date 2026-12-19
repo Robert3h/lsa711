@@ -907,7 +907,7 @@
     g.clearRect(0, 0, W, H);
     g.save(); rr(g, 0, 0, W, H, 44); g.clip(); g.fillStyle = c.bg; g.fillRect(0, 0, W, H); g.restore();
     frame(g, W, H, c);
-    var name = T.name || '星羽號乘客', from = T.n ? 'LSA-711' : 'THE LOOP', gateLine = 'GATE 02 · 寫作系統 · 預計航程 38+ 光年';
+    var name = T.name || '星羽號乘客', from = T.n ? 'LSA-711' : 'THE LOOP', gateLine = 'GATE 02 · 創作系統 · 預計航程 38+ 光年';
     var seed = name + T.date + T.seat;
     if (!wide) {
       var P = 64, R = W - P;
@@ -928,7 +928,7 @@
       perforation(g, W, H, 1600, false, c);
       txt(g, 'GATE', P, 1690, 22, c.muted, { mono: true, sp: 3 });
       txt(g, '02', P - 4, 1804, 116, c.ink, { mono: true, weight: 300 });
-      txt(g, '寫作系統', P, 1848, 24, c.muted);
+      txt(g, '創作系統', P, 1848, 24, c.muted);
       barcode(g, 330, 1668, 420, 96, seed, c.hi);
       dots(g, 540, 1810, T.n, c);
       txt(g, 'robert3h.github.io/lsa711', 540, 1862, 20, c.muted, { mono: true, align: 'center', sp: 1 });
@@ -955,7 +955,7 @@
       var cx = 1700;
       txt(g, 'GATE', cx, 128, 22, c.muted, { mono: true, sp: 3, align: 'center' });
       txt(g, '02', cx, 236, 104, c.ink, { mono: true, weight: 300, align: 'center' });
-      txt(g, '寫作系統', cx, 280, 22, c.muted, { align: 'center' });
+      txt(g, '創作系統', cx, 280, 22, c.muted, { align: 'center' });
       txt(g, T.seat, cx, 336, 26, c.ink, { mono: true, align: 'center', weight: 600 });
       barcode(g, 1570, 372, 260, 84, seed, c.hi);
       dots(g, cx, 500, T.n, c);
