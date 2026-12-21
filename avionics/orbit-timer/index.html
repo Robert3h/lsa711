@@ -255,6 +255,8 @@ canvas { display:block; width:100%; }
 
 .foot { margin-top:22px; padding-top:12px; border-top:1px solid var(--rule); font-size:.8125rem; color:var(--muted); display:flex; flex-wrap:wrap; gap:8px 18px; justify-content:space-between; }
 .foot a { color:var(--muted); }
+/* 回航電艙的連結只有一行字高（20px），手指不好點：上下各加 4px 可點範圍，再用負外距抵掉，頁尾版面不變（2026-12-21） */
+#back { padding-block:4px; margin-block:-4px; }
 .foot .cr { flex-basis:100%; margin:0; font-size:.75rem; line-height:1.6; }
 .foot .cr a { overflow-wrap:anywhere; }
 /* 藏起來的導覽影片：小圖示平常淡淡的；移過去、點一下或用鍵盤停在上面，子琦的泡泡才出來（泡泡和圖示之間不留空隙，滑鼠移進泡泡不會消失） */
