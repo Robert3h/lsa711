@@ -86,7 +86,7 @@ body.rec.playing { cursor:none; }   /* 錄影（網址加 ?rec）時不要拍到
 /* ---- 播放控制列（2026-12-15 Robert：「 影片似乎沒有播放進度條？也沒有辦法中途暫停 」）----
    放在舞台最下面的空白處，平常淡淡的，滑鼠移上去才清楚；網址加 ?rec 錄影時整列不出現。
    進度條上的小刻度＝每一句的開頭，點進度條就從那一句開始播（不從一句講到一半的地方開始） */
-.ctl { position:absolute; left:64px; right:64px; top:1028px; height:44px; display:flex; align-items:center; gap:20px; opacity:.55; transition:opacity .3s; }
+.ctl { position:absolute; left:64px; right:64px; top:1028px; height:44px; display:flex; align-items:center; gap:20px; opacity:.8; transition:opacity .3s; }   /* .55 → .8（2026-12-21）：.55 把時間字淡成 #606366、對比 3.13；.8 約 5.0，仍比畫面淡一點 */
 .ctl:hover, .ctl:focus-within, body.paused .ctl { opacity:1; }
 body.rec .ctl { display:none; }
 .ctl button { width:44px; height:44px; border-radius:50%; border:1px solid var(--rule); background:var(--panel2); color:var(--ink); display:grid; place-items:center; cursor:pointer; flex:none; padding:0; }

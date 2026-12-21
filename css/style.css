@@ -380,6 +380,10 @@ section > h2:not(.log)::before { content: "✦ "; color: var(--accent); }
 .plain-list { list-style: none; padding: 0; margin: 0; }
 .plain-list li { padding: 8px 0; border-bottom: 1px solid var(--rule); }
 .plain-list a { display: inline-block; padding: 2px 0; min-height: 24px; }
+/* 自成一段的純文字連結（文章裡的網址、「 ← 回艙位配置圖 」「 還有疑問？先看常見問題 」…）只有一行字、高 20px 上下，手指不好點（健檢：至少 24px，2026-12-21）。
+   行內元素的上下內距不會撐開行高，版面不變，只把可點範圍往上下各延伸 4px。
+   :where() 讓權重降到最低：導覽列、麵包屑、按鈕等自己有 padding 的規則照舊優先；有 class 的連結不受影響。 */
+:where(p, li) > a:where(:not([class])) { padding-block: 4px; }
 
 /* ---------- 文章列表：傳訊紀錄 ---------- */
 .entries { list-style: none; margin: 0; padding: 0; }
@@ -437,7 +441,7 @@ figcaption, .caption { color: var(--muted); font-size: 0.9rem; line-height: 1.6;
 .crumbs { margin: 0 0 10px; }
 .crumbs ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; }
 .crumbs ol > li + li::before { content: "//"; margin: 0 8px; color: var(--muted); }   /* 只加在路徑之間，不加在 ▾ 選單裡 */
-.crumbs a { color: var(--accent); text-decoration: none; display: inline-block; padding: 6px 0; }
+.crumbs a { color: var(--accent); text-decoration: none; display: inline-block; padding: 6px 0; min-width: 24px; }   /* 「 LSA 」只有 23px 寬，健檢點選範圍至少 24px（2026-12-21） */
 .crumbs a:hover, .crumbs a:focus-visible { color: var(--accent-strong); text-decoration: underline; }
 .crumb-here { color: var(--ink); font-weight: 700; }
 /* LSA 的同層頁面選單：▾ 用點的打開（手機也能用），桌機滑鼠移上去也會打開（js/site.js） */
