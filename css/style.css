@@ -1875,6 +1875,23 @@ button.btn.primary { background: var(--accent); }
 }
 @media (prefers-reduced-motion: no-preference) { .dp-room { transition: border-color .15s, box-shadow .15s; } }
 
+/* ---------- 創作系統頁首橫幅（2026-12-22）----------
+   和 LinkedIn 橫幅同一張圖。電腦：字疊在圖左邊的深藍色空白處（底圖固定是深色，所以字固定用淺色，不跟主題變）；
+   平板、手機：圖在上、字在下，字用主題的顏色。 */
+.lsa-head { padding-top: 24px; }
+.lsa-head .lead { max-width: none; }   /* 電腦上排成一行，不會把「時刻」拆開 */
+.lsa-hero { margin-bottom: 20px; }
+.lsa-hero img { width: 100%; border-radius: 14px; }
+.lsa-hero-text { margin-top: 18px; }
+.lsa-hero-lines { margin: 0; font-size: 1.05rem; line-height: 1.75; }
+@media (min-width: 900px) {
+  .lsa-hero { position: relative; }
+  .lsa-hero-text { position: absolute; left: 15.5%; top: 0; bottom: 0; margin: 0; display: flex; flex-direction: column; justify-content: center; color: #ececea; }
+  .lsa-hero-text .log { color: #a2a6aa; }
+  .lsa-hero-text h1 { margin: 2px 0 10px; font-size: clamp(1.8rem, 3.4vw, 2.3rem); }
+  .lsa-hero-lines { font-size: clamp(1rem, 1.75vw, 1.15rem); line-height: 1.7; }
+}
+
 /* ---------- 創作系統首頁的入口圖卡（2026-11-17；2026-12-19 加「玩」變三張）----------
    原本是兩行文字連結，整頁最重要的入口最不顯眼。改成並排圖卡：整張是一個連結，滑過去框線變橘、圖片微微放大。
    圖片用固定比例裁切，每張高度一樣；手機上下排。2026-12-19「寫作系統」改名「創作系統 LSA-711」，入口改成讀／看／玩三條路。 */
