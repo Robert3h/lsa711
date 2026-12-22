@@ -23,6 +23,16 @@
   }
   paint();
 
+  // ---------- 1b. 頁首實際高度 → --header-h（2026-12-22）----------
+  // CSS 寫的 60px 只對電腦版成立：手機頁首有三行（約 115px）、平板兩行，從連結跳到段落時標題會被蓋住。
+  // 高度會跟著寬度、語言、字級變，所以直接量；位置條是疊上去的，不算在頁首高度裡
+  var siteHeader = document.querySelector('.site-header');
+  function headerHeight() {
+    if (siteHeader) root.style.setProperty('--header-h', Math.ceil(siteHeader.getBoundingClientRect().height) + 'px');
+  }
+  headerHeight();
+  window.addEventListener('resize', headerHeight);
+
   // ---------- 2. 按 Email 時直接複製，並提示 ----------
   // 很多人電腦沒設定郵件程式，按 mailto 會沒反應；複製下來貼到自己的信箱最穩
   var toast = document.createElement('div');

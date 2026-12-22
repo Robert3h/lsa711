@@ -40,7 +40,7 @@
   --gutter: 16px;
   --measure: 36em;       /* 中文長文行寬 */
   --wide: 68rem;
-  --header-h: 60px;
+  --header-h: 60px;      /* 沒有 JS 時的預設值；site.js 1b 會換成實際量到的高度 */
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -913,7 +913,7 @@ button.btn.primary { background: var(--accent); }
 /* minmax(0, 1fr)：每欄永遠一樣寬。只寫 1fr 的話，長網址這種不能斷行的字會把某一欄撐寬，另一欄被擠成細條（2026-10-29 手機實測） */
 .albums { display: grid; gap: 22px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (min-width: 760px) { .albums { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.album { margin: 0; scroll-margin-top: calc(var(--header-h) + 20px); }
+.album { margin: 0; scroll-margin-top: calc(var(--toc-offset, 52px) + 8px); }   /* 頁首高度 html 已經讓了，這裡只補位置條 */
 .album h3 { font-size: 1rem; margin: 10px 0 2px; line-height: 1.45; }
 .album .log { margin: 0; }
 .album-open { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
@@ -1236,7 +1236,7 @@ button.btn.primary { background: var(--accent); }
 .arc-pass:hover::after { border-top-color: var(--accent); border-right-color: var(--accent); }
 /* 維修日誌頁首的「快速通關」（2026-11-19）：同一張登機證，裡面是子琦一句話＋兩顆比例按鈕；整張不是連結，按鈕才是 */
 .lb-quick { display: flex; margin: 18px 0 20px; max-width: 560px; }
-#h-deck { scroll-margin-top: 130px; }   /* 從快速通關跳下來時，標題不要被頂端的頁首＋位置條蓋住 */
+#finder-h { scroll-margin-top: calc(var(--toc-offset, 52px) + 40px); }   /* 首頁「說一句最近卡住的事」跳進來（2026-12-22）：標題上面還有子琦頭像和職稱，多讓一點才看得到整張卡 */
 .lb-quick::before, .lb-quick::after { background: var(--bg); }
 .lb-quick-say { display: flex; align-items: center; gap: 10px; line-height: 1.6; }
 .lb-quick-say img { width: 40px; height: 40px; border-radius: 50%; flex: none; border: 2px solid var(--accent); }
