@@ -48,6 +48,9 @@
    瀏覽器自己依螢幕寬度調整，手機和電腦都適用；不支援的舊瀏覽器照原本方式斷行，不影響閱讀 */
 p, li, dd, figcaption, blockquote { text-wrap: pretty; }
 h1, h2, h3, dd, .sub, .lead, .poster-title, .case-card-title, .case-card-ab { text-wrap: balance; }   /* 短段落：每行長度平均，中文也有效（pretty 對中文沒作用） */
+/* 照詞換行（2026-12-25，網站檢查第 2 項）：site.js 在詞和詞之間放 <wbr>，這裡規定只能在那些地方換行；真的放不下才拆 */
+.by-word { word-break: keep-all; overflow-wrap: anywhere; }
+.by-word .keep { white-space: nowrap; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--header-h) + 12px); }
 
 body {
@@ -95,7 +98,8 @@ a[target="_blank"]::after { content: " ↗"; font-size: 0.85em; }
 /* 桌機：名字在左，選單＋語言＋主題按鈕靠右排成一行 */
 .site-name { order: 1; }
 .site-header .site-nav { order: 2; margin-left: auto; }
-.site-header .theme-toggle { order: 3; }
+.site-header .lang-switch { order: 3; margin-left: -4px; }   /* 2026-12-25 語言切換搬出選單（手機要排在第一排）；電腦版維持原本 16px 的間距 */
+.site-header .theme-toggle { order: 4; }
 .site-name { font-weight: 700; color: var(--ink); text-decoration: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }   /* 名字不從中間斷開（2026-10-29） */
 /* 星芒小標記（2026-11-16）：最輕量的做法——只放圖示、不帶文字，招募者看到的還是「Robert Huang 黃星翰」這個名字優先 */
 .site-mark { width: 20px; height: 20px; flex: none; }
@@ -128,33 +132,56 @@ a[target="_blank"]::after { content: " ↗"; font-size: 0.85em; }
 }
 .theme-toggle:hover { color: var(--ink); border-color: var(--muted); }
 
-/* 手機：固定在上方的頁首只佔兩行，把畫面留給內容
-   第一行：名字＋主題按鈕；第二行：選單＋語言切換 */
+/* 手機：固定在上方的頁首只佔兩行，把畫面留給內容（兩排怎麼放，見下面 767px 那段） */
 @media (max-width: 559px) {
   .site-header .wrap { padding-top: 8px; padding-bottom: 6px; gap: 2px 12px; }
-  .site-name { flex: 1; }
-  .site-header .theme-toggle { order: 2; }
-  /* 2026-10-29：畫面比 375px 窄、系統字又比較大時，「關於」被擠到下一行、「中文」被拆成直排。
-     改成：每個項目都不能從中間斷開；真的放不下時，整個語言切換換到下一行靠右，而不是把字拆開 */
-  .site-header .site-nav { order: 3; width: 100%; margin-left: 0; justify-content: space-between; flex-wrap: wrap; gap: 0 12px; }
+  /* 2026-10-29：畫面比 375px 窄、系統字又比較大時，每個選單項目都不能從中間斷開 */
   .site-nav ul { gap: 0 14px; flex-wrap: nowrap; }
   .site-nav li, .site-nav a { white-space: nowrap; }
-  .lang-switch { gap: 4px; flex-shrink: 0; white-space: nowrap; margin-left: auto; }
-  .lang-switch a { padding: 10px 8px; margin: -10px -8px; }   /* 「EN」只有兩個字母，點擊範圍加大；負外距抵銷，版面寬度不變（健檢 C11） */
-  /* 完整的 English 只在視覺上藏起來，報讀軟體照樣唸得到 */
-  .lang-switch .l-full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .lang-switch .l-short { display: inline; }
 }
-/* 很窄的手機（約 360px 以下）：選單字距再縮一點、拿掉 🌐，讓三個選單和語言切換盡量擠在同一行 */
+/* 很窄的手機（約 360px 以下）：選單字距再縮一點，讓三個選單擠在同一行 */
 @media (max-width: 380px) {
   .site-nav ul { gap: 0 10px; }
-  .lang-switch > span[aria-hidden="true"]:first-child { display: none; }
 }
 
 /* 2026-12-19「寫作系統 LSA」改名「創作系統 LSA-711」後多了 4 個字元：手機選單在 375px 剛好塞滿，360px 的 Android 會整頁橫向捲動。
    400px 以下只顯示「創作系統」（英文版「Creations」），後半段在畫面上收起來，報讀軟體照樣唸完整名稱（和 English → EN 同一招）；頁面標題仍是全名 */
 @media (max-width: 400px) {
   .site-nav .nav-ext { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+
+/* 手機頁首兩排（2026-12-25，網站檢查第 1 項）：12/10「關於」改名「我的護照」之後，語言切換被擠到第三排，頁首高 116px。
+   第一排：名字、語言、深淺色；第二排：選單。語言只留「要換過去的那個」，深淺色只留圖示（報讀軟體照樣唸「切換淺色」） */
+@media (max-width: 767px) {
+  .site-header .wrap { gap: 2px 14px; padding-top: 8px; padding-bottom: 6px; }
+  .site-name { flex: 1; }
+  .site-header .lang-switch { order: 2; margin-left: 0; gap: 4px; flex-shrink: 0; white-space: nowrap; }
+  .lang-switch .lang-cur, .lang-switch > span[aria-hidden="true"] { display: none; }
+  .lang-switch a { padding: 10px 8px; margin: -10px -8px; }
+  .lang-switch .l-full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .lang-switch .l-short { display: inline; }
+  .site-header .theme-toggle { order: 3; position: relative; width: 44px; height: 44px; margin: -4px; padding: 0; border: 0; flex: none;
+    overflow: hidden; white-space: nowrap; text-indent: 60px; }   /* 字推到框外（字級不變）；點選範圍 44px，看得到的框是下面 ::after 的 36px */
+  .site-header .site-nav { order: 4; width: 100%; margin-left: 0; }
+  /* 圖示是「按了會變成什麼」：深色時是太陽、淺色時是月亮，和按鈕原本的字同一個意思 */
+  .theme-toggle::before { content: ""; position: absolute; inset: 0; margin: auto; width: 20px; height: 20px; background: currentColor; -webkit-mask: var(--sun) center / contain no-repeat; mask: var(--sun) center / contain no-repeat;
+    --sun: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4.2'/%3E%3Cpath d='M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3 7 7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7'/%3E%3C/svg%3E"); }
+  :root[data-theme="light"] .theme-toggle::before { --sun: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M20 14.2A8.3 8.3 0 0 1 9.8 4 8.3 8.3 0 1 0 20 14.2Z'/%3E%3C/svg%3E"); }
+  .theme-toggle::after { content: ""; position: absolute; inset: 4px; border: 1px solid var(--rule); border-radius: 4px; }
+  .theme-toggle:hover::after { border-color: var(--muted); }
+}
+/* 直拿的平板：選單和按鈕本來就排不進同一排，照手機的分法：名字、語言、深淺色在上，選單在下 */
+@media (min-width: 768px) and (max-width: 899px) {
+  .site-header .wrap { padding-top: 7px; padding-bottom: 6px; }
+  .site-name { flex: 1; }
+  .site-header .lang-switch { order: 2; margin-left: 0; }
+  .site-header .theme-toggle { order: 3; }
+  .site-header .site-nav { order: 4; width: 100%; margin-left: 0; }
+}
+@media (max-width: 374px) {
+  .site-header .wrap { column-gap: 12px; }
+  .site-name { font-size: 0.92rem; }
+  .lang-switch svg { display: none; }
 }
 
 /* ---------- 頁尾 ---------- */
@@ -668,6 +695,13 @@ html.slides-lock, html.slides-lock body { overflow: hidden; }
 /* ---------- 翻頁書（2026-12-25，js/flip.js）----------
    原本的一排圖（.slides-track）留給沒有 JS 的情況；翻頁書開始後才收起來 */
 .fb-on .slides-track { display: none; }
+/* 有 JS 時，翻頁書準備好之前只露出封面（2026-12-25）：後面幾頁藏著就不會被下載，封面留著、版面不會跳。沒有 JS 時照樣整排都在 */
+.js .slides.is-book:not(.fb-on) .slides-track figure:not(:first-child) { display: none; }
+/* 手機直拿：site.js 選好比例之前就先顯示 4:5，不會先下載一張看不到的 16:9 封面，畫面也不會換一次 */
+@media (orientation: portrait) {
+  .js .deck-pair:not(.is-set) > [data-ratio="wide"] { display: none; }
+  .js .deck-pair:not(.is-set) > [data-ratio="tall"] { display: block; }
+}
 .fb-stage { position: relative; overflow-x: clip; padding: 10px 0 18px; cursor: pointer; touch-action: pan-y pinch-zoom;
   user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; --sh: 0; }
 .fb-stage:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
@@ -1612,8 +1646,9 @@ button.btn.primary { background: var(--accent); }
 /* 三句話：直向流程，左側一條線串起三個節點（上一步的產出＝下一步的輸入）；刻意不做卡片，避免和五站流程重複 */
 .prose .steps { list-style: none; margin: 18px 0 8px; padding: 0; }
 .prose .steps > li { position: relative; padding: 0 0 22px 46px; margin: 0; }
-.steps > li::before { content: ""; position: absolute; left: 13px; top: 32px; bottom: 4px; border-left: 1px solid var(--rule); }
-.steps > li:last-child::before { display: none; }
+/* 限定 .prose（2026-12-25）：「帶走五層提問」的三個步驟也叫 .steps，沒限定時那頁左邊會多一條從頂到底的直線 */
+.prose .steps > li::before { content: ""; position: absolute; left: 13px; top: 32px; bottom: 4px; border-left: 1px solid var(--rule); }
+.prose .steps > li:last-child::before { display: none; }
 .steps .node { position: absolute; left: 0; top: 2px; width: 28px; height: 28px; display: grid; place-items: center;
   border: 1px solid var(--data); border-radius: 50%; font-size: .75rem; }
 .prose .steps p { margin: 0; }
@@ -2804,6 +2839,13 @@ html.pp-lock, html.pp-lock body { overflow: hidden; }
   .dp .dp-deck :is(.dp-cockpit, .dp-avionics, .dp-hangar).dp-photo > .dp-pair { height: auto; aspect-ratio: 2 / 3; }
   .dp .dp-deck .dp-photo:not(.dp-cockpit):not(.dp-avionics):not(.dp-hangar) { padding-bottom: 150px; }
   .dp .dp-deck .dp-photo:not(.dp-cockpit):not(.dp-avionics):not(.dp-hangar) > .dp-pair { height: 166px; }
+}
+/* 手機的小艙房（2026-12-25，網站檢查第 6 項）：一排兩間、照片放右邊時，字只剩窄窄一條（「機上娛／樂」）。改成和電腦版一樣，字在上、照片在下 */
+@media (max-width: 760px) {
+  .dp .dp-deck .dp-photo:not(.dp-cockpit):not(.dp-avionics):not(.dp-hangar) { padding: 12px 12px 142px; justify-content: flex-start; }
+  .dp .dp-deck .dp-photo:not(.dp-cockpit):not(.dp-avionics):not(.dp-hangar) .dp-n { margin-top: 0; }
+  .dp .dp-deck .dp-photo:not(.dp-cockpit):not(.dp-avionics):not(.dp-hangar) > .dp-pair { top: auto; width: 100%; height: 142px; border-radius: 0 0 9px 9px;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 24%); mask-image: linear-gradient(to bottom, transparent, #000 24%); }
 }
 /* 淺色的機讀碼帶像貼上去的紙條（12/10 晚 Robert：「在淺色模式下變成很像紙條XD」）：
    原本是不透明米白、把底紋整片蓋掉 → 改成很淡的半透明，底紋透得過來；上緣用和頁首一樣的金色細線，像印在同一張紙上 */

@@ -28,7 +28,7 @@
     var prev = bar.querySelector('[data-dir="-1"]'), next = bar.querySelector('[data-dir="1"]'), count = bar.querySelector('.slides-count');
 
     // c＝翻過了幾張紙。攤開兩頁：左邊是第 2c 頁、右邊是第 2c+1 頁；一次一頁：就是第 c+1 頁（c 從 0 算）
-    var live = !('IntersectionObserver' in window), two = false, c = 0, busy = false, turn = null, peek = 0;
+    var live = !('IntersectionObserver' in window), seen = live || !!o.pop, two = false, c = 0, busy = false, turn = null, peek = 0;
     function last() { return two ? Math.floor(N / 2) : N - 1; }
     function left(k) { return two ? 2 * k - 1 : -1; }
     function right(k) { return two ? 2 * k : k; }
@@ -58,6 +58,11 @@
       });
     }
     function warm(i) { if (items[i] && !items[i].pre) { items[i].pre = new Image(); items[i].pre.src = items[i].src; } }
+    // 先載好前後幾頁，翻的時候才不會空白。還在封面、書也還沒進到畫面時不載（2026-12-25）：很多讀者只看文章、不翻圖卡
+    function ahead() {
+      if (!live || (c === 0 && !seen)) return;
+      for (var k = c - 1; k <= (c ? c + 2 : 1); k++) { warm(left(k)); warm(right(k)); }
+    }
     function render() {
       put(L, left(c), true); put(R, right(c), true);
       leaf.hidden = true; stage.style.setProperty('--sh', 0);
@@ -71,7 +76,7 @@
       var end = c === last();
       next.textContent = end ? '↺' : '→'; next.setAttribute('aria-label', end ? W.first : W.next); next.title = end ? W.first : '';
       if (sel) sel.value = pageOf(c);
-      if (live) for (var k = c - 1; k <= c + 2; k++) { warm(left(k)); warm(right(k)); }   // 前後幾頁先載好，翻的時候才不會空白
+      ahead();
     }
 
     // ---- 翻的動作 ----
@@ -245,10 +250,12 @@
       }, { rootMargin: '900px 0px' });
       io.observe(stage);
       // 第一次看到這一頁的第一本書，封面自己掀起一角再放回去：不用寫說明，讀者就知道可以翻（取代原本「右邊露出下一張」）
-      if (!o.pop && !CALM.matches) {
+      if (!o.pop) {
         var see = new IntersectionObserver(function (es) {
           if (!es.some(function (e) { return e.isIntersecting; })) return;
-          see.disconnect(); if (peeked) return; peeked = true;
+          see.disconnect(); seen = true; ahead();          // 書進到畫面了，先載好下一頁
+          if (peeked || CALM.matches) return;
+          peeked = true;
           peek = setTimeout(function () {
             if (c || busy || turn || !box.clientWidth) { peek = 0; return; }
             begin(1);

@@ -33,6 +33,45 @@
   headerHeight();
   window.addEventListener('resize', headerHeight);
 
+  // ---------- 1c. 標題照詞換行（2026-12-25，網站檢查第 2 項）----------
+  // 中文每個字中間都能換行，標題常把一個詞切成兩半（「經營分析／師」）。用瀏覽器內建的斷詞，在詞和詞之間放 <wbr>，
+  // 配合 style.css 的 .by-word 只在那些地方換行。瀏覽器不支援時照原本的方式斷行，不影響閱讀。
+  if (!EN && window.Intl && Intl.Segmenter) {
+    var words = new Intl.Segmenter('zh-Hant', { granularity: 'word' });
+    var WHOLE = /[「『《][^「」『』《》]{1,6}[」』》]|經營分析師|星海圖|陳雙宇|永瀨子琦|雙宇|子琦|黃星翰|[白金星綠橙墨銀]羽|星羽號|賽博創界|設定集/g;   // 整組不拆：六個字以內的引號、名字、斷詞常拆錯的詞
+    var CJK = /[\u3400-\u9fff]/, OPEN = /[「『《（(〈【\s]/, SHUT = /[」』》）)〉】，。、：；？！…—～·\s]/, TAIL = /[的了嗎呢吧著們地得]/;
+    document.querySelectorAll('h1, h2, h3, .lead, .sub, .entries .title, .arc-title, .pager-title, .news-text, .dp-room b, .dp-what').forEach(function (box) {
+      if (!CJK.test(box.textContent)) return;
+      var walk = document.createTreeWalker(box, 4), all = [], nodes = [], text = '', n, m;
+      while ((n = walk.nextNode())) all.push(n);
+      // 「C-level」「De-Claude」：瀏覽器會在連字號後面換行，包起來整個字一起走
+      all.forEach(function (t) {
+        while ((m = /[A-Za-z]{1,4}-[A-Za-z]{2,10}/.exec(t.data))) {
+          var word = t.splitText(m.index), after = word.splitText(m[0].length), keep = document.createElement('span');
+          keep.className = 'keep'; word.parentNode.insertBefore(keep, word); keep.appendChild(word); t = after;
+        }
+      });
+      walk = document.createTreeWalker(box, 4);
+      while ((n = walk.nextNode())) { nodes.push([n, text.length]); text += n.data; }
+      var cut = {};
+      Array.from(words.segment(text)).forEach(function (s) {
+        var i = s.index, a = text[i - 1], b = text[i];
+        if (i && !OPEN.test(a) && !SHUT.test(b) && !TAIL.test(b) && (CJK.test(a) || CJK.test(b)) && !(/\d/.test(a) && CJK.test(b))) cut[i] = 1;
+      });
+      WHOLE.lastIndex = 0;
+      while ((m = WHOLE.exec(text))) for (var k = m.index + 1; k < m.index + m[0].length; k++) delete cut[k];
+      box.classList.add('by-word');
+      nodes.forEach(function (x) {
+        // 由後往前切，前面的位置才不會跑掉
+        for (var i = x[0].data.length - 1; i >= 0; i--) {
+          if (!cut[x[1] + i]) continue;
+          var rest = i ? x[0].splitText(i) : x[0];
+          rest.parentNode.insertBefore(document.createElement('wbr'), rest);
+        }
+      });
+    });
+  }
+
   // ---------- 2. 按 Email 時直接複製，並提示 ----------
   // 很多人電腦沒設定郵件程式，按 mailto 會沒反應；複製下來貼到自己的信箱最穩
   var toast = document.createElement('div');
@@ -311,6 +350,7 @@
       window.dispatchEvent(new Event('resize'));
     }
     btns.forEach(function (b) { b.addEventListener('click', function () { show(b.getAttribute('data-pick')); }); });
+    pair.classList.add('is-set');      // 之後顯示哪一組由按鈕決定，style.css「手機直拿先顯示 4:5」那條不再管
     pick.hidden = false;
     show(PORTRAIT_PAIR && PORTRAIT_PAIR.matches ? 'tall' : 'wide');
   });
