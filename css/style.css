@@ -1918,6 +1918,45 @@ button.btn.primary { background: var(--accent); }
   .lsa-door-body { padding: 14px 14px 16px; }
   .lsa-door-title { font-size: 1.2rem; }
 }
+
+/* 創作系統頁的推薦航線登機證（2026-12-25 Robert 同意）：一條航線一張票，整張是一個連結，點了到全部傳訊頁打開那條航線。
+   功能理由：新讀者不知道從哪篇開始，一張票就是一條排好順序的路；票的外觀（底色、框線、撕票線）沿用首頁兩張登機證，
+   讀者一看就知道「這是可以拿著走的入口」。
+   手機橫滑、右邊露出下一張（和幻燈片同一招，最好的 UI 是不需要說明）；滑動只在這一排裡面，整頁不會橫向捲動。
+   寬螢幕（1100px 起，版面已經到最寬）5 張並排，全部一眼看完，不必滑。 */
+/* 橫滑那一排會把票的陰影切掉（淺色看起來像一條灰帶），所以橫滑時不加陰影、靠框線；5 張並排時才加回來 */
+.route-passes { list-style: none; margin: 16px 0 0; padding: 4px 2px 12px; display: flex; gap: 12px;
+  overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.route-passes::-webkit-scrollbar { display: none; }
+.route-passes > li { flex: 0 0 min(76%, 260px); display: flex; margin: 0; scroll-snap-align: start; }
+.route-pass { flex: 1; display: flex; flex-direction: column; gap: 6px; padding: 14px 16px 12px; color: var(--ink); text-decoration: none;
+  background: var(--pass-bg); border: 1px solid var(--pass-edge); border-radius: 14px;
+  transition: border-color .2s ease; }
+.route-pass-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.route-ico svg { display: block; width: 30px; height: 30px; color: var(--ink); }
+.route-pass-head .log { font-size: .75rem; letter-spacing: .12em; color: var(--muted); }
+/* 不從詞的中間斷行（Robert 2026-12-24：「希望不要有奇怪的換行」）：只在標點和空格換行，「還不認識我／們」這種斷法不會出現；
+   真的有一段長到一行放不下，才退回逐字換行（overflow-wrap），不會撐破票 */
+.route-pass-name, .route-pass-fit { word-break: keep-all; overflow-wrap: anywhere; }
+.route-pass-name { font-size: 1.15rem; font-weight: 700; line-height: 1.35; }
+.route-pass-fit { flex: 1; color: var(--muted); line-height: 1.6; }   /* 撐滿中間，撕票線和存根在每張票都對齊在底部 */
+.route-pass .pass-tear { margin: 6px -16px 4px; }   /* 撕票線拉到票的左右邊緣（內距 16px），缺口咬進外框 */
+.route-pass-stub { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.route-pass-stub .log { font-size: .8rem; color: var(--data); }
+.route-pass-go { color: var(--accent); font-weight: 600; white-space: nowrap; }
+.route-pass:hover, .route-pass:focus-visible { border-color: var(--accent); outline: none; }   /* 橘框＝可以點，和全站一致 */
+.route-pass:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+.route-pass:hover .pass-tear::before, .route-pass:hover .pass-tear::after,
+.route-pass:focus-visible .pass-tear::before, .route-pass:focus-visible .pass-tear::after { border-color: var(--accent); }
+.route-pass:hover .route-pass-go { text-decoration: underline; }
+/* 5 張並排時每張約 200px：內距和字小一點，「想先知道這裡在做什麼的你」這種 12 個字的句子才放得進一行 */
+@media (min-width: 1100px) {
+  .route-passes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); overflow: visible; padding: 0; }
+  .route-pass { padding: 14px 12px 12px; box-shadow: var(--pass-shadow); }
+  .route-pass:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+  .route-pass .pass-tear { margin: 6px -12px 4px; }
+  .route-pass-fit { font-size: .9rem; }
+}
 @media (max-width: 640px) { .lsa-doors { grid-template-columns: 1fr; gap: 14px; } }
 
 /* ---------- 傳訊頁的照片（2026-11-18）：手機在標題下面橫放；電腦放右欄、直式裁切、捲動時停在畫面上 ---------- */
