@@ -114,7 +114,7 @@
     b.addEventListener('click', function () {
       var up = tall && PORTRAIT && PORTRAIT.matches, k = up ? '-tall' : '', a = b.getAttribute('data-book' + k);
       // 長寬一致的相簿用翻頁書打開（2026-12-25，js/flip.js）；直橫混放的照舊一張一張看
-      if (a && window.flipOpen) window.flipOpen(up ? tall : items, +a, up ? tt : t, JSON.parse(b.getAttribute('data-jump' + k) || 'null'), b);
+      if (a && window.flipOpen) window.flipOpen(up ? tall : items, +a, up ? tt : t, JSON.parse(b.getAttribute('data-jump' + k) || 'null'), b, JSON.parse(b.getAttribute('data-hot' + k) || 'null'));
       else open(up ? tall : items, 0, up ? tt : t, b);
     });
   });

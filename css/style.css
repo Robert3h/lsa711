@@ -704,6 +704,12 @@ html.slides-lock, html.slides-lock body { overflow: hidden; }
 .album .book-dl { justify-content: flex-start; margin: 10px 0; gap: 8px; }
 .album .book-dl .btn-s { padding: 6px 10px; font-size: .82rem; }   /* 相簿卡片窄，兩顆要能並排 */
 @media (max-width: 600px) { .fb-on .slides-bar { gap: 8px; } .fb-on .slides-bar .log { min-width: 4em; } .fb-jump { max-width: 9.5em; } }
+/* 手冊裡可以點的地方：平常不加框（圖上已經是橘色按鈕、照片），滑鼠移過去、鍵盤選到才亮。手機上把可以按的範圍往外放大一點 */
+.fb-hot { position: absolute; z-index: 1; display: block; padding: 0; border: 0; border-radius: 6px; background: transparent; cursor: pointer; -webkit-user-drag: none; }
+.fb-hot::before { content: ""; position: absolute; inset: -6px; }
+.fb-hot:hover, .fb-hot:focus-visible { background: rgba(217, 119, 87, .16); box-shadow: 0 0 0 2px #d97757; outline: none; }
+.fb-ping { animation: fb-ping .9s ease-out; }
+@keyframes fb-ping { 0%, 60% { outline: 4px solid #d97757; outline-offset: -4px; } 100% { outline: 4px solid transparent; outline-offset: -4px; } }
 @media (prefers-reduced-motion: reduce) { .fb-book { transition: none; } }
 
 
@@ -1808,7 +1814,7 @@ button.btn.primary { background: var(--accent); }
 .mx-quote { margin: 8px 0 0; padding: 2px 0 2px 14px; border-left: 3px solid var(--data); }
 .mx-quote p { margin: 0; font-size: 1.1rem; font-weight: 700; line-height: 1.5; }
 .mx-quote footer { margin-top: 4px; color: var(--muted); font-size: 0.75rem; }
-.mx-go { align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; margin-top: auto; padding-top: 10px; }
+.mx-go { align-self: flex-start; margin-top: 16px; }
 .lb-ground { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 14px; }
 @media (min-width: 700px) { .lb-ground { grid-template-columns: repeat(2, 1fr); gap: 18px 24px; } }
 .lb-ground li { padding: 2px 0 2px 14px; border-left: 3px solid var(--rule); }

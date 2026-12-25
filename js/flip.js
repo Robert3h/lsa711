@@ -5,14 +5,16 @@
 // 沒有 JS 時，頁面上是原本可以左右滑的一排圖，內容一樣看得到。
 (function () {
   var EN = (document.documentElement.lang || '').indexOf('en') === 0;
-  var W = EN ? { prev: 'Previous page', next: 'Next page', first: 'Back to the cover', full: '⛶ Full screen', exit: '✕ Exit', close: '✕ Close', jump: 'Go to page', book: ', flip book. Use the left and right arrow keys.' }
-             : { prev: '上一頁', next: '下一頁', first: '回第一頁', full: '⛶ 全螢幕', exit: '✕ 離開', close: '✕ 關閉', jump: '跳到哪一頁', book: '，翻頁書，可以用左右方向鍵翻頁' };
+  var W = EN ? { prev: 'Previous page', next: 'Next page', first: 'Back to the cover', full: '⛶ Full screen', exit: '✕ Exit', close: '✕ Close', jump: 'Go to page', to: 'Go to: ', site: 'Open this page on the site (new tab)', book: ', flip book. Use the left and right arrow keys.' }
+             : { prev: '上一頁', next: '下一頁', first: '回第一頁', full: '⛶ 全螢幕', exit: '✕ 離開', close: '✕ 關閉', jump: '跳到哪一頁', to: '翻到：', site: '打開網站這一頁（另開新分頁）', book: '，翻頁書，可以用左右方向鍵翻頁' };
   var CALM = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   var peeked = false;
+  // 書裡可以點的地方（手冊）寫的是網站路徑，從這支程式自己的網址推回網站根目錄
+  var ROOT = document.currentScript ? new URL('..', document.currentScript.src).href : '/';
 
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; }
 
-  // box：.slides 外框；items：[{src, alt}]；a：寬÷高；o：{jump: 每頁短名, pop: 從相簿打開的浮層, close: 關閉時做的事}
+  // box：.slides 外框；items：[{src, alt}]；a：寬÷高；o：{jump: 每頁短名, hot: 書裡可以點的地方, pop: 從相簿打開的浮層, close: 關閉時做的事}
   function book(box, items, a, o) {
     var N = items.length, wide = a >= 1.15;
     var stage = el('div', 'fb-stage', '<div class="fb-book"><div class="fb-pg fb-l"><img alt=""><i></i></div><div class="fb-pg fb-r"><img alt=""><i></i></div>' +
@@ -40,6 +42,20 @@
       face.hidden = false;
       if (live && im.getAttribute('src') !== p.src) im.src = p.src;
       im.alt = speak ? p.alt : '';
+      if (o.hot) spots(face, speak ? i : -1);
+    }
+    // 手冊裡可以點的地方（目錄的照片、橘色按鈕）：{"頁碼": [[左, 上, 寬, 高（%）, 頁碼或網站路徑]]}，疊在圖上面；翻頁中先拿掉
+    function spots(face, i) {
+      if (face._at === i) return;
+      face._at = i;
+      face.querySelectorAll('.fb-hot').forEach(function (x) { x.remove(); });
+      (o.hot[i + 1] || []).forEach(function (s) {
+        var inside = typeof s[4] === 'number', e = el(inside ? 'button' : 'a', 'fb-hot');
+        if (inside) { e.type = 'button'; e.dataset.p = s[4] - 1; e.setAttribute('aria-label', W.to + (o.jump ? o.jump[s[4] - 1] : s[4])); }
+        else { e.href = /^https?:/.test(s[4]) ? s[4] : ROOT + s[4]; e.target = '_blank'; e.rel = 'noopener'; e.draggable = false; e.setAttribute('aria-label', W.site); }
+        e.style.cssText = 'left:' + s[0] + '%;top:' + s[1] + '%;width:' + s[2] + '%;height:' + s[3] + '%';
+        face.appendChild(e);
+      });
     }
     function warm(i) { if (items[i] && !items[i].pre) { items[i].pre = new Image(); items[i].pre.src = items[i].src; } }
     function render() {
@@ -165,7 +181,17 @@
     }
     stage.addEventListener('pointerup', drop); stage.addEventListener('pointercancel', drop);
     stage.addEventListener('click', function (e) {
-      if (dragged || zoomed()) { dragged = false; return; }
+      var spot = e.target.closest('.fb-hot');
+      if (dragged) { dragged = false; e.preventDefault(); return; }
+      if (spot) {
+        if (!spot.dataset.p) return;                      // 網站連結：讓瀏覽器自己開新分頁
+        var p = +spot.dataset.p, k = at(p);
+        if (k !== c) { go(k); stage.focus({ preventScroll: true }); return; }
+        var pg = right(c) === p ? R : L;                  // 那一頁已經攤在眼前：亮一下，讀者才知道有按到
+        pg.classList.remove('fb-ping'); void pg.offsetWidth; pg.classList.add('fb-ping');
+        return;
+      }
+      if (zoomed()) return;
       var b = stage.getBoundingClientRect();
       if ((e.clientX - b.left) / b.width < (two ? 0.5 : 0.3) && c > 0) back(); else fwd();
     });
@@ -238,18 +264,18 @@
   document.querySelectorAll('.slides.is-book').forEach(function (box) {
     var im = box.querySelectorAll('.slides-track img');
     var items = Array.prototype.map.call(im, function (i) { return { src: i.getAttribute('src'), alt: i.alt }; });
-    book(box, items, im[0].getAttribute('width') / im[0].getAttribute('height'), { jump: JSON.parse(box.getAttribute('data-jump') || 'null') });
+    book(box, items, im[0].getAttribute('width') / im[0].getAttribute('height'), { jump: JSON.parse(box.getAttribute('data-jump') || 'null'), hot: JSON.parse(box.getAttribute('data-hot') || 'null') });
   });
 
   // 設定集相簿：點封面，一整本在黑底上打開
-  window.flipOpen = function (items, a, title, jump, opener) {
+  window.flipOpen = function (items, a, title, jump, opener, hot) {
     var box = el('div', 'slides is-book is-full fb-pop', '<div class="slides-bar"><button type="button" data-dir="-1" aria-label="' + W.prev + '">←</button><span class="log slides-count" aria-live="polite"></span><button type="button" data-dir="1">→</button></div>');
     box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', title);
     var others = Array.prototype.filter.call(document.body.children, function (x) { return !x.inert; });
     document.body.appendChild(box);
     others.forEach(function (x) { x.inert = true; });     // 焦點留在書裡，Tab 不會跑到背後的頁面
     document.documentElement.classList.add('slides-lock');
-    var b = book(box, items, a, { jump: jump, pop: true, close: function () {
+    var b = book(box, items, a, { jump: jump, hot: hot, pop: true, close: function () {
       if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
       b.off(); box.remove(); others.forEach(function (x) { x.inert = false; });
       document.documentElement.classList.remove('slides-lock'); if (opener) opener.focus();
