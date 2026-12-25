@@ -4,7 +4,7 @@
 (function () {
   var D = window.LSA_LOG;
   if (!D) return;
-  var READ = 'lsa-read', LAST = 'lsa-last', SEEN = 'lsa-stamped';   // SEEN：護照上已經看過的章，新的才播蓋章動畫
+  var READ = 'lsa-read', LAST = 'lsa-last', DONE = 'lsa-done', SEEN = 'lsa-stamped';   // SEEN：護照上已經看過的章，新的才播蓋章動畫
   var TOTAL = D.total;
   function load(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
@@ -19,15 +19,26 @@
     return r && typeof r === 'object' ? r : {};
   }
   function count() { return Math.min(TOTAL, Object.keys(reads()).length); }
+  // 全部讀完的那天 { d: 日期, seen: 結局看過了 }。記下來就不會變：之後 Robert 發了新文章，讀者的結局和章都還在
+  function done() {
+    var x = load(DONE, null), r;
+    if (x && x.d) return x;
+    if (count() < TOTAL) return null;
+    r = reads(); x = { d: Object.keys(r).map(function (s) { return r[s]; }).sort().pop() }; save(DONE, x); return x;
+  }
 
   // 護照的章：入境（讀完第一篇）、宇琦對話（讀完任一集）、每條推薦航線飛完、全部點亮。日期＝達成的那天
   function stamps() {
-    var r = reads(), all = Object.keys(r);
+    var r = reads(), all = Object.keys(r), end = done(), had = [].concat(load(SEEN, []));
     function one(k, name, list) { var ds = list.filter(function (s) { return r[s]; }).map(function (s) { return r[s]; }).sort(); return { k: k, n: name, have: Math.min(1, ds.length), need: 1, d: ds[0] }; }
     function whole(k, name, list, need) { var ds = list.filter(function (s) { return r[s]; }).map(function (s) { return r[s]; }).sort(); return { k: k, n: name, have: Math.min(need, ds.length), need: need, d: ds[ds.length - 1] }; }
     return [one('entry', '入境', all), one('crew', '宇琦對話', D.eggs)]
       .concat(D.routes.map(function (x) { return whole(x.k, x.n, x.s, x.s.length); }), [whole('all', '星海全亮', all, TOTAL)])
-      .map(function (s) { s.on = s.have >= s.need; return s; });
+      .map(function (s) {
+        s.on = s.have >= s.need || had.indexOf(s.k) >= 0;      // 蓋過的章不會收回（航線之後可能加新文章）
+        if (s.k === 'all' && end) { s.on = true; s.d = end.d; }
+        return s;
+      });
   }
 
   // ---------- 文章頁：讀到簽名檔才算讀完 ----------
@@ -92,7 +103,7 @@
   var again = document.getElementById('again');
   if (again) {
     var greet = function () {
-      var last = load(LAST, null), read = reads();
+      var last = load(LAST, null), read = reads(), end = done();
       document.documentElement.classList.toggle('is-again', !!last);
       again.hidden = !last;
       if (!last) return;
@@ -100,6 +111,7 @@
       var say, go, n = count();
       if (!last.done) { say = '歡迎回來。〈' + last.t + '〉你讀到一半，我幫你夾了書籤。'; go = link(url(last.s) + '?resume=1', 'btn', '接著讀 →'); }
       else if (n && n >= TOTAL) { say = '歡迎回來。' + TOTAL + ' 顆星，你全部點亮了。這張星海圖，現在是你的。'; go = link(map, 'btn', '看你的星海圖 →'); }
+      else if (end) { say = '歡迎回來。你點亮整片星海之後，又有 ' + (TOTAL - n) + ' 顆新的星抵達。'; go = link(map, 'btn', '去看新的星 →'); }
       else {
         // 下一站：同一條推薦航線裡，上次那篇後面第一篇沒讀過的；這條飛完了就換下一條
         var from = D.routes.findIndex(function (r) { return r.s.indexOf(last.s) >= 0; }), next = null, i, r, list, k;
@@ -124,7 +136,7 @@
   // ---------- 星海圖：讀過的變成四芒星，其他退成暗星 ----------
   var map = document.querySelector('.sm-map'), mine = document.querySelector('.sm-mine');
   if (map && mine && window.STARS) {
-    var stars = {}, undo = null, first = true, msg = mine.querySelector('.sm-mine-t'), btn = mine.querySelector('button'), NS = 'http://www.w3.org/2000/svg';
+    var stars = {}, undo = null, first = true, msg = mine.querySelector('.sm-mine-t'), btn = mine.querySelector('button'), fin = mine.querySelector('.sm-end'), NS = 'http://www.w3.org/2000/svg';
     map.querySelectorAll('.star.on').forEach(function (g) {
       var m = (STARS[g.dataset.code].h || '').match(/([\w-]+)\/index\.html/);
       if (m) stars[m[1]] = g;
@@ -150,16 +162,42 @@
         g.classList.toggle('lit-last', on && !!last.done && last.s === s);
       });
       map.classList.toggle('has-read', n > 0);
-      if (n) { undo = null; msg.textContent = n >= all.length ? '✦ ' + n + ' 顆星，你全部點亮了。' : '✦ 發亮的 ' + n + ' 顆是你讀過的，還有 ' + (all.length - n) + ' 顆等你點亮。'; btn.textContent = '清掉我的紀錄'; }
+      var end = done();
+      fin.hidden = !end || !n;
+      if (n) { undo = null; msg.textContent = n >= all.length ? '✦ ' + n + ' 顆星，你全部點亮了。' : end ? '✦ 整片星海你在 ' + end.d + ' 點亮過，之後又來了 ' + (all.length - n) + ' 顆新的星。' : '✦ 發亮的 ' + n + ' 顆是你讀過的，還有 ' + (all.length - n) + ' 顆等你點亮。'; btn.textContent = '清掉我的紀錄'; }
       mine.hidden = !n && !undo;
       var who = document.querySelector('.sm-card .sm-g');
       if (who && map.querySelector('.lit-last') && (first ? /^#starmap/.test(location.hash) || !map.closest('.sm-embed') : true)) who.textContent = '一明一暗的那顆，是你最近讀完的〈' + last.t + '〉。想去哪一站，點一顆星就好。';
       first = false;
+      ending();
     };
+    // 結局（js/ending.js）：照讀者讀的順序飛一遍。第一次全亮、星海圖在畫面上時自動播一次，之後按按鈕再看
+    var see = false;
+    var fly = function (read, date, then) {
+      var list = Object.keys(read).filter(function (s) { return stars[s]; }).map(function (s) {
+        var g = stars[s], c = g.querySelector('.dot'), i = STARS[g.dataset.code];
+        return { x: +c.getAttribute('cx'), y: +c.getAttribute('cy'), r: i.r, t: i.t, h: i.h, d: read[s] };
+      });
+      return !!window.LSA_END && LSA_END(list, GALS, date, then);
+    };
+    var ending = function (again) {
+      var end = done();
+      if (!end || !again && (end.seen || !see || document.hidden)) return;
+      fly(reads(), end.d, function () { end.seen = 1; save(DONE, end); });
+    };
+    fin.addEventListener('click', function () { ending(true); });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { see = es[es.length - 1].isIntersecting; if (see) setTimeout(ending, 900); }, { threshold: 0.15 }).observe(map);
+    document.addEventListener('visibilitychange', function () { ending(); });
+    // 預覽：網址加 ?ending=1，用假的紀錄（依發表順序、一天三篇）播一次，不寫入任何紀錄
+    if (/[?&]ending=1/.test(location.search)) {
+      var fake = {}, t0 = Date.now(), ks = Object.keys(stars).sort(function (a, b) { return STARS[stars[a].dataset.code].d < STARS[stars[b].dataset.code].d ? -1 : 1; });
+      ks.forEach(function (s, i) { fake[s] = new Date(t0 - Math.floor((ks.length - 1 - i) / 3) * 864e5).toISOString().slice(0, 10); });
+      fly(fake, today());
+    }
     btn.addEventListener('click', function () {
-      if (undo) { save(READ, undo[0]); if (undo[1]) save(LAST, undo[1]); if (undo[2]) save(SEEN, undo[2]); undo = null; paint(); return; }
-      undo = [reads(), load(LAST, null), load(SEEN, null)];
-      drop(READ); drop(LAST); drop(SEEN);
+      if (undo) { save(READ, undo[0]); if (undo[1]) save(LAST, undo[1]); if (undo[2]) save(SEEN, undo[2]); if (undo[3]) save(DONE, undo[3]); undo = null; paint(); return; }
+      undo = [reads(), load(LAST, null), load(SEEN, null), load(DONE, null)];
+      drop(READ); drop(LAST); drop(SEEN); drop(DONE);
       paint(); msg.textContent = '已經清掉，星海圖和護照回到第一次來的樣子。'; btn.textContent = '復原';
     });
     paint();
@@ -171,11 +209,12 @@
   // ---------- 護照「這一頁留給你」：翻到那一頁，新的章一枚一枚蓋下去 ----------
   var yours = document.querySelector('.pp-yours');
   if (yours) {
-    var num = yours.querySelector('.ps-num'), hint = yours.querySelector('.ps-tip');
+    var pass = yours.closest('.passport') || document;          // 小螢幕時 passport.js 會把這一頁拆成兩頁，所以從整本護照裡找
+    var num = pass.querySelector('.ps-num'), hint = pass.querySelector('.ps-tip');
     var fill = function (press) {
       var seen = [].concat(load(SEEN, [])), list = stamps(), got = 0, wait = 0;
       list.forEach(function (s) {
-        var a = yours.querySelector('[data-k="' + s.k + '"]');
+        var a = pass.querySelector('.ps[data-k="' + s.k + '"]');
         if (!a) return;
         var old = seen.indexOf(s.k) >= 0, show = s.on && (old || press);
         if (s.on) got++;
@@ -190,8 +229,8 @@
       if (press) save(SEEN, seen);
     };
     fill(false);
-    // 護照裡的頁面會被 passport.js 重新排版，看得到一半以上才算翻到
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) fill(true); }); }, { threshold: 0.5 }).observe(yours);
+    // 護照裡的頁面會被 passport.js 重新排版，看得到三成以上才算翻到（手機橫拿時最多只露出一半）
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) fill(true); }); }, { threshold: 0.3 }).observe(pass.querySelector('.ps-grid'));
     else fill(true);
     window.addEventListener('pageshow', function (e) { if (e.persisted) fill(true); });
   }

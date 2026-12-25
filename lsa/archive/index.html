@@ -21,7 +21,7 @@
 <meta property="og:locale" content="zh_TW">
 <meta name="twitter:card" content="summary_large_image">
 <script>/* js：有 JS 才先收起翻頁書後面的頁（style.css）；接著在畫面出現前套用讀者上次選的主題，避免閃一下 */document.documentElement.classList.add('js');try{var t=localStorage.getItem('theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
-<link rel="stylesheet" href="../../css/style.css?v=e329d23a">
+<link rel="stylesheet" href="../../css/style.css?v=11510a9b">
 </head>
 <body>
 <a class="skip" href="#main">跳到主要內容</a>
@@ -95,7 +95,7 @@
 /* 讀者讀過的星星（2026-12-25，js/reading.js）：讀過的有光暈，其他退成暗星；沒有紀錄時整張圖和以前一樣 */
 .sm-mine { margin: 0 0 14px; color: var(--data); }
 .sm-mine[hidden] { display: none; }
-.sm-mine button { font: inherit; font-size: .88rem; min-height: 44px; padding: 0 10px; border: 0; background: none; color: var(--accent); text-decoration: underline; cursor: pointer; }
+.sm-mine button:not(.sm-end) { font: inherit; font-size: .88rem; min-height: 44px; padding: 0 10px; border: 0; background: none; color: var(--accent); text-decoration: underline; cursor: pointer; }
 .sm-map.has-read .star:not(.lit-on):not(:hover):not(.sel) .dot { opacity: .3; }
 .sm-map.has-read .star:not(.lit-on):not(:hover):not(.sel) .hit { opacity: .3; }
 .sm-map.has-read .star.lit-on .hit { stroke: none; }
@@ -108,6 +108,47 @@
 .sm-mine, .sm-stage { scroll-margin-top: 48px; }   /* 從文章過來直接停在這裡：讓出頁首下面的位置條 */
 /* 手機全圖縮得很小，亮的星星放大一點才看得到；點進某個星系後就恢復 */
 @media (max-width: 900px) { .sm-map[viewBox="0 0 1600 1000"] .glow-in { scale: 1.5; } }
+.sm-end { font: inherit; font-weight: 700; cursor: pointer; }
+.sm-end[hidden] { display: none; }
+/* 全部讀完的結局（2026-12-25，js/ending.js）：全螢幕夜空，淺色主題也一樣是夜空 */
+.has-end { overflow: hidden; }
+.end { --bg: #0f1113; --surface: #171a1d; --ink: #ececea; --muted: #a2a6aa; --rule: #3b4046; --accent: #d97757; --accent-strong: #eb9474; --on-accent: #0f1113; --data: #6fd3e3;
+  position: fixed; inset: 0; width: 100%; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--bg); color: var(--ink); color-scheme: dark; overflow: auto; overscroll-behavior: contain; }
+.end-sky { position: fixed; inset: 0; width: 100%; height: 100%; transition: opacity 1.6s ease; }
+.end.is-over .end-sky { opacity: .2; }
+.end-cap { position: fixed; left: 0; right: 0; bottom: 0; height: 118px; padding: 0 20px; text-align: center; }
+.end-cap p { margin: 0 auto 4px; max-width: 36rem; line-height: 1.6; text-wrap: balance; }
+.end-cap .log { color: var(--data); font-size: 1rem; }
+.end-skip, .end-shut { position: fixed; z-index: 2; right: 14px; font: inherit; font-size: .9rem; min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid var(--accent); background: var(--bg); color: var(--accent); cursor: pointer; }
+.end-shut { top: 14px; }
+.end-skip { top: 14px; right: 116px; }
+.end-letter { position: relative; box-sizing: border-box; min-height: 100%; max-width: 38rem; margin: 0 auto; padding: 72px 20px 32px; display: flex; flex-direction: column; justify-content: center; gap: 18px; }
+.end-letter, .end-line { word-break: keep-all; overflow-wrap: anywhere; }   /* 只在標點和空格換行，詞不拆開 */
+.end-letter > * { margin: 0; animation: end-in 1s ease-out both; }
+.end-letter > :nth-child(2) { animation-delay: .3s; } .end-letter > :nth-child(3) { animation-delay: .9s; }
+.end-letter > :nth-child(4) { animation-delay: 1.8s; } .end-letter > :nth-child(5) { animation-delay: 3s; }
+.is-quick .end-letter > * { animation: none; }
+@keyframes end-in { from { opacity: 0; transform: translateY(10px); } }
+.end-letter > .log { color: var(--data); font-size: .85rem; }
+.end-letter h2 { font-size: clamp(1.7rem, 6vw, 2.4rem); line-height: 1.3; }
+.end-crew { display: flex; gap: 14px; align-items: flex-start; }
+.end-crew img { flex: none; border-radius: 50%; border: 2px solid var(--rule); }
+.end-crew p { margin: 0; line-height: 1.75; }
+.end-crew .log { color: var(--muted); font-size: .82rem; }
+.end-crew blockquote { margin: 4px 0 10px; padding: 0; text-wrap: pretty; border: 0; background: none; font-size: 1.15rem; font-weight: 700; line-height: 1.7; color: var(--ink); }
+.end-crew cite { display: block; font-style: normal; font-weight: 400; color: var(--muted); font-size: .8rem; }
+.end-crew .end-go { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
+.end-re { font: inherit; min-height: 44px; padding: 0 10px; border: 0; background: none; color: var(--accent); text-decoration: underline; cursor: pointer; }
+@media (max-width: 600px) {
+  .end-letter { padding: 64px 18px 24px; gap: 14px; }
+  .end-crew { display: block; }
+  .end-crew img { float: left; width: 34px; height: 34px; margin: 0 10px 6px 0; }
+  .end-crew .log { line-height: 34px; margin-bottom: 4px; }
+  .end-crew p:not(.log), .end-crew blockquote { clear: left; }
+  .end-crew blockquote { font-size: 1.08rem; line-height: 1.6; margin: 0 0 8px; }
+  .end-crew cite { line-height: 1.6; }
+}
+@media (prefers-reduced-motion: reduce) { .end * { animation: none !important; transition: none !important; } }
 .sm-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
 .sm-tools button { font: inherit; font-size: .88rem; color: var(--muted); background: none; border: 1px solid var(--rule); border-radius: 999px; padding: 6px 14px; min-height: 36px; cursor: pointer; }
 .sm-tools button:hover, .sm-tools button:focus-visible { color: var(--ink); border-color: var(--muted); }
@@ -213,7 +254,7 @@
   <div class="sm-play" role="group" aria-label="播放星海圖">
     <button type="button" data-play="stars">✨ 星海重新浮現</button><button type="button" data-play="ship">✈ 星羽號巡航</button>
   </div>
-  <p class="sm-mine" hidden><span class="sm-mine-t" aria-live="polite"></span> <button type="button">清掉我的紀錄</button></p>
+  <p class="sm-mine" hidden><span class="sm-mine-t" aria-live="polite"></span> <button type="button">清掉我的紀錄</button> <button type="button" class="btn primary sm-end" hidden>✦ 飛一次你的航線 →</button></p>
   <div class="sm-stage">
     <button type="button" class="sm-close" hidden>✕ 關閉</button>
     <p class="sm-zoomhint">手機上：先點一個星系放大，再點星星。</p>
@@ -707,8 +748,9 @@
   </div>
 </footer>
 <script src="../../js/site.js?v=b7fc8719"></script>
+<script src="../../js/ending.js?v=673a6639"></script>
 <script src="../../js/reading-data.js?v=c0647e1c"></script>
-<script src="../../js/reading.js?v=7c12800f"></script>
+<script src="../../js/reading.js?v=d603d645"></script>
 <script src="../../js/resonate.js?v=8cd5871a"></script>
 <!-- 瀏覽人次統計（GoatCounter，2026-10-22 起，代碼 lsa711）：不用 Cookie、不存 IP；後台 https://lsa711.goatcounter.com
      寫 https:// 而不是 //：在本機直接打開檔案時才不會去找本機路徑而報錯（本機預覽本來就不計數） -->

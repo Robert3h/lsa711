@@ -174,7 +174,7 @@
   }
   function makeCont(pg) {
     var from = pg.ppFrom || pg, c = document.createElement('div');
-    c.className = 'pp-page pp-paper pp-cont' + (from.classList.contains('pp-last') ? ' pp-last' : '');
+    c.className = 'pp-page pp-paper pp-cont' + (from.classList.contains('pp-last') ? ' pp-last' : '') + (from.classList.contains('pp-yours') ? ' pp-yours' : '');   // 蓋章頁拆成兩頁時，章的樣式要跟著走
     c.ppFrom = from;
     var ph = from.querySelector('.pp-ph');
     if (ph) { ph = ph.cloneNode(true); ph.lastElementChild.textContent += en ? ' · CONT.' : ' · 續'; c.appendChild(ph); }
@@ -261,7 +261,7 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { layout(true); });
   update();
   // 從文章結尾「護照多了一枚章」過來（#stamps）：直接翻到蓋章那一頁（2026-12-25）
-  var yours = track.querySelector('.pp-yours');
+  var yours = track.querySelector('.ps-grid');   // 小螢幕會拆成兩頁，停在有章的那頁
   if (location.hash === '#stamps' && yours) {
     var touched = false;
     ['touchstart', 'wheel', 'keydown', 'pointerdown'].forEach(function (n) { window.addEventListener(n, function () { touched = true; }, { once: true, passive: true }); });

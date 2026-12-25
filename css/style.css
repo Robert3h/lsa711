@@ -2924,11 +2924,13 @@ html:not(.js) .pp-spread:has(.pp-yours) { display: none; }
 .ps-top h3 { margin: 0 0 4px; font-size: 1.1rem; }
 .ps-top p { margin: 0 0 14px; font-size: .92rem; line-height: 1.7; }
 .ps-grid { list-style: none; margin: 0 0 12px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; justify-items: center; }
-.pp-yours .ps, .ps-sum { --r: -6deg; box-sizing: border-box; width: 112px; max-width: 100%; height: 112px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+.pp-yours .ps, .ps-sum { --r: -6deg; box-sizing: border-box; width: 112px; max-width: 100%; aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   padding: 6px; text-align: center; text-decoration: none; border: 1.5px dashed var(--pp-line); border-radius: 50%; color: var(--pp-muted); }
+.ps-grid li { box-sizing: border-box; width: 100%; display: flex; align-items: center; justify-content: center; }   /* 章最寬就是一格，窄螢幕不會疊到隔壁 */
+.ps-grid .ps-sum { width: 112px; max-width: 100%; }
 .ps svg { width: 24px; height: 24px; --accent: currentColor; }
 .ps b { font-size: .8rem; line-height: 1.25; }
-.ps small, .ps-sum small { font-size: .75rem; font-family: var(--font-log); }
+.ps small, .ps-sum small { font-size: .75rem; font-family: var(--font-log); white-space: nowrap; }
 .pp-yours .ps:hover, .pp-yours .ps:focus-visible { border-color: var(--accent); color: var(--accent); }
 .pp-yours .ps.is-on { --stc: var(--data); color: var(--stc); border: 3px solid var(--stc); transform: rotate(var(--r)); background: color-mix(in srgb, var(--stc) 9%, transparent); }
 .pp-yours .ps-entry.is-on, .pp-yours .ps-people.is-on { --stc: var(--pp-red); }
@@ -2937,6 +2939,7 @@ html:not(.js) .pp-spread:has(.pp-yours) { display: none; }
 .pp-yours .ps-all.is-on { --stc: var(--pp-gold); --r: 0deg; border-style: double; border-width: 6px; box-shadow: 0 0 18px color-mix(in srgb, var(--pp-gold) 45%, transparent); }
 .pp-yours .ps.ps-press { animation: pp-stamp .5s cubic-bezier(.2, .8, .3, 1) both; }
 .ps-sum { border: 0; }
-.ps-sum b { font-family: var(--font-log); font-size: 1.5rem; color: var(--pp-ink); }
-@media (max-width: 759px) { .pp-yours .ps, .ps-sum { width: 100px; height: 100px; } .ps-grid { gap: 10px 4px; } }
+.ps-sum b { font-family: var(--font-log); font-size: 1.5rem; line-height: 1.2; white-space: nowrap; color: var(--pp-ink); }
+@media (max-width: 759px) { .pp-yours .ps, .ps-grid .ps-sum { width: 100px; } .ps-grid { gap: 10px 4px; } }
+@media (max-width: 345px) { .ps small { letter-spacing: -.06em; } }
 @media (prefers-reduced-motion: reduce) { .pp-yours .ps.ps-press { animation: none; } }
