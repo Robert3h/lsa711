@@ -665,6 +665,48 @@ main h2[id] { scroll-margin-top: var(--toc-offset, 52px); }
 .slides.is-full .slides-bar button:disabled { color: rgba(255, 255, 255, 0.35); border-color: rgba(255, 255, 255, 0.25); }
 html.slides-lock, html.slides-lock body { overflow: hidden; }
 
+/* ---------- 翻頁書（2026-12-25，js/flip.js）----------
+   原本的一排圖（.slides-track）留給沒有 JS 的情況；翻頁書開始後才收起來 */
+.fb-on .slides-track { display: none; }
+.fb-stage { position: relative; overflow-x: clip; padding: 10px 0 18px; cursor: pointer; touch-action: pan-y pinch-zoom;
+  user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; --sh: 0; }
+.fb-stage:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.fb-book { position: relative; margin: 0 auto; perspective: 2400px; transition: transform .6s cubic-bezier(.45, .05, .3, 1); }
+.fb-pg, .fb-leaf { position: absolute; top: 0; height: 100%; width: 50%; }
+.fb-pg { background: #101214; overflow: hidden; box-shadow: 0 10px 26px rgba(0, 0, 0, .34); }
+.fb-pg[hidden], .fb-leaf[hidden] { display: none; }
+.fb-stage img { display: block; width: 100%; height: 100%; pointer-events: none; -webkit-user-drag: none; color: transparent; }
+.fb-l { left: 0; border-radius: 8px 2px 2px 8px; }
+.fb-r { right: 0; border-radius: 2px 8px 8px 2px; }
+/* 書口：後面還有頁時，右邊露出兩張紙的邊；翻過的頁疊在左邊。翻到底就沒有了，不用看頁碼也知道剩多少 */
+.fb-book.has-more .fb-r { box-shadow: 2px 1px 0 -0.5px #2a2f35, 3px 1px 0 0 #6b737b, 5px 2px 0 -0.5px #2a2f35, 6px 2px 0 0 #565d64, 0 10px 26px rgba(0, 0, 0, .34); }
+.fb-book.has-prev .fb-l { box-shadow: -2px 1px 0 -0.5px #2a2f35, -3px 1px 0 0 #6b737b, -5px 2px 0 -0.5px #2a2f35, -6px 2px 0 0 #565d64, 0 10px 26px rgba(0, 0, 0, .34); }
+.fb-one .fb-l { display: none; }
+.fb-one .fb-r, .fb-one .fb-leaf { width: 100%; }
+/* 書背的陰影：靠裝訂邊暗一點，看起來才像書 */
+.fb-l::after, .fb-r::after, .fb-face::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+.fb-r::after, .fb-f::after { background: linear-gradient(90deg, rgba(0, 0, 0, .36), rgba(0, 0, 0, .07) 3.5%, transparent 8%); }
+.fb-l::after, .fb-b::after { background: linear-gradient(270deg, rgba(0, 0, 0, .36), rgba(0, 0, 0, .07) 3.5%, transparent 8%); }
+.fb-pg i { position: absolute; inset: 0; background: #000; opacity: var(--sh); pointer-events: none; }
+.fb-leaf { right: 0; transform-origin: left center; transform-style: preserve-3d; z-index: 3; will-change: transform; }
+.fb-face { position: absolute; inset: 0; overflow: hidden; background: #101214; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.fb-f { border-radius: 2px 8px 8px 2px; }
+.fb-b { transform: rotateY(180deg); border-radius: 8px 2px 2px 8px; }
+.fb-face i { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0, 0, 0, .55), rgba(255, 255, 255, .1) 55%, rgba(0, 0, 0, .35)); opacity: var(--sh); }
+.fb-on .slides-bar { flex-wrap: wrap; gap: 10px 12px; margin-top: 6px; }
+.fb-on .slides-bar .log { min-width: 5.2em; }
+.fb-jump { font: inherit; font-size: .92rem; min-height: 44px; max-width: 13em; padding: 0 12px; border: 1px solid var(--accent); border-radius: 22px; background: var(--bg); color: var(--accent); cursor: pointer; }
+.slides.is-full .fb-jump { background: #16191c; color: #fff; border-color: rgba(255, 255, 255, .6); }
+.slides.is-full .fb-stage { flex: 1 1 auto; min-height: 0; padding: 0; display: flex; align-items: center; outline: none; }
+.slides.is-full .fb-pg { box-shadow: none; }
+.fb-pop { font-family: inherit; }
+.book-dl { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 10px; margin: 14px 0 18px; }
+.album .book-dl { justify-content: flex-start; margin: 10px 0; gap: 8px; }
+.album .book-dl .btn-s { padding: 6px 10px; font-size: .82rem; }   /* 相簿卡片窄，兩顆要能並排 */
+@media (max-width: 600px) { .fb-on .slides-bar { gap: 8px; } .fb-on .slides-bar .log { min-width: 4em; } .fb-jump { max-width: 9.5em; } }
+@media (prefers-reduced-motion: reduce) { .fb-book { transition: none; } }
+
+
 .sign { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--rule); }
 .sign p { margin: 0 0 4px; }
 .sign .author-note { margin: 0 0 1em; color: var(--ink); }   /* Robert 本人的附註（不是署名），用正文字體 */

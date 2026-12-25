@@ -189,7 +189,8 @@
   })();
 
   // ---------- 3. 幻燈片 ----------
-  document.querySelectorAll('.slides').forEach(function (box) {
+  // 長寬一致的一組是翻頁書（.is-book），由 js/flip.js 處理；這裡只管直橫混放、照舊左右滑的
+  document.querySelectorAll('.slides:not(.is-book)').forEach(function (box) {
     var track = box.querySelector('.slides-track');
     var items = track.querySelectorAll('figure');
     var prev = box.querySelector('[data-dir="-1"]');
