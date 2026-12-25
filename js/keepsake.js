@@ -119,7 +119,7 @@
   function drawStamps(list, me) {
     var got = list.filter(function (s) { return s.on; }).length, gold = got === list.length, bg = gold ? '#15212e' : '#f4efe4';
     var a = sheet(bg), c = a[0], g = a[1], F = gold ? foil(g) : '#1b1c1e', mute = gold ? '#c3ad7a' : '#6d6250';
-    var own = !!(me && (me.name || me.photo)), tone = { entry: '#c0392b', people: '#c0392b', crew: '#b3502d', mind: '#5a48c8', all: '#8a6420' }, tilt = [-6, 5, -5, 7, -6, 4, -3, 0];
+    var own = !!(me && (me.name || me.photo)), tone = { a: '#55606b', lab: '#5a48c8', entry: '#c0392b', people: '#c0392b', crew: '#b3502d', mind: '#5a48c8', all: '#8a6420' }, tilt = [-6, 4, -4, 5, -5, -6, 7, -5, 4, -3, 0], SQ = { a: 1, b: 1, crew: 1, lab: 1 };   // 艙房方章，其他圓章
     c.bg = bg; g.strokeStyle = gold ? 'rgba(217,181,106,.09)' : 'rgba(150,120,60,.13)'; g.lineWidth = 1;
     for (var i = 0; i < 34; i++) { g.beginPath(); for (var x = 0; x <= W; x += 12) g.lineTo(x, i * 42 + Math.sin(x / 90 + i * .6) * 14); g.stroke(); }   // 護照紙的波紋
     frame(g, gold ? F : '#b59a63', gold);
@@ -137,23 +137,25 @@
     });
     return Promise.all(icons).then(function (ims) {
       list.forEach(function (s, i) {
-        var x = own ? 192 + i % 4 * 232 : 220 + i % 3 * 320, y = own ? 798 + Math.floor(i / 4) * 236 : 388 + Math.floor(i / 3) * 312, q0 = own ? .76 : 1, col = gold ? F : s.on ? tone[s.k] || '#0e6e80' : '#7d7463', R = 128;
+        var x = own ? 192 + i % 4 * 232 + (i > 7 ? 116 : 0) : 220 + i % 3 * 320, y = own ? 730 + Math.floor(i / 4) * 176 : 344 + Math.floor(i / 3) * 236, q0 = own ? .64 : .84,   // 11 枚章：自己的版本排 4、4、3，一般版 3 欄，最後一格放總數
+          col = gold ? F : s.on ? tone[s.k] || '#0e6e80' : '#7d7463', R = 128;
         g.save(); g.translate(x, y); g.scale(q0, q0); if (s.on) g.rotate(tilt[i] * Math.PI / 180);
         g.strokeStyle = col; g.lineWidth = s.on ? 6 : 2.5; if (!s.on) g.setLineDash([8, 9]);
-        var shape = function (r) { g.beginPath(); if (s.k === 'crew' || s.k === 'world') { var q = r * .93; g.moveTo(-q + 30, -q); g.arcTo(q, -q, q, q, 30); g.arcTo(q, q, -q, q, 30); g.arcTo(-q, q, -q, -q, 30); g.arcTo(-q, -q, q, -q, 30); g.closePath(); } else g.arc(0, 0, r, 0, 7); };
+        var shape = function (r) { g.beginPath(); if (SQ[s.k]) { var q = r * .93; g.moveTo(-q + 30, -q); g.arcTo(q, -q, q, q, 30); g.arcTo(q, q, -q, q, 30); g.arcTo(-q, q, -q, -q, 30); g.arcTo(-q, -q, q, -q, 30); g.closePath(); } else g.arc(0, 0, r, 0, 7); };
         shape(R);
         if (s.on) { g.save(); g.globalAlpha = gold ? .1 : .08; g.fillStyle = gold ? '#f0d797' : col; g.fill(); g.restore(); }
         g.stroke(); g.setLineDash([]);
         if (s.on) { g.lineWidth = 1.8; shape(R - 11); g.stroke(); }
         if (ims[i]) g.drawImage(ims[i], -28, -84, 56, 56);
-        put(g, s.n, 0, 14, 29, gold ? '#fbf0c8' : col, { bold: 1, align: 'center' });
-        put(g, s.on ? s.d : s.have + '／' + s.need, 0, 54, 23, gold ? '#f0d797' : col, { log: 1, align: 'center' });
+        var z = 36; g.font = font(z, 1); while (g.measureText(s.n).width > 206) g.font = font(--z, 1);              // 章變小了，字盡量放大到剛好放得下
+        put(g, s.n, 0, 16, z, gold ? '#fbf0c8' : col, { bold: 1, align: 'center' });
+        put(g, s.on ? s.d : s.have + '／' + s.need, 0, 58, 27, gold ? '#f0d797' : col, { log: 1, align: 'center' });
         g.restore();
       });
       if (own) {                                                      // 護照最下面的機讀碼：只放英文名字，中文名字寫成 TRAVELER
         var id = me.name.toUpperCase().replace(/[^A-Z]+/g, '<').replace(/^<|<$/g, '') || 'TRAVELER';
         put(g, ('P<LSA711<<' + id + '<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<').slice(0, 44), 80, 1206, 34.6, mute, { log: 1 });
-      } else { put(g, got + '／' + list.length, 860, 1022, 72, F, { bold: 1, align: 'center' }); put(g, '已蓋的章', 860, 1068, 27, mute, { align: 'center' }); }
+      } else { put(g, got + '／' + list.length, 860, 1060, 72, F, { bold: 1, align: 'center' }); put(g, '已蓋的章', 860, 1104, 27, mute, { align: 'center' }); }
       foot(g, mute, gold ? '#8d7440' : '#b59a63', own ? 'LSA-711' : 'LSA-711 星際護照');
       return c;
     });
@@ -179,7 +181,7 @@
     [['星球籍 Planetary citizenship', 'LSA-711 ✦'], ['出生地 Place of birth', '地球'], ['第一次入境 First entry', first], ['已蓋的章 Stamps', got.length + '／' + list.length]].forEach(function (f, i) {
       var fx = X + (i % 2) * 320, fy = 392 + Math.floor(i / 2) * 108; put(g, f[0], fx, fy, 21, mute); put(g, f[1], fx, fy + 42, 32, ink, { bold: 1 });
     });
-    put(g, '這本護照，是我一篇一篇讀出來的。', X, 602, 25, mute);
+    put(g, got.length > 1 ? '這本護照，是我一篇一篇讀出來的。' : '旅程，從第一枚章開始。', X, 602, 25, mute);
   }
 
   // 名字、照片和登機證共用同一份（js/voyage.js 的 voy-name、voy-photo）：在登機證弄過的，這裡直接帶進來。只存在讀者這台裝置

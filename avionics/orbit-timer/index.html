@@ -299,6 +299,15 @@ canvas { display:block; width:100%; }
 :root.full .foot { display:none; }
 
 @media (prefers-reduced-motion:reduce) { .bar i { transition:none; } }
+/* 子琦再確認一次（清除、上傳日誌）：和網站同一支 js/ask.js，樣式另外寫，因為這頁要能獨立帶走 */
+.ask { width:min(26rem,calc(100vw - 24px)); max-width:none; max-height:calc(100vh - 32px); overflow:auto; padding:16px; border:1px solid var(--accent); border-radius:14px; background:var(--panel); color:var(--ink); }
+.ask::backdrop { background:rgba(0,0,0,.72); }
+.ask .qa-crew { display:flex; gap:10px; } .ask .qa-crew img { width:40px; height:40px; border-radius:50%; flex:none; }
+.ask .qa-who { display:block; font-size:.78rem; color:var(--muted); } .ask .qa-bubble { margin:6px 0 0; padding:8px 12px; border-radius:4px 14px 14px 14px; background:var(--bg); line-height:1.7; }
+.ask .ask-what { margin:14px 0 0; font-weight:600; } .ask .ask-keep { margin:4px 0 0; color:var(--muted); font-size:.9rem; }
+.ask-go { display:flex; justify-content:space-between; gap:12px; margin-top:16px; } .ask-go.is-left { flex-direction:row-reverse; }
+.ask-go .btn { min-height:44px; padding:8px 16px; border:1px solid var(--accent); border-radius:8px; background:none; color:var(--accent); font-weight:600; } .ask-go .primary { background:var(--accent); color:var(--accent-ink); }
+.logfile { display:flex; flex-wrap:wrap; gap:0 16px; margin-top:4px; } .logfile .link { min-height:32px; }
 </style>
 </head>
 <body>
@@ -404,7 +413,9 @@ canvas { display:block; width:100%; }
         <p class="sum" id="today"></p>
         <div class="rhy" id="rhy" hidden></div>
         <ul class="logs" id="logs"></ul>
-        <p class="sum" style="margin-top:8px"><span data-t="logNote">紀錄只存在這台裝置的瀏覽器，不會上傳。</span> <button type="button" class="link" id="clear" data-t="clear">清除紀錄</button></p>
+        <p class="sum" style="margin-top:8px"><span data-t="logNote">紀錄只存在這台裝置的瀏覽器，不會上傳。</span></p>
+        <p class="sum logfile"><button type="button" class="link" id="logsave" data-t="logSave">下載紀錄檔</button><button type="button" class="link" id="logload" data-t="logLoad">上傳紀錄檔</button><button type="button" class="link" id="clear" data-t="clear">清除紀錄</button><input type="file" id="logpick" accept=".json,application/json" hidden></p>
+        <p class="sum" id="logmsg" role="status"></p>
       </section>
   </main>
 
@@ -423,6 +434,97 @@ canvas { display:block; width:100%; }
 <div id="fx" role="dialog" aria-modal="true" aria-labelledby="fx-stage"><canvas id="fxc"></canvas><p class="stage" id="fx-stage"></p>
   <button type="button" class="skip" id="fx-skip">跳過 ›</button>
   <div class="say" role="status" aria-live="polite"><img id="fx-av" src="" width="48" height="48" alt=""><div><span class="who" id="fx-who"></span><p id="fx-txt"></p></div></div></div>
+<script>
+// 不可逆的動作之前，子琦再問一次（2026-12-26 Robert：像 GitHub 一樣要再確認；不用輸入驗證碼，改成確認按鈕換位置）。
+// 用法：LSA_ASK(剛才按的按鈕, { say: 子琦的話, what: 會發生什麼, keep: 什麼會留著, yes: 確認按鈕的字 }, 確定之後做的事)
+// 軌道計時器是獨立的一頁，建站時把這支直接嵌進去（工具/site_page_orbit_timer.py），所以頭像、名字、「先留著」可以另外指定
+(function () {
+  function el(tag, cls, text) { var x = document.createElement(tag); if (cls) x.className = cls; if (text) x.textContent = text; return x; }
+  var src = (document.currentScript || {}).src || '', face = src.replace(/js\/ask\.js.*$/, 'assets/lab/avatar-ginni.jpg');
+  window.LSA_ASK = function (from, o, go) {
+    var d = el('dialog', 'ask');
+    if (!d.showModal) { if (window.confirm(o.say + '\n' + o.what)) go(); return; }   // 舊瀏覽器沒有這種視窗：用內建的確認框
+    var crew = el('div', 'qa-crew qa-crew-ginni'), im = el('img'), box = el('div'), say = el('p', 'qa-bubble', o.say), row = el('div', 'ask-go'), no = el('button', 'btn primary', o.no || '先留著'), yes = el('button', 'btn', o.yes);
+    im.src = o.face || face; im.width = im.height = 40; im.alt = '';
+    box.appendChild(el('span', 'qa-who', o.who || '座艙長 永瀨子琦 · Ginni')); box.appendChild(say); crew.appendChild(im); crew.appendChild(box); d.appendChild(crew);
+    say.id = 'ask-say'; d.setAttribute('aria-labelledby', 'ask-say');
+    d.appendChild(el('p', 'ask-what', o.what)); if (o.keep) d.appendChild(el('p', 'ask-keep', o.keep));
+    no.type = yes.type = 'button'; yes.className += ' ask-yes'; row.appendChild(no); row.appendChild(yes); d.appendChild(row);
+    // 確認按鈕避開剛才按的位置：視窗開在畫面的另一半，按鈕也換到左右的另一邊。手指連點兩下，不會直接確認
+    var r = from.getBoundingClientRect(), W = document.documentElement.clientWidth, H = window.innerHeight;
+    d.style.margin = r.top + r.height / 2 < H / 2 ? 'auto auto 16px' : '16px auto auto';
+    if (r.left + r.width / 2 > W / 2) row.classList.add('is-left');
+    no.addEventListener('click', function () { d.close(); });
+    yes.addEventListener('click', function () { d.close(); go(); });
+    d.addEventListener('click', function (e) { if (e.target === d) d.close(); });     // 點視窗外面＝先留著，Esc 也一樣
+    d.addEventListener('close', function () { d.remove(); });
+    document.body.appendChild(d); d.showModal(); no.focus();
+  };
+})();
+// 讀者的紀錄檔（2026-12-26 Robert：「紀錄可以下載的，應該也都會有上傳」「知道的人都可以自己修改，跟金手指一樣」）。
+// 下載是一個看得懂的 JSON 檔，上傳是在讀者自己的裝置上讀進來，兩邊都不經過任何伺服器。
+// 改過數字的檔案照樣收；但只認下面列出來的紀錄、格式也要對，壞掉的欄位跳過，不會把網站弄壞。
+(function () {
+  var DAY = /^\d{4}-\d\d-\d\d$/, SLUG = /^[\w-]{1,80}$/;
+  function day(v) { return typeof v === 'string' && DAY.test(v) ? v : null; }
+  function text(v, n) { return typeof v === 'string' ? v.slice(0, n) : ''; }
+  function num(v) { return typeof v === 'number' && isFinite(v) && v >= 0 ? Math.min(v, 1e15) : null; }
+  function obj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
+  function one(v) { return v ? 1 : null; }
+  function slugs(v) { return Array.isArray(v) ? v.filter(function (s) { return typeof s === 'string' && SLUG.test(s); }).slice(0, 500) : null; }
+  function rows(v, f, n) { return Array.isArray(v) ? v.map(function (x) { return obj(x) ? f(x) : null; }).filter(Boolean).slice(0, n) : null; }
+  var KEYS = {
+    'lsa-read': function (v) { if (!obj(v)) return null; var o = {}; Object.keys(v).slice(0, 1000).forEach(function (s) { if (SLUG.test(s) && s !== '__proto__' && day(v[s])) o[s] = v[s]; }); return o; },
+    'lsa-last': function (v) { if (!obj(v) || !SLUG.test(v.s)) return null; var o = { s: v.s, t: text(v.t, 200) }; if (v.done) o.done = 1; else o.p = Math.min(1, num(v.p) || 0); return o; },
+    'lsa-done': function (v) { if (!obj(v) || !day(v.d)) return null; var o = { d: v.d }; if (v.seen) o.seen = 1; return o; },
+    'lsa-stamped': slugs, 'lsa-entry': day, 'lsa-fragments': slugs,
+    'lsa-ticket': function (v) { return obj(v) && day(v.date) && text(v.zh, 20) ? { t: text(v.t, 4), zh: text(v.zh, 20), n: num(v.n) || 0, seat: text(v.seat, 20), date: v.date, first: day(v.first) || v.date } : null; },
+    'lsa-focus': one, 'lsa-manual': one, 'voy-battle': one,
+    'lsa-case': function (v) { return v === 'silver' || v === 'graphite' ? v : null; },
+    'voy-name': function (v) { return text(v, 20) || null; },
+    'voy-photo': function (v) { return obj(v) && /^data:image\/(jpeg|png|webp);base64,[\w+\/=]+$/.test(v.src) ? { src: v.src, cx: Math.min(1, num(v.cx) || 0), cy: Math.min(1, num(v.cy) || 0), z: Math.max(1, Math.min(4, num(v.z) || 1)) } : null; },
+    'lsa711-orbit-log': function (v) { return rows(v, function (x) { if (isNaN(new Date(x.at).getTime()) || num(x.ms) === null) return null; var o = { at: x.at, kind: x.kind === 'sw' ? 'sw' : 'cd', mode: x.mode === 'defense' ? 'defense' : 'liner', world: x.world === 'lsa' ? 'lsa' : 'earth', ms: num(x.ms), name: text(x.name, 200) }; if (x.pomo) o.pomo = true; return o; }, 60); },
+    'lsa711-orbit-week': function (v) { return rows(v, function (x) { return num(x.at) === null || num(x.ms) === null ? null : { at: x.at, ms: x.ms }; }, 2000); },
+    'lsa711-orbit-stats': function (v) { return obj(v) ? { toLsa: num(v.toLsa) || 0, toEarth: num(v.toEarth) || 0, linerMs: num(v.linerMs) || 0, defMs: num(v.defMs) || 0 } : null; }
+  };
+  var RAW = { 'voy-name': 1, 'lsa-case': 1 };                          // 這兩個直接存文字，其他存 JSON
+  function get(k) { try { var v = localStorage.getItem(k); return v === null ? null : RAW[k] ? v : JSON.parse(v); } catch (e) { return null; } }
+  function put(k, v) { localStorage.setItem(k, RAW[k] ? v : JSON.stringify(v)); }
+  function today() { var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
+  window.LSA_BACKUP = {
+    keys: Object.keys(KEYS),
+    // 下載：回傳裡面有幾種紀錄，0 就是還沒有東西可以存
+    save: function (keys, name, note) {
+      var data = {}, n = 0;
+      keys.forEach(function (k) { var v = get(k); if (v !== null && KEYS[k]) { data[k] = v; n++; } });
+      if (!n) return 0;
+      var u = URL.createObjectURL(new Blob([JSON.stringify({ app: 'LSA-711', version: 1, saved: today(), note: note, data: data }, null, 2)], { type: 'application/json' })), a = document.createElement('a');
+      a.href = u; a.download = name + '_' + today() + '.json'; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+      return n;
+    },
+    // 讀檔：then(錯誤代號或 null, { data, saved, bad, put })。真的寫進去要呼叫 put()，中途存不下就全部退回原樣
+    read: function (file, keys, then) {
+      if (file.size > 12e6) return then('big');
+      var r = new FileReader();
+      r.onerror = function () { then('json'); };
+      r.onload = function () {
+        var j, data = {}, bad = 0;
+        try { j = JSON.parse(String(r.result).replace(/^\uFEFF/, '')); } catch (e) { return then('json'); }   // 用記事本改過的檔案，開頭可能多一個看不見的字元
+        if (!obj(j) || j.app !== 'LSA-711' || !obj(j.data)) return then('other');
+        keys.forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(j.data, k)) return; var v = KEYS[k](j.data[k]); if (v === null) bad++; else data[k] = v; });
+        if (!Object.keys(data).length) return then('empty');
+        then(null, { data: data, saved: day(j.saved), bad: bad, put: function () {
+          var old = {}, ks = Object.keys(data);
+          try { ks.forEach(function (k) { old[k] = localStorage.getItem(k); }); ks.forEach(function (k) { put(k, data[k]); }); return true; }
+          catch (e) { ks.forEach(function (k) { try { if (old[k] == null) localStorage.removeItem(k); else localStorage.setItem(k, old[k]); } catch (x) {} }); return false; }
+        } });
+      };
+      r.readAsText(file);
+    }
+  };
+})();
+</script>
 <script>
 (function () {
 'use strict';
@@ -443,7 +545,11 @@ var TX = {
     plab:{liner:'對接進度', defense:'護盾充能'}, log:{liner:'航程日誌', defense:'值勤日誌'}, fxDone:{liner:'對接完成', defense:'護盾閉合'},
     hSt:'航行統計', stToL:'地球 → LSA-711', stToE:'LSA-711 → 地球', stLiner:'客機總航行時間', stDef:'防衛艦總值勤時間', trips:'{n} 趟', hm:'{h} 小時 {m} 分', mOnly:'{m} 分',
     today:'今天完成 {k} 段、專注 {n} 分鐘', empty:'還沒有紀錄。完成第一段，這裡就會留下航跡。', swLog:'碼錶', untitled:'（未命名任務）',
-    clearAsk:'確定要清除這台裝置上的全部紀錄嗎？', noteE:'大陸輪廓是簡化示意；衛星軌道是示意，可以用「軌道快轉」調速度，不是真實衛星。',
+    logSave:'下載紀錄檔', logLoad:'上傳紀錄檔', askNo:'先留著',
+    clearAsk:'真的要清掉嗎？這些時間都是你一段一段飛出來的，清掉之後，連我都救不回來喔。', clearWhat:'會清掉：日誌 {n} 筆、近 7 天的節奏和航行統計，不能復原。', clearYes:'清掉，重新開始', cleared:'已經清掉，從第一段航程重新開始。',
+    loadAsk:'要換成這個檔案裡的日誌嗎？這台裝置上現在的紀錄會被蓋過去，蓋掉就回不來了。', loadWhat:'檔案裡有：日誌 {n} 筆{d}。', loadDay:'（{d} 下載的）', loadYes:'換成檔案裡的',
+    fileName:'LSA-711_軌道計時器', fileNote:'想改數字就改吧，改壞了再上傳原本那份就好。— 子琦', saved:'紀錄檔下載好了。裡面有你寫的任務名稱，傳給別人之前先想一下。', none:'還沒有紀錄可以下載。', loaded:'日誌換好了，歡迎回到座位。', skipped:'有 {n} 項格式不對，先跳過了。',
+    badFile:{ json:'這個檔案讀不懂，可能少了一個逗號或引號。原本的紀錄沒有動到。', other:'這不是 LSA-711 的紀錄檔。原本的紀錄沒有動到。', empty:'檔案裡沒有計時器的紀錄。原本的紀錄沒有動到。', big:'檔案太大了，不像是紀錄檔。原本的紀錄沒有動到。', full:'這台裝置存不下。原本的紀錄沒有動到。' }, noteE:'大陸輪廓是簡化示意；衛星軌道是示意，可以用「軌道快轉」調速度，不是真實衛星。',
     noteL:'LSA-711 星球的地表是程式產生的示意圖；白羽、金羽兩顆恆星照亮它。', starA:'白羽 A 星', starB:'金羽 B 星', sun:'太陽',
     muH:'機上音樂', muPlay:'播放', muPause:'暫停', muPrev:'上一首', muNext:'下一首', muModeL:'播放方式', vol:'音量', muMode:{ seq:'順序播放', shuf:'隨機播放', one:'單曲循環' },
     cr:'歡迎下載回去修改、分享給朋友；轉載或改作時，還請註明出處，不可用於商業用途，謝謝。',
@@ -469,7 +575,11 @@ var TX = {
     plab:{liner:'Docking', defense:'Shield charge'}, log:{liner:'Flight log', defense:'Duty log'}, fxDone:{liner:'Docking complete', defense:'Shield closed'},
     hSt:'Voyage stats', stToL:'Earth → LSA-711', stToE:'LSA-711 → Earth', stLiner:'Airliner flight time', stDef:'Defense duty time', trips:'{n}', hm:'{h} h {m} min', mOnly:'{m} min',
     today:'Today: {k} done, {n} min focused', empty:'No entries yet. Finish your first leg and it will leave a trail here.', swLog:'Stopwatch', untitled:'(untitled task)',
-    clearAsk:'Clear every log on this device?', noteE:'Continents are simplified sketches. The orbits are illustrative (set their pace with Orbit speed); these are not real satellites.',
+    logSave:'Download log file', logLoad:'Upload log file', askNo:'Keep them',
+    clearAsk:'Really clear them? You flew every one of these minutes yourself, and once they are gone, even I can’t bring them back.', clearWhat:'This clears your log (entries: {n}), the 7-day rhythm and all flight totals. It can’t be undone.', clearYes:'Clear and restart', cleared:'Cleared. Your next flight is number one again.',
+    loadAsk:'Switch to the log in this file? It replaces what is on this device now, and the old one can’t be brought back.', loadWhat:'Log entries in the file: {n}{d}.', loadDay:' (saved {d})', loadYes:'Use this file',
+    fileName:'LSA-711_Orbit_Timer', fileNote:'Feel free to edit the numbers. If it breaks, just upload the original again. — Ginni', saved:'Log file downloaded. It includes your task names, so think before you share it.', none:'Nothing to download yet.', loaded:'Log restored. Welcome back to your seat.', skipped:'Skipped {n} item(s) in the wrong format.',
+    badFile:{ json:'I can’t read this file. A comma or a quote may be missing. Your log is unchanged.', other:'This isn’t an LSA-711 record file. Your log is unchanged.', empty:'There is no timer log in this file. Your log is unchanged.', big:'This file is too big to be a log. Your log is unchanged.', full:'This device is out of space. Your log is unchanged.' }, noteE:'Continents are simplified sketches. The orbits are illustrative (set their pace with Orbit speed); these are not real satellites.',
     noteL:'Planet LSA-711’s surface is a generated sketch, lit by its two stars, Whitewing and Goldwing.', starA:'Whitewing A', starB:'Goldwing B', sun:'Sun',
     muH:'In-flight audio', muPlay:'Play', muPause:'Pause', muPrev:'Previous', muNext:'Next', muModeL:'Play order', vol:'Volume', muMode:{ seq:'In order', shuf:'Shuffle', one:'Repeat one' },
     cr:'You’re welcome to download, modify and share this timer. Please credit the source, and no commercial use. Thank you.',
@@ -1045,7 +1155,28 @@ function renderLog() {
 }
 $('clear').onclick = function () {
   var any = LOG.length || WEEK.length || ST.toLsa || ST.toEarth || ST.linerMs || ST.defMs;
-  if (any && confirm(T().clearAsk)) { LOG = []; save(LK, LOG); WEEK = []; save(WK, WEEK); ST = { toLsa:0, toEarth:0, linerMs:0, defMs:0 }; save(SK, ST); renderLog(); }
+  if (!any) return;
+  ask($('clear'), { say:T().clearAsk, what:fmt(T().clearWhat, { n:LOG.length }), yes:T().clearYes }, function () {
+    LOG = []; save(LK, LOG); WEEK = []; save(WK, WEEK); ST = { toLsa:0, toEarth:0, linerMs:0, defMs:0 }; save(SK, ST); renderLog(); $('logmsg').textContent = T().cleared;
+  });
+};
+// 子琦再確認一次、紀錄檔下載和上傳（2026-12-26 Robert）：和網站共用 js/ask.js、js/backup.js，建站時嵌進這一頁
+function ask(from, o, go) { o.face = AV.ginni; o.who = S.lang === 'zh' ? '座艙長 永瀨子琦 · Ginni' : 'Ginni · Cabin manager'; o.no = T().askNo; LSA_ASK(from, o, go); }
+var FK = [LK, WK, SK];
+$('logsave').onclick = function () { $('logmsg').textContent = LOG.length || ST.linerMs || ST.defMs || ST.toLsa || ST.toEarth ? (LSA_BACKUP.save(FK, T().fileName, T().fileNote), T().saved) : T().none; };
+$('logload').onclick = function () { $('logpick').click(); };
+$('logpick').onchange = function () {
+  var f = this.files && this.files[0]; this.value = ''; if (!f) return;
+  LSA_BACKUP.read(f, FK, function (err, r) {
+    if (err) { $('logmsg').textContent = T().badFile[err]; return; }
+    var go = function () {
+      if (!r.put()) { $('logmsg').textContent = T().badFile.full; return; }
+      LOG = load(LK, []); WEEK = load(WK, []).filter(function (e) { return e.at >= dayStart(6); }); ST = load(SK, ST); renderLog();
+      $('logmsg').textContent = T().loaded + (r.bad ? ' ' + fmt(T().skipped, { n:r.bad }) : '');
+    };
+    if (!LOG.length && !ST.linerMs && !ST.defMs) return go();
+    ask($('logload'), { say:T().loadAsk, what:fmt(T().loadWhat, { n:(r.data[LK] || []).length, d:r.saved ? fmt(T().loadDay, { d:r.saved }) : '' }), yes:T().loadYes }, go);
+  });
 };
 
 // ---------- 時鐘 ----------

@@ -198,10 +198,13 @@
       root.appendChild(log);
       if (n) {
         var row = el('div', 'actions');
-        row.appendChild(btn('清除收集紀錄，重新開始', '', function () {
-          try { localStorage.removeItem(KEY); } catch (e) {}
-          render();
-        }));
+        var wipe = btn('清除收集紀錄，重新開始', '', function () {
+          LSA_ASK(wipe, { say: '真的要全部還回去嗎？這幾段是你從文章裡一個一個撿回來的，清掉就要重新找了喔。', what: '會清掉：' + n + ' 段傳訊碎片，不能復原。', yes: '清掉，重新開始' }, function () {
+            try { localStorage.removeItem(KEY); } catch (e) {}
+            render();
+          });
+        });
+        row.appendChild(wipe);
         root.appendChild(row);
       }
     };

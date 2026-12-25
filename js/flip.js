@@ -110,7 +110,10 @@
     function settle(end) {   // 從現在的角度翻到底（1）或放回去（0）
       busy = true;
       if (end) bk.style.transform = 'translateX(' + shift(turn.to) + '%)';
-      var done = function () { if (end) c = turn.to; turn = null; busy = false; render(); };
+      var done = function () {
+        if (end) c = turn.to; turn = null; busy = false; render();
+        if (end && o.jump) try { localStorage.setItem('lsa-manual', '1'); } catch (e) {}   // 翻過手冊（有目錄選單的書）：行李箱多一張貼紙（js/suitcase.js）
+      };
       if (CALM.matches) { done(); return; }
       tween(turn.t, end, Math.max(140, (two ? 760 : 480) * Math.abs(end - turn.t)), done);
     }

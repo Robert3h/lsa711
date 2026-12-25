@@ -4,7 +4,7 @@
 (function () {
   var D = window.LSA_LOG;
   if (!D) return;
-  var READ = 'lsa-read', LAST = 'lsa-last', DONE = 'lsa-done', SEEN = 'lsa-stamped';   // SEEN：護照上已經看過的章，新的才播蓋章動畫
+  var READ = 'lsa-read', LAST = 'lsa-last', DONE = 'lsa-done', SEEN = 'lsa-stamped', TICKET = 'lsa-ticket', ENTRY = 'lsa-entry';   // SEEN：護照上已經蓋過的章；ENTRY：第一次打開護照的日期
   var TOTAL = D.total;
   function load(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
@@ -27,12 +27,15 @@
     r = reads(); x = { d: Object.keys(r).map(function (s) { return r[s]; }).sort().pop() }; save(DONE, x); return x;
   }
 
-  // 護照的章：入境（讀完第一篇）、宇琦對話（讀完任一集）、每條推薦航線飛完、全部點亮。日期＝達成的那天
+  // 護照的章：入境（一打開護照就有，2026-12-26 Robert：「只要進入護照頁，等於自動領取」；先讀文章的人，算讀完第一篇那天）、艙房（A、B 讀完 3 篇，C 宇琦對話任一集，D 創作實驗室飛完 38 光年，紀錄在 js/voyage.js）、每條推薦航線飛完、全部點亮。日期＝達成的那天
   function stamps() {
-    var r = reads(), all = Object.keys(r), end = done(), had = [].concat(load(SEEN, []));
+    var r = reads(), all = Object.keys(r), end = done(), had = [].concat(load(SEEN, [])), t = load(TICKET, null), flew = t && t.date ? 1 : 0, came = load(ENTRY, null);
+    var roomB = D.b, roomA = all.filter(function (s) { return D.b.indexOf(s) < 0 && D.eggs.indexOf(s) < 0; });
     function one(k, name, list) { var ds = list.filter(function (s) { return r[s]; }).map(function (s) { return r[s]; }).sort(); return { k: k, n: name, have: Math.min(1, ds.length), need: 1, d: ds[0] }; }
-    function whole(k, name, list, need) { var ds = list.filter(function (s) { return r[s]; }).map(function (s) { return r[s]; }).sort(); return { k: k, n: name, have: Math.min(need, ds.length), need: need, d: ds[ds.length - 1] }; }
-    return [one('entry', '入境', all), one('crew', '宇琦對話', D.eggs)]
+    function whole(k, name, list, need) { var ds = list.filter(function (s) { return r[s]; }).map(function (s) { return r[s]; }).sort(); return { k: k, n: name, have: Math.min(need, ds.length), need: need, d: ds[Math.min(need, ds.length) - 1] }; }
+    var entry = one('entry', '入境', all);
+    if (typeof came === 'string') { entry.have = 1; if (!entry.d || came < entry.d) entry.d = came; }
+    return [entry, whole('a', '生活隨筆', roomA, 3), whole('b', '五層電子報', roomB, 3), one('crew', '宇琦對話', D.eggs), { k: 'lab', n: '創作實驗室', have: flew, need: 1, d: flew ? t.first || t.date : '' }]
       .concat(D.routes.map(function (x) { return whole(x.k, x.n, x.s, x.s.length); }), [whole('all', '星海全亮', all, TOTAL)])
       .map(function (s) {
         s.on = s.have >= s.need || had.indexOf(s.k) >= 0;      // 蓋過的章不會收回（航線之後可能加新文章）
@@ -40,6 +43,9 @@
         return s;
       });
   }
+
+  // 給行李箱頁（js/suitcase.js）讀的，只能看不能改
+  window.LSA_ME = function () { return { n: count(), total: TOTAL, stamps: stamps(), done: done() }; };
 
   // ---------- 文章頁：讀到簽名檔才算讀完 ----------
   // 直接拉到底不算：要在這一頁待滿 8 秒（分頁在背景時不計時）。2026-12-26 從 20 秒改短，而且一捲到簽名檔就馬上出現（Robert：子琦要等好幾秒才出來）
@@ -205,10 +211,16 @@
       fly(fake, today());
     }
     btn.addEventListener('click', function () {
-      if (undo) { save(READ, undo[0]); if (undo[1]) save(LAST, undo[1]); if (undo[2]) save(SEEN, undo[2]); if (undo[3]) save(DONE, undo[3]); undo = null; paint(); return; }
-      undo = [reads(), load(LAST, null), load(SEEN, null), load(DONE, null)];
-      drop(READ); drop(LAST); drop(SEEN); drop(DONE);
-      paint(); msg.textContent = '已經清掉，星海圖和護照回到第一次來的樣子。'; btn.textContent = '復原';
+      if (undo) { save(READ, undo[0]); if (undo[1]) save(LAST, undo[1]); if (undo[2]) save(SEEN, undo[2]); if (undo[3]) save(DONE, undo[3]); if (undo[4]) save(TICKET, undo[4]); if (undo[5]) save(ENTRY, undo[5]); undo = null; paint(); return; }
+      var wipe = function () {
+        undo = [reads(), load(LAST, null), load(SEEN, null), load(DONE, null), load(TICKET, null), load(ENTRY, null)];
+        drop(READ); drop(LAST); drop(SEEN); drop(DONE); drop(TICKET); drop(ENTRY);
+        paint(); msg.textContent = '已經清掉，星海圖和護照回到第一次來的樣子。'; btn.textContent = '復原'; btn.focus();
+      };
+      // 先由子琦再問一次（js/ask.js，2026-12-26 Robert：不可逆的動作要再確認）
+      var on = stamps().filter(function (s) { return s.on; }).length, lost = [Object.keys(reads()).length + ' 顆星'];
+      if (on) lost.push(on + ' 枚章'); if (load(TICKET, null)) lost.push('登機證');
+      LSA_ASK(btn, { say: '真的要清掉嗎？星星會一顆一顆暗下來，護照上的章也會一起不見。離開這一頁之後，連我都救不回來喔。', what: '會清掉：' + lost.join('、') + '。', keep: '名字、照片和傳訊碎片會留著。', yes: '清掉，重新開始' }, wipe);
     });
     paint();
     // 星星在新分頁打開：讀完關掉回到這裡，那顆星當場亮起來
@@ -226,30 +238,40 @@
     };
     keep.addEventListener('click', function () { print(stamps()); });
     // 預覽紀念版：網址加 ?ending=1，用假的日期，不寫入任何紀錄
-    if (/[?&]ending=1/.test(location.search)) print(stamps().map(function (s) { s.on = true; s.d = today(); return s; }));
-    var fill = function (press) {
+    var demo = /[?&]ending=1/.test(location.search), fresh = !demo && !stamps().some(function (s) { return s.on; });   // fresh：第一次來，子琦說原本那句（第一枚先幫你蓋好了）
+    if (!demo && typeof load(ENTRY, null) !== 'string') save(ENTRY, today());
+    if (demo) print(stamps().map(function (s) { s.on = true; s.d = today(); return s; }));
+    // 每次進來都從第一枚開始依序再蓋一遍（2026-12-26 Robert：「重新進來也會依序蓋上，很有儀式感」）；翻到這一頁之前先留白，同一次來只蓋一遍
+    var pressed = {}, open = [], grids = [].slice.call(pass.querySelectorAll('.ps-grid'));   // open：已經翻到的那幾段
+    var fill = function () {
       var seen = [].concat(load(SEEN, [])), list = stamps(), got = 0, wait = 0;
       list.forEach(function (s) {
         var a = pass.querySelector('.ps[data-k="' + s.k + '"]');
         if (!a) return;
-        var old = seen.indexOf(s.k) >= 0, show = s.on && (old || press);
+        var show = s.on && open.indexOf(a.closest('.ps-grid')) >= 0;
         if (s.on) got++;
         a.classList.toggle('is-on', show);
         a.querySelector('.ps-d').textContent = show ? s.d : s.on ? '' : s.need > 1 ? s.have + '／' + s.need : a.dataset.how;
         a.setAttribute('aria-label', s.n + (s.on ? '：已蓋章，' + s.d : s.need > 1 ? '：讀了 ' + s.have + '／' + s.need + ' 篇' : '：' + a.dataset.how));
-        if (show && !old) { a.style.animationDelay = (0.35 + wait++ * 0.45) + 's'; a.classList.add('ps-press'); seen.push(s.k); }
+        if (show && !pressed[s.k]) { pressed[s.k] = 1; a.style.animationDelay = (0.35 + wait++ * 0.32).toFixed(2) + 's'; a.classList.add('ps-press'); if (seen.indexOf(s.k) < 0) seen.push(s.k); }
         else if (!show) a.classList.remove('ps-press');
       });
       num.textContent = got + '／' + list.length; keep.hidden = !got;
       var hello = document.querySelector('.pp-wel-g');             // 開場：蓋過章的人，子琦說目前幾枚
-      if (hello && got) hello.textContent = got === list.length ? '歡迎回來。' + got + '\u00a0枚章，你全部集滿了。蓋章頁可以下載紀念版，記得帶走。' : '歡迎回來。這本護照上，已經有你的 ' + got + '\u00a0枚章，還有 ' + (list.length - got) + '\u00a0枚等你去蓋。';
-      hint.hidden = got > 0;
-      if (press) save(SEEN, seen);
+      if (hello && got && !fresh) hello.textContent = got === list.length ? '歡迎回來。' + got + '\u00a0枚章，你全部集滿了。蓋章頁可以下載紀念版，記得帶走。' : '歡迎回來。這本護照上，已經有你的 ' + got + '\u00a0枚章，還有 ' + (list.length - got) + '\u00a0枚等你去蓋。';
+      hint.hidden = got > 1;
+      if (open.length && !demo) save(SEEN, seen);
     };
-    fill(false);
+    var lock = pass.querySelector('.ps-lock'), tell = pass.querySelector('.ps-say'), hush = 0;
+    lock.addEventListener('click', function () { clearTimeout(hush); tell.hidden = !tell.hidden; if (!tell.hidden) hush = setTimeout(function () { tell.hidden = true; }, 7000); });
+    // 蓋完就拿掉動畫：轉螢幕時護照會重新分頁，不拿掉的話全部會再播一次
+    pass.addEventListener('animationend', function (e) { if (e.animationName === 'pp-stamp' && e.target.classList.contains('ps-press')) e.target.classList.remove('ps-press'); });
+    fill();
     // 護照裡的頁面會被 passport.js 重新排版，看得到三成以上才算翻到（手機橫拿時最多只露出一半）
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) fill(true); }); }, { threshold: 0.3 }).observe(pass.querySelector('.ps-grid'));
-    else fill(true);
-    window.addEventListener('pageshow', function (e) { if (e.persisted) fill(true); });
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting && open.indexOf(e.target) < 0) open.push(e.target); }); fill(); }, { threshold: 0.3 });
+      grids.forEach(function (x) { io.observe(x); });
+    } else { open = grids; fill(); }
+    window.addEventListener('pageshow', function (e) { if (e.persisted) { var was = open; pressed = {}; open = []; fill(); open = was; fill(); } });
   }
 })();

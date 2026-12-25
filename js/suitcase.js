@@ -1,0 +1,85 @@
+// 我的行李箱（試作，2026-12-26，頁面在 工具/site_page_suitcase.py）：依讀者自己的紀錄貼貼紙、填數字。
+// 只讀讀者這個瀏覽器裡的紀錄（js/reading.js 的 LSA_ME、登機證 lsa-ticket、碎片 lsa-fragments），不送出。
+// 預覽：網址加 ?demo=1 全部貼滿、?demo=2 貼一半，都不寫入紀錄。正面是登機證、護照、星海圖、航線、碎片，背面是艙房的窗。
+(function () {
+  var box = document.getElementById('suitcase');
+  if (!box) return;
+  var stage = box.querySelector('.cs-stage'), demo = +(location.search.match(/[?&]demo=([12])/) || [])[1] || 0;
+  function load(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
+  function got() {
+    if (demo === 1) return { n: 82, total: 82, stamps: 11, all: 11, k: { passport: 1, ticket: 1, map: 1, start: 1, ai: 1, people: 1, mind: 1, world: 1, egg: 1, a: 1, b: 1, crew: 1, lab: 1, avionics: 1, manual: 1 }, ticket: { t: 'W', zh: '白羽艙', seat: 'W-01A', date: '2026-12-24' }, frags: 3, full: true };
+    if (demo === 2) return { n: 23, total: 82, stamps: 6, all: 11, k: { passport: 1, ticket: 1, map: 1, start: 1, ai: 1, a: 1, crew: 1, lab: 1, avionics: 1 }, ticket: { t: 'S+', zh: '銀羽豪華艙', seat: 'S+-D4-12', date: '2026-12-24' }, frags: 1 };
+    var me = window.LSA_ME ? LSA_ME() : { n: 0, total: 0, stamps: [], done: null }, k = {}, on = me.stamps.filter(function (s) { return s.on; }), t = load('lsa-ticket', null), f = [].concat(load('lsa-fragments', [])).length;
+    on.forEach(function (s) { k[s.k] = 1; });                       // 四間艙房和五條航線：和護照的章同一套條件
+    if (on.length) k.passport = 1; if (me.n) k.map = 1; if (t && t.zh) k.ticket = 1; if (f >= 3) k.egg = 1;
+    // 航電艙：軌道計時器的任務紀錄裡有一次倒數完成（kind: 'cd'）。計時器的紀錄讀者可以清掉，所以看到就另外記一筆，貼紙不會掉
+    if ([].concat(load('lsa711-orbit-log', [])).some(function (x) { return x && x.kind === 'cd'; })) try { localStorage.setItem('lsa-focus', '1'); } catch (e) {}
+    if (load('lsa-focus', 0)) k.avionics = 1; if (load('lsa-manual', 0)) k.manual = 1;       // 手冊：翻過一頁就算（js/flip.js）
+    return { n: me.n, total: me.total, stamps: on.length, all: me.stamps.length, k: k, ticket: t, frags: f, full: !!me.done };
+  }
+  function draw() {
+    var g = got(), list = [].slice.call(stage.querySelectorAll('.stk:not(.is-lock)')), have = 0, todo = box.querySelector('.cs-todo'), wait = { front: 0, back: 0 };
+    var fill = function (k, v) { [].forEach.call(stage.querySelectorAll('[data-fill="' + k + '"]'), function (x) { x.textContent = v; }); };
+    fill('stamps', g.stamps + '/' + g.all); fill('stars', g.n + '/' + g.total); fill('frags', Math.min(3, g.frags) + '/3');
+    if (g.k.ticket) { fill('class', g.ticket.zh); fill('seat', String(g.ticket.seat || '').split('-').pop())   /* S+-D4-12 太長，票根只放最後一段 */; fill('date', 'SW711 · ' + g.ticket.date); stage.querySelector('[data-k="ticket"]').dataset.tier = g.ticket.t; }
+    stage.querySelector('[data-k="passport"]').classList.toggle('is-gold', !!g.all && g.stamps === g.all); stage.querySelector('[data-k="map"]').classList.toggle('is-gold', !!g.full);
+    todo.textContent = '';
+    list.forEach(function (li) {
+      var a = li.firstElementChild, on = !!g.k[li.dataset.k];
+      if (on) { have++; if (!li.classList.contains('is-on')) { li.style.animationDelay = (.25 + wait[li.closest('.cs-face').dataset.side]++ * .16) + 's'; li.classList.add('is-on'); } a.setAttribute('aria-label', a.dataset.name + '：已經貼上'); return; }
+      li.classList.remove('is-on');
+      a.setAttribute('aria-label', a.dataset.name + '：還沒拿到，' + a.dataset.how);
+      var row = document.createElement('li'), l = document.createElement('a'); l.href = a.getAttribute('href'); l.textContent = a.dataset.how + ' →'; row.appendChild(document.createTextNode(a.dataset.name + '：')); row.appendChild(l); todo.appendChild(row);
+    });
+    box.querySelector('.cs-num b').textContent = have;
+    box.querySelector('.cs-h').hidden = todo.hidden = have === list.length;
+    box.querySelector('.cs-say').textContent = !have ? '行李箱還是新的，一張貼紙都沒有。先去哪一站好呢？' : have === list.length ? '全部貼滿了。這個行李箱推出去，海關一看就知道你是常客。' : '已經貼了 ' + have + ' 張。點貼紙可以回到那個地方，虛線是還沒去過的。';
+  }
+  // 轉身：箱子側過去再轉回來，中途換面。貼紙第一次看到時才播貼上去的動畫，之後翻面不重播
+  var turn = stage.querySelector('.cs-turn'), flip = stage.querySelector('.cs-flip'), say = box.querySelector('.cs-say'), still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, busy = false;
+  flip.addEventListener('click', function () {
+    if (busy) return; busy = true;
+    var now = stage.querySelector('.cs-face:not([hidden])'), then = stage.querySelector('.cs-face[hidden]'), back = then.dataset.side === 'back';
+    if (!still) turn.classList.add('is-out');
+    setTimeout(function () {
+      [].forEach.call(now.querySelectorAll('.stk.is-on'), function (x) { x.classList.add('is-set'); });
+      now.hidden = true; then.hidden = false; flip.textContent = back ? '翻回正面 ↻' : '翻到背面 ↻';
+      if (back) say.textContent = '背面是艙房的窗戶，去過哪一間，就有哪一扇。'; else draw();
+      if (!still) { turn.classList.remove('is-out'); turn.classList.add('is-in'); void turn.offsetWidth; turn.classList.remove('is-in'); }
+      setTimeout(function () { busy = false; }, still ? 0 : 260);
+    }, still ? 0 : 240);
+  });
+  stage.querySelector('.is-lock button').addEventListener('click', function () { say.textContent = '這間艙房還鎖著。我知道裡面是什麼，但我不說。'; say.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' }); });
+  function color(c) { stage.dataset.case = c; [].forEach.call(box.querySelectorAll('.cs-pick button'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.c === c)); }); }
+  box.querySelector('.cs-pick').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    color(b.dataset.c); if (!demo) try { localStorage.setItem('lsa-case', b.dataset.c); } catch (x) {}
+  });
+  var saved = ''; try { saved = localStorage.getItem('lsa-case') || ''; } catch (e) {}
+  color(saved === 'graphite' || saved === 'silver' ? saved : 'silver');
+  draw();
+  // 紀錄檔（js/backup.js）：下載帶走，換裝置再上傳。上傳會蓋掉現在的紀錄，所以子琦先問一次（js/ask.js）
+  var up = box.querySelector('.cs-load'), pick = box.querySelector('.cs-file input'), tell = function (t) { say.textContent = t; say.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' }); };
+  var OOPS = { json: '這個檔案我讀不懂，可能是少了一個逗號或引號。你原本的紀錄沒有動到。', other: '這不是 LSA-711 的紀錄檔。你原本的紀錄沒有動到。', empty: '這個檔案裡沒有我認得的紀錄。你原本的紀錄沒有動到。', big: '這個檔案太大了，不像是紀錄檔。你原本的紀錄沒有動到。' };
+  box.querySelector('.cs-save').addEventListener('click', function () {
+    var n = LSA_BACKUP.save(LSA_BACKUP.keys, 'LSA-711_我的紀錄', '想改數字就改吧，改壞了再上傳原本那份就好。— 子琦');
+    tell(n ? '紀錄檔下載好了，想偷改數字的話，我會假裝沒看到。裡面可能有你的名字和照片，傳給別人之前先想一下。' : '行李箱還是空的，沒有東西可以打包。先去走走吧。');
+  });
+  up.addEventListener('click', function () { pick.click(); });
+  pick.addEventListener('change', function () {
+    var f = pick.files && pick.files[0]; pick.value = ''; if (!f) return;
+    LSA_BACKUP.read(f, LSA_BACKUP.keys, function (err, r) {
+      if (err) return tell(OOPS[err]);
+      var d = r.data, has = [], go = function () {
+        if (!r.put()) return tell('這台裝置存不下，可能是照片太大。你原本的紀錄沒有動到。');
+        try { color(localStorage.getItem('lsa-case') === 'graphite' ? 'graphite' : 'silver'); } catch (e) {}
+        draw(); tell('歡迎回來，行李都到齊了，我一件一件幫你貼回去。' + (r.bad ? '有 ' + r.bad + ' 項格式不對，我先跳過了。' : ''));
+      };
+      if (d['lsa-read']) has.push(Object.keys(d['lsa-read']).length + ' 顆星'); if (d['lsa-ticket']) has.push('登機證'); if (d['lsa-fragments']) has.push(d['lsa-fragments'].length + ' 段傳訊碎片'); if (d['lsa711-orbit-log']) has.push('計時器日誌 ' + d['lsa711-orbit-log'].length + ' 筆'); if (d['voy-name'] || d['voy-photo']) has.push('名字或照片');
+      if (!LSA_BACKUP.keys.some(function (k) { return k !== 'lsa-case' && localStorage.getItem(k) !== null; })) return go();   // 新裝置，沒有東西會被蓋掉，不用問
+      LSA_ASK(up, { say: '要換成這個檔案裡的行李嗎？這台裝置上同樣的紀錄會被蓋過去，蓋掉就回不來了。', what: '檔案裡有：' + (has.join('、') || '一些小紀錄') + (r.saved ? '（' + r.saved + ' 下載的）' : '') + '。', yes: '換成檔案裡的' }, go);
+    });
+  });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) draw(); });
+  window.addEventListener('storage', draw);
+})();
