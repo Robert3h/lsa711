@@ -2894,3 +2894,49 @@ html.pp-lock, html.pp-lock body { overflow: hidden; }
    次要資訊：小字、灰色；手冊落後網站時那句提醒才多一點存在感（左邊一條橘線），但不搶投影片 */
 .deck-stamp { display: block; margin: 10px 0 0; font-size: 0.78rem; color: var(--muted); }
 .deck-stale { display: block; margin: 6px 0 0; padding: 0 0 0 10px; border-left: 2px solid var(--accent); font-size: 0.85rem; line-height: 1.6; color: var(--muted); }
+
+/* 網站會記得讀者（2026-12-25，js/reading.js）：回來的讀者在首頁看到子琦接著上次說；文章結尾告訴他星星亮了 */
+.again { display: flex; gap: 14px; align-items: flex-start; margin: 0 0 24px; padding: 16px 18px; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); min-height: 142px; }
+.again[hidden] { display: none; }
+@media (max-width: 759px) { .again { gap: 12px; margin: 0 0 18px; padding: 12px 14px; } .again .again-say { margin-bottom: 8px; line-height: 1.6; } }
+.again img { flex: none; border-radius: 50%; border: 2px solid var(--accent); }
+.again p { margin: 0; }
+.again .again-say { margin: 2px 0 12px; line-height: 1.7; }
+.again-go { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
+.again-map { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); font-size: .95rem; }
+.is-again .first-only { display: none; }
+/* 文章結尾：子琦帶路去星海圖。剛讀完時外框一明一暗（Robert 2026-12-25），點過就停 */
+.lit { display: flex; gap: 14px; align-items: flex-start; margin: 24px 0 8px; padding: 18px; border: 2px solid var(--rule); border-radius: 14px; background: var(--surface); }
+.lit img { flex: none; width: 56px; height: 56px; margin: 0; border-radius: 50%; border: 2px solid var(--accent); }
+.lit-in { min-width: 0; }
+.lit p { margin: 0; }
+.lit .lit-say { margin: 2px 0 12px; font-size: 1.05rem; line-height: 1.7; }
+.lit-star { display: inline-block; margin-right: 6px; color: var(--data); font-size: 1.2em; }
+.lit-go { display: flex; flex-wrap: wrap; gap: 10px; }
+.lit.is-new { border-color: var(--accent); animation: lit-frame 2.4s ease-in-out infinite; }
+.lit.is-new .lit-star { animation: lit-star 1.2s ease-out; }
+@keyframes lit-frame { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 38%, transparent), 0 0 28px 6px color-mix(in srgb, var(--accent) 32%, transparent); } }
+@keyframes lit-star { 0% { transform: scale(.2); opacity: 0; } 50% { transform: scale(1.8); opacity: 1; } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .lit.is-new, .lit.is-new .lit-star { animation: none; } }
+
+/* 護照「這一頁留給你」（2026-12-25）：還沒蓋的是虛線框＋進度，蓋了變成有顏色、有日期的章 */
+html:not(.js) .pp-spread:has(.pp-yours) { display: none; }
+.ps-top h3 { margin: 0 0 4px; font-size: 1.1rem; }
+.ps-top p { margin: 0 0 14px; font-size: .92rem; line-height: 1.7; }
+.ps-grid { list-style: none; margin: 0 0 12px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; justify-items: center; }
+.pp-yours .ps, .ps-sum { --r: -6deg; box-sizing: border-box; width: 112px; max-width: 100%; height: 112px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  padding: 6px; text-align: center; text-decoration: none; border: 1.5px dashed var(--pp-line); border-radius: 50%; color: var(--pp-muted); }
+.ps svg { width: 24px; height: 24px; --accent: currentColor; }
+.ps b { font-size: .8rem; line-height: 1.25; }
+.ps small, .ps-sum small { font-size: .75rem; font-family: var(--font-log); }
+.pp-yours .ps:hover, .pp-yours .ps:focus-visible { border-color: var(--accent); color: var(--accent); }
+.pp-yours .ps.is-on { --stc: var(--data); color: var(--stc); border: 3px solid var(--stc); transform: rotate(var(--r)); background: color-mix(in srgb, var(--stc) 9%, transparent); }
+.pp-yours .ps-entry.is-on, .pp-yours .ps-people.is-on { --stc: var(--pp-red); }
+.pp-yours .ps-crew.is-on { --stc: var(--accent); --r: 5deg; border-radius: 18px; }
+.pp-yours .ps-ai.is-on { --r: 7deg; } .pp-yours .ps-mind.is-on { --stc: var(--t-game); --r: 4deg; border-style: double; border-width: 5px; } .pp-yours .ps-world.is-on { --r: -3deg; border-radius: 18px; }
+.pp-yours .ps-all.is-on { --stc: var(--pp-gold); --r: 0deg; border-style: double; border-width: 6px; box-shadow: 0 0 18px color-mix(in srgb, var(--pp-gold) 45%, transparent); }
+.pp-yours .ps.ps-press { animation: pp-stamp .5s cubic-bezier(.2, .8, .3, 1) both; }
+.ps-sum { border: 0; }
+.ps-sum b { font-family: var(--font-log); font-size: 1.5rem; color: var(--pp-ink); }
+@media (max-width: 759px) { .pp-yours .ps, .ps-sum { width: 100px; height: 100px; } .ps-grid { gap: 10px 4px; } }
+@media (prefers-reduced-motion: reduce) { .pp-yours .ps.ps-press { animation: none; } }

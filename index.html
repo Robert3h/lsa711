@@ -21,7 +21,7 @@
 <meta property="og:locale" content="zh_TW">
 <meta name="twitter:card" content="summary_large_image">
 <script>/* js：有 JS 才先收起翻頁書後面的頁（style.css）；接著在畫面出現前套用讀者上次選的主題，避免閃一下 */document.documentElement.classList.add('js');try{var t=localStorage.getItem('theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
-<link rel="stylesheet" href="css/style.css?v=7848388c">
+<link rel="stylesheet" href="css/style.css?v=e329d23a">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://robert3h.github.io/lsa711/#person", "name": "Robert Huang", "alternateName": "黃星翰", "url": "https://robert3h.github.io/lsa711/", "sameAs": ["https://www.linkedin.com/in/roberthuang1987", "https://lsa711.substack.com/", "https://vocus.cc/user/robert-lsa", "https://www.youtube.com/@lsa711.cybertron", "https://www.instagram.com/lsa711.cybertron/", "https://www.threads.com/@lsa711.cybertron"]}, {"@type": "WebSite", "url": "https://robert3h.github.io/lsa711/", "name": "Robert Huang 黃星翰 × LSA-711", "author": {"@id": "https://robert3h.github.io/lsa711/#person"}, "inLanguage": ["zh-Hant-TW", "en"]}]}</script>
 </head>
 <body>
@@ -48,6 +48,11 @@
     <p>我是 Robert，在金融業做經營分析。上班時把報表和流程，架構成可以放心重複使用的工具；其他時間寫文章記錄自己的經歷、判斷和盲點，也會用故事和影像說一些不容易說清楚的事。這個空間，就是為了把這幾件事放在一起，同時也給同樣想得比較深的人，讓他／她們知道自己並不孤單。</p>
     <p class="home-paths"><a href="work/index.html#h-cases">工作案例</a><span aria-hidden="true"> · </span><a href="lsa/index.html#h-latest">文章</a><span aria-hidden="true"> · </span><a href="lsa/cybertron/index.html">故事與影像</a></p>
   </div>
+  <section class="again" id="again" aria-label="歡迎回來" hidden>
+    <img src="assets/lab/avatar-ginni.jpg" width="44" height="44" alt="">
+    <div><p class="log">座艙長 永瀨子琦</p><p class="again-say"></p><p class="again-go"></p></div>
+  </section>
+  <script>try{if(localStorage.getItem('lsa-last')){document.documentElement.classList.add('is-again');document.getElementById('again').hidden=false;}}catch(e){}</script>
   <section class="news" aria-label="最新傳訊">
     <p class="log news-label"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9 A8 8 0 0 0 15 20 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 14.5 L13 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M15 5 A5 5 0 0 1 19 9 M15 1.8 A8 8 0 0 1 22.2 9" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/></svg>LATEST //</p>
     <ul>
@@ -80,9 +85,9 @@
       <p class="gate-extra"><a href="lsa/index.html#h-latest"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6.5 C9 4.8 6 4.8 3 5.8 V19 C6 18 9 18 12 19.6 C15 18 18 18 21 19 V5.8 C18 4.8 15 4.8 12 6.5Z M12 6.5 V19.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M15.5 5.4 V11.5 L17.2 10.2 L18.9 11.5 V5.1" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.2" stroke-linejoin="round"/></svg>讀文章</a><span aria-hidden="true"> · </span><a href="lsa/cybertron/index.html"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="10" width="18" height="10.5" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.2 10 L2.5 6.6 L19.6 3.2 L20.4 6.6 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 5.8 L8.4 9 M11.8 4.9 L13.2 8.1 M16.6 3.9 L18 7.1" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/></svg>看故事與影像</a><span aria-hidden="true"> · </span><a href="lsa/toolkit/index.html"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5 h16 a1.5 1.5 0 0 1 1.5 1.5 v9 a1.5 1.5 0 0 1 -1.5 1.5 h-9 l-4.5 3.5 v-3.5 h-2.5 a1.5 1.5 0 0 1 -1.5 -1.5 v-9 a1.5 1.5 0 0 1 1.5 -1.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 9.6 a2 2 0 1 1 2.6 1.9 c-.6.2 -.6.6 -.6 1.2" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="14.6" r="1.1" fill="var(--accent)"/></svg>帶走五層提問</a></p>
     </div>
   </div>
-  <section class="first-read" aria-labelledby="h-first">
-    <h2 id="h-first">第一次來，可以從這三篇開始</h2>
-    <ul class="entries">
+  <section class="first-read" aria-label="從哪裡開始讀">
+    <h2 id="h-first" class="first-only">第一次來，可以從這三篇開始</h2>
+    <ul class="entries first-only">
       <li><a href="work/cases/merger-restatement/index.html"><span class="log">工作案例</span><span class="title">併購的成長率陷阱：資料該在哪一層合併？</span><span class="abstract">想知道我怎麼做判斷：兩種做法各有代價，也寫了哪裡容易出錯。</span></a></li>
       <li><a href="lsa/lsa-012/index.html"><span class="log">LSA 文章</span><span class="title">在AI的最優解面前，我選擇了身為人類的「&nbsp;不理性&nbsp;」🤖❤️‍🔥</span><span class="abstract">AI 給了最優解，人還是得自己選。結尾我也懷疑這只是藉口。</span></a></li>
       <li><a href="lsa/egg-008/index.html"><span class="log">角色對話</span><span class="title">［宇琦對話_座標 008］雙宇，你原本以為我是台灣人對吧？</span><span class="abstract">想先輕鬆認識子琦與雙宇，不需要任何前情。</span></a></li>
@@ -101,10 +106,12 @@
     <p>© 2026 Robert Huang 黃星翰</p>
     <p class="license">文章與圖卡文字採用 <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a>：歡迎轉貼分享，請註明出處，不可商用、不可改寫。照片與角色圖保留所有權利，使用前請先聯絡我。小工具以各頁標示為準。</p>
     <p class="disclaimer">本站內容與觀點，皆為 Robert 個人獨立思考之觀察，不代表過去或現在任職機構之立場，也不構成任何投資建議。</p>
-    <p class="privacy">本站用 GoatCounter 計算匿名瀏覽人次：不使用 Cookie、不儲存 IP、不追蹤個人。「<svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20 C5 15.2 3 12 3.4 9.2 C3.9 5.9 8.2 4.8 12 8.6 C15.8 4.8 20.1 5.9 20.6 9.2 C21 12 19 15.2 12 20Z" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/></svg>有共鳴」的讚數存在 Robert 的 Google 試算表，所以有這個按鈕的頁面會向 Google 讀取讚數。你選的深淺色、背景音樂、按過的讚和撿到的傳訊碎片，只記在你自己的瀏覽器裡。</p>
+    <p class="privacy">本站用 GoatCounter 計算匿名瀏覽人次：不使用 Cookie、不儲存 IP、不追蹤個人。「<svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20 C5 15.2 3 12 3.4 9.2 C3.9 5.9 8.2 4.8 12 8.6 C15.8 4.8 20.1 5.9 20.6 9.2 C21 12 19 15.2 12 20Z" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/></svg>有共鳴」的讚數存在 Robert 的 Google 試算表，所以有這個按鈕的頁面會向 Google 讀取讚數。你選的深淺色、背景音樂、按過的讚、撿到的傳訊碎片和讀過哪幾篇，只記在你自己的瀏覽器裡。</p>
   </div>
 </footer>
 <script src="js/site.js?v=b7fc8719"></script>
+<script src="js/reading-data.js?v=c0647e1c"></script>
+<script src="js/reading.js?v=7c12800f"></script>
 <script src="js/resonate.js?v=8cd5871a"></script>
 <!-- 瀏覽人次統計（GoatCounter，2026-10-22 起，代碼 lsa711）：不用 Cookie、不存 IP；後台 https://lsa711.goatcounter.com
      寫 https:// 而不是 //：在本機直接打開檔案時才不會去找本機路徑而報錯（本機預覽本來就不計數） -->

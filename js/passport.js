@@ -114,7 +114,7 @@
   // 手機版面：翻開第一頁後，子琦提一句「用電腦螢幕看更像真的護照」（2026-12-12 Robert）。每次打開頁面最多出現一次；按 ✕ 就整個分頁期間都不再出現
   var desk = box.querySelector('.pp-desk'), deskShown = false;
   function deskHint() {
-    if (!desk || deskShown || !phone.matches) return;
+    if (!desk || deskShown || !phone.matches || location.hash === '#stamps') return;   // 專程來看章的（#stamps）不跳提醒，會蓋住章
     try { if (sessionStorage.getItem('lsa711-pp-desk')) return; } catch (e) {}
     deskShown = true; desk.hidden = false;
   }
@@ -260,4 +260,19 @@
   layout(true);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { layout(true); });
   update();
+  // 從文章結尾「護照多了一枚章」過來（#stamps）：直接翻到蓋章那一頁（2026-12-25）
+  var yours = track.querySelector('.pp-yours');
+  if (location.hash === '#stamps' && yours) {
+    var touched = false;
+    ['touchstart', 'wheel', 'keydown', 'pointerdown'].forEach(function (n) { window.addEventListener(n, function () { touched = true; }, { once: true, passive: true }); });
+    var land = function () {
+      if (touched) return;
+      var us = units(), at = 0;
+      for (var u = 0; u < us.length; u++) if (us[u] === yours || us[u].contains(yours)) at = u;
+      track.style.scrollBehavior = 'auto'; track.scrollLeft = at * track.clientWidth; track.style.scrollBehavior = '';
+      window.scrollBy({ top: track.getBoundingClientRect().top - (header ? header.offsetHeight : 0) - 8, behavior: 'instant' });
+      update();
+    };
+    land(); window.addEventListener('load', function () { land(); setTimeout(land, 300); });
+  }
 })();
