@@ -353,9 +353,13 @@ section > h2:not(.log)::before { content: "✦ "; color: var(--accent); }
   display: inline-block; padding: 10px 18px; border-radius: 4px;
   border: 1px solid var(--accent); color: var(--accent); text-decoration: none; font-weight: 600;
 }
+/* 字比較多的按鈕在手機上只在標點、空格處換行，不把「卡住的事」拆成兩行；遊戲的選項是整句話，照一般文字換行 */
+.btn:not(.choice) { word-break: keep-all; overflow-wrap: anywhere; }
 .btn:hover { background: var(--surface); color: var(--accent-strong); }
 .btn.primary { background: var(--accent); color: var(--on-accent); }
 .btn.primary:hover { background: var(--accent-strong); border-color: var(--accent-strong); color: var(--on-accent); }
+/* 小一號（2026-12-25 Robert：「橘色在我的網站就代表可以按下去」，單獨一行的「→」連結統一改成按鈕）：放在卡片裡、延伸閱讀這類次要的地方，才不會比主要按鈕搶眼 */
+.btn-s { padding: 7px 14px; font-size: .9rem; line-height: 1.5; }
 
 /* 規格表：工作成果數字，取自履歷 */
 .spec { margin: 0; display: grid; grid-template-columns: 1fr; }
@@ -400,7 +404,7 @@ section > h2:not(.log)::before { content: "✦ "; color: var(--accent); }
 @media (hover: hover) { .entries a { padding-left: 8px; padding-right: 8px; margin: 0 -8px; } }
 
 /* LSA 五層（2026-11-03 起每層可以點開看說明）：用 <details>，手機點了就在原地展開。
-   整列都可以點；▾ 用橘色表示「可以按」，打開後轉成 ▴。說明區左邊一條青線，和作品集的五站說明同一個樣子 */
+   整列都可以點；右邊橘色圓框的＋表示「可以展開」，打開後變－（2026-12-25：原本的小 ▾ 太不顯眼）。說明區左邊一條青線，和作品集的五站說明同一個樣子 */
 .layers { margin: 0; padding: 0; list-style: none; }
 .layers > li { border-bottom: 1px solid var(--rule); }
 .layers summary { display: grid; grid-template-columns: 3.2rem 1fr auto; align-items: baseline; gap: 0 8px;
@@ -410,21 +414,25 @@ section > h2:not(.log)::before { content: "✦ "; color: var(--accent); }
 .layers summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .layers .log { font-size: 0.95rem; font-weight: 700; }
 .layer-sub { display: inline-block; margin-left: 12px; color: var(--muted); font-size: 0.92rem; }
-.layer-caret { color: var(--accent); font-size: 0.9rem; transition: transform .15s ease; }
-.layers details[open] .layer-caret { transform: rotate(180deg); }
+.layer-caret { position: relative; align-self: center; width: 34px; height: 34px; border: 1.5px solid var(--accent); border-radius: 50%; color: var(--accent); transition: background .15s ease, color .15s ease; }
+.layer-caret::before, .layer-caret::after { content: ""; position: absolute; top: 50%; left: 50%; width: 14px; height: 2px; margin: -1px 0 0 -7px; background: currentColor; transition: transform .15s ease; }
+.layer-caret::after { transform: rotate(90deg); }
+.layers details[open] .layer-caret::after { transform: none; }   /* 直的那一筆轉平，＋變－ */
+.layers summary:focus-visible .layer-caret { background: var(--accent); color: var(--bg); }
+@media (hover: hover) { .layers summary:hover .layer-caret { background: var(--accent); color: var(--bg); } }   /* 手機點完手指離開會殘留 hover，所以只給滑鼠 */
 .layer-more { margin: 0 0 16px 3.2rem; padding: 2px 0 2px 16px; border-left: 2px solid var(--data); max-width: 40em; }
 .layer-more p { margin: 0 0 8px; }
 .layer-more .log { display: inline-block; min-width: 4.2em; margin-right: 8px; font-size: 0.75rem; font-weight: 400; }
 .layer-ex { color: var(--muted); }
-.layers-try { margin: 14px 0 0; color: var(--muted); }
-.layers-try a { color: var(--accent); display: inline-block; padding: 6px 0; }
+.layers-try, .transmit-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }   /* 一句話＋按鈕：放得下就同一行，放不下按鈕整顆換到下一行 */
+.layers-try { margin: 18px 0 0; color: var(--muted); }
 @media (max-width: 600px) {
   .layers summary { grid-template-columns: 2.6rem 1fr auto; }
   .layer-sub { display: block; margin: 2px 0 0; }   /* 手機：副標換到下一行，不擠在同一行 */
   .layer-more { margin-left: 0; }
   .layer-more .log { display: block; margin-bottom: 2px; }
 }
-@media (prefers-reduced-motion: reduce) { .layer-caret { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .layer-caret, .layer-caret::before, .layer-caret::after { transition: none; } }
 
 /* 作品集對照表表頭下的一行：直接講出這種做法對資料顆粒度的影響 */
 .compare .th-sub { display: block; margin-top: 2px; font-size: 0.85rem; font-weight: 400; color: var(--ink); }
@@ -1420,7 +1428,7 @@ button.btn.primary { background: var(--accent); }
 .transmit-status.is-bad { color: var(--accent); }
 .transmit-done { max-width: var(--measure); margin: 8px 0 40px; padding: 20px; border: 1px solid var(--data); border-radius: 8px; }
 .transmit-done .lead { margin: 6px 0 16px; }
-/* 文章結尾的傳訊入口：一行字，不搶訂閱區的位置 */
+/* 文章結尾的傳訊入口：一句話＋外框按鈕；訂閱區的按鈕是整片橘底，主次還是分得出來（2026-12-25 前是一行文字連結） */
 .transmit-cta { margin: 32px 0 0; color: var(--muted); max-width: var(--measure); }
 
 /* 文章結尾的「❤️ 有共鳴」（2026-11-02）：和 .btn 同一種外框按鈕；按過之後填滿、不能再按 */
@@ -2256,7 +2264,7 @@ button.cal-day.off .cal-dots { display: none; }   /* 圓點都被篩掉時不佔
 .vm-card dt { font-size: .8rem; color: var(--muted); }
 .vm-card dd { margin: 2px 0 0; }
 .vm-card .vm-ev dd { color: var(--data); font-weight: 700; }
-.vm-card a { margin-top: auto; display: inline-flex; align-items: center; min-height: 44px; }
+.vm-card a { margin-top: auto; align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; }
 
 /* 能力地圖的航線（2026-12-08 Robert：「加上淡淡的分隔線，有點類似機票的航點與虛線，把四欄垂直串起來……偷偷放入我喜歡的世界觀與 UI」）：
    每一欄是一個航點（空心圈），中間用淡淡的虛線連起來；最後的「成果」是目的地，實心青色。 */
