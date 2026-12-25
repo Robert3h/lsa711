@@ -741,6 +741,7 @@ html.slides-lock, html.slides-lock body { overflow: hidden; }
 /* 手冊裡可以點的地方：平常不加框（圖上已經是橘色按鈕、照片），滑鼠移過去、鍵盤選到才亮。手機上把可以按的範圍往外放大一點 */
 .fb-hot { position: absolute; z-index: 1; display: block; padding: 0; border: 0; border-radius: 6px; background: transparent; cursor: pointer; -webkit-user-drag: none; }
 .fb-hot::before { content: ""; position: absolute; inset: -6px; }
+.fb-hot[target="_blank"]::after { content: none; }   /* 圖上已經畫了 ↗，不再自動多加一個（會壓在字上） */
 .fb-hot:hover, .fb-hot:focus-visible { background: rgba(217, 119, 87, .16); box-shadow: 0 0 0 2px #d97757; outline: none; }
 .fb-ping { animation: fb-ping .9s ease-out; }
 @keyframes fb-ping { 0%, 60% { outline: 4px solid #d97757; outline-offset: -4px; } 100% { outline: 4px solid transparent; outline-offset: -4px; } }

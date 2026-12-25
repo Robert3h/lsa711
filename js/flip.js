@@ -189,7 +189,7 @@
       var spot = e.target.closest('.fb-hot');
       if (dragged) { dragged = false; e.preventDefault(); return; }
       if (spot) {
-        if (!spot.dataset.p) return;                      // 網站連結：讓瀏覽器自己開新分頁
+        if (!spot.dataset.p) { away = true; return; }     // 網站連結：讓瀏覽器自己開新分頁
         var p = +spot.dataset.p, k = at(p);
         if (k !== c) { go(k); stage.focus({ preventScroll: true }); return; }
         var pg = right(c) === p ? R : L;                  // 那一頁已經攤在眼前：亮一下，讀者才知道有按到
@@ -211,7 +211,14 @@
     function isFull() { return box.classList.contains('is-full'); }
     var full = el('button', 'slides-full'); full.type = 'button';
     function real() { return document.fullscreenElement === box; }
-    function label() { full.textContent = (o.pop ? real() : isFull()) ? (o.pop ? W.exit : W.close) : W.full; }
+    function phone() { return Math.min(screen.width, screen.height) < 600; }
+    // 手機從相簿打開橫的書（2026-12-25 Robert：「網站導覽 16:9 全螢幕不會自動轉向」）：浮層看起來滿版，其實還沒進真的全螢幕，
+    // 手機就不准網頁轉方向。所以一打開就直接進全螢幕、轉橫；按關閉或手機的返回鍵，一次就回到原本的頁面。不支援的瀏覽器（iPhone）照舊
+    var auto = o.pop && wide && phone() && document.fullscreenEnabled && box.requestFullscreen, away = false;
+    function label() {
+      full.textContent = (o.pop ? real() : isFull()) ? (o.pop ? W.exit : W.close) : W.full;
+      full.style.display = auto && real() ? 'none' : '';  // 這時旁邊的「關閉」會做同一件事，不放兩顆
+    }
     function setFull(on) {
       box.classList.toggle('is-full', on); document.documentElement.classList.toggle('slides-lock', on); label();
       if (on && box.requestFullscreen && !document.fullscreenElement) box.requestFullscreen().catch(function () {});
@@ -227,14 +234,21 @@
     label();
     // 手機直拿看橫的投影片，進全螢幕就自動轉成橫向（Robert 2026-11-13）；離開就還原。不支援的瀏覽器什麼都不做
     var turned = false;
+    function unturn() { if (turned) { turned = false; try { screen.orientation.unlock(); } catch (e) {} } }
     function onFull() {
       var so = screen.orientation;
-      if (real() && wide && so && so.lock && Math.min(screen.width, screen.height) < 600 && so.type.indexOf('portrait') === 0) {
-        so.lock('landscape').then(function () { turned = true; }).catch(function () {});
-      } else if (!real() && turned) { turned = false; try { so.unlock(); } catch (e) {} }
+      if (real()) {
+        away = false;
+        if (wide && phone() && so && so.lock && so.type.indexOf('portrait') === 0) so.lock('landscape').then(function () { turned = true; }).catch(function () {});
+      } else {
+        unturn();
+        if (auto && !away && !document.hidden) { o.close(); return; }   // 按書裡的按鈕開了新分頁、因此離開全螢幕的，書留著：回來還在同一頁
+        away = false;
+      }
       if (!real() && isFull() && !o.pop) setFull(false); else { label(); fit(); }
     }
     document.addEventListener('fullscreenchange', onFull);
+    if (auto) box.requestFullscreen().catch(function () {});   // 瀏覽器規定要在讀者點下去的當下要求，不能晚一步
 
     // ---- 開始 ----
     box.classList.add('fb-on');
@@ -265,7 +279,7 @@
         see.observe(stage);
       }
     }
-    return { focus: function () { stage.focus({ preventScroll: true }); }, off: function () { window.removeEventListener('resize', later); document.removeEventListener('fullscreenchange', onFull); if (ro) ro.disconnect(); } };
+    return { focus: function () { stage.focus({ preventScroll: true }); }, off: function () { window.removeEventListener('resize', later); document.removeEventListener('fullscreenchange', onFull); unturn(); if (ro) ro.disconnect(); } };
   }
 
   document.querySelectorAll('.slides.is-book').forEach(function (box) {
