@@ -115,17 +115,18 @@
   }
 
   // ---------- 護照蓋章頁 ----------
-  // list = [{ k, n, have, need, on, d, svg }]
-  function drawStamps(list) {
+  // list = [{ k, n, have, need, on, d, svg }]；me = { name, photo }：讀者填了名字或照片，就排成有資料頁的「我的星際護照」（2026-12-26 Robert：「讀者總不會想要下載我的照片吧」）
+  function drawStamps(list, me) {
     var got = list.filter(function (s) { return s.on; }).length, gold = got === list.length, bg = gold ? '#15212e' : '#f4efe4';
     var a = sheet(bg), c = a[0], g = a[1], F = gold ? foil(g) : '#1b1c1e', mute = gold ? '#c3ad7a' : '#6d6250';
-    var tone = { entry: '#c0392b', people: '#c0392b', crew: '#b3502d', mind: '#5a48c8', all: '#8a6420' }, tilt = [-6, 5, -5, 7, -6, 4, -3, 0];
+    var own = !!(me && (me.name || me.photo)), tone = { entry: '#c0392b', people: '#c0392b', crew: '#b3502d', mind: '#5a48c8', all: '#8a6420' }, tilt = [-6, 5, -5, 7, -6, 4, -3, 0];
     c.bg = bg; g.strokeStyle = gold ? 'rgba(217,181,106,.09)' : 'rgba(150,120,60,.13)'; g.lineWidth = 1;
     for (var i = 0; i < 34; i++) { g.beginPath(); for (var x = 0; x <= W; x += 12) g.lineTo(x, i * 42 + Math.sin(x / 90 + i * .6) * 14); g.stroke(); }   // 護照紙的波紋
     frame(g, gold ? F : '#b59a63', gold);
     put(g, 'LSA-711 PASSPORT', 80, 108, 24, gold ? F : mute, { log: 1 });
     put(g, today(), W - 80, 108, 24, gold ? F : mute, { log: 1, align: 'right' });
-    put(g, gold ? '入境章，集滿了' : '我的入境章', 78, 186, 62, F, { bold: 1 });
+    put(g, own ? '星際護照' : gold ? '入境章，集滿了' : '我的入境章', 78, 186, 62, F, { bold: 1 });
+    if (own) holder(g, me, list, gold, F, mute);
     if (gold) put(g, '紀念版', W - 80, 182, 32, F, { bold: 1, align: 'right' });
     var icons = list.map(function (s) {
       var col = gold ? '#f0d797' : s.on ? tone[s.k] || '#0e6e80' : '#7d7463';
@@ -136,8 +137,8 @@
     });
     return Promise.all(icons).then(function (ims) {
       list.forEach(function (s, i) {
-        var x = 220 + i % 3 * 320, y = 388 + Math.floor(i / 3) * 312, col = gold ? F : s.on ? tone[s.k] || '#0e6e80' : '#7d7463', R = 128;
-        g.save(); g.translate(x, y); if (s.on) g.rotate(tilt[i] * Math.PI / 180);
+        var x = own ? 192 + i % 4 * 232 : 220 + i % 3 * 320, y = own ? 798 + Math.floor(i / 4) * 236 : 388 + Math.floor(i / 3) * 312, q0 = own ? .76 : 1, col = gold ? F : s.on ? tone[s.k] || '#0e6e80' : '#7d7463', R = 128;
+        g.save(); g.translate(x, y); g.scale(q0, q0); if (s.on) g.rotate(tilt[i] * Math.PI / 180);
         g.strokeStyle = col; g.lineWidth = s.on ? 6 : 2.5; if (!s.on) g.setLineDash([8, 9]);
         var shape = function (r) { g.beginPath(); if (s.k === 'crew' || s.k === 'world') { var q = r * .93; g.moveTo(-q + 30, -q); g.arcTo(q, -q, q, q, 30); g.arcTo(q, q, -q, q, 30); g.arcTo(-q, q, -q, -q, 30); g.arcTo(-q, -q, q, -q, 30); g.closePath(); } else g.arc(0, 0, r, 0, 7); };
         shape(R);
@@ -149,19 +150,103 @@
         put(g, s.on ? s.d : s.have + '／' + s.need, 0, 54, 23, gold ? '#f0d797' : col, { log: 1, align: 'center' });
         g.restore();
       });
-      put(g, got + '／' + list.length, 860, 1022, 72, F, { bold: 1, align: 'center' }); put(g, '已蓋的章', 860, 1068, 27, mute, { align: 'center' });
-      foot(g, mute, gold ? '#8d7440' : '#b59a63', 'LSA-711 星際護照');
+      if (own) {                                                      // 護照最下面的機讀碼：只放英文名字，中文名字寫成 TRAVELER
+        var id = me.name.toUpperCase().replace(/[^A-Z]+/g, '<').replace(/^<|<$/g, '') || 'TRAVELER';
+        put(g, ('P<LSA711<<' + id + '<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<').slice(0, 44), 80, 1206, 34.6, mute, { log: 1 });
+      } else { put(g, got + '／' + list.length, 860, 1022, 72, F, { bold: 1, align: 'center' }); put(g, '已蓋的章', 860, 1068, 27, mute, { align: 'center' }); }
+      foot(g, mute, gold ? '#8d7440' : '#b59a63', own ? 'LSA-711' : 'LSA-711 星際護照');
       return c;
     });
   }
 
+  // 資料頁：左邊照片，右邊欄位
+  var PH = [300, 375];                                                // 相框 4:5
+  function place(g, P, x, y, w, h) {                                  // 和登機證（js/voyage.js placePhoto）同一套：焦點 cx, cy＋放大 z，永遠蓋滿相框
+    var im = P.im, k = Math.max(w / im.naturalWidth, h / im.naturalHeight) * P.z, dw = im.naturalWidth * k, dh = im.naturalHeight * k;
+    g.drawImage(im, Math.min(x, Math.max(x + w - dw, x + w / 2 - P.cx * dw)), Math.min(y, Math.max(y + h - dh, y + h / 2 - P.cy * dh)), dw, dh);
+  }
+  function holder(g, me, list, gold, F, mute) {
+    var x = 80, y = 236, w = PH[0], h = PH[1], ink = gold ? '#fbf0c8' : '#1b1c1e', got = list.filter(function (s) { return s.on; });
+    g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+    g.fillStyle = gold ? '#0f1822' : '#e6dcc6'; g.fillRect(x, y, w, h);
+    if (me.photo) place(g, me.photo, x, y, w, h); else { star(g, x + w / 2 - 8, y + h / 2 + 8, 1.7, gold ? '#d9b56a' : '#b59a63'); star(g, x + w / 2 + 62, y + h / 2 - 62, .5, gold ? '#fbf0c8' : '#8a6420'); }
+    g.restore(); g.strokeStyle = gold ? F : '#b59a63'; g.lineWidth = gold ? 5 : 3; g.strokeRect(x, y, w, h);
+    var X = 420, name = me.name || 'LSA-711 旅人', size = 50;
+    put(g, '持照人 Name', X, 264, 21, mute);
+    while (size > 26) { g.font = font(size, 1); if (g.measureText(name).width <= 580) break; size -= 2; }
+    put(g, name, X, 320, size, F, { bold: 1 });
+    var first = got.map(function (s) { return s.d; }).sort()[0] || today();
+    [['星球籍 Planetary citizenship', 'LSA-711 ✦'], ['出生地 Place of birth', '地球'], ['第一次入境 First entry', first], ['已蓋的章 Stamps', got.length + '／' + list.length]].forEach(function (f, i) {
+      var fx = X + (i % 2) * 320, fy = 392 + Math.floor(i / 2) * 108; put(g, f[0], fx, fy, 21, mute); put(g, f[1], fx, fy + 42, 32, ink, { bold: 1 });
+    });
+    put(g, '這本護照，是我一篇一篇讀出來的。', X, 602, 25, mute);
+  }
+
+  // 名字、照片和登機證共用同一份（js/voyage.js 的 voy-name、voy-photo）：在登機證弄過的，這裡直接帶進來。只存在讀者這台裝置
+  function keep(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); return true; } catch (e) { return false; } }
+  function mine() {
+    var name = '', d = null; try { name = localStorage.getItem('voy-name') || ''; d = JSON.parse(localStorage.getItem('voy-photo') || 'null'); } catch (e) {}
+    if (!d || !d.src) return Promise.resolve({ name: name, photo: null });
+    return picture(d.src).then(function (im) { return { name: name, photo: { im: im, cx: d.cx, cy: d.cy, z: d.z } }; }, function () { return { name: name, photo: null }; });
+  }
+  function picture(src) { return new Promise(function (ok, no) { var im = new Image(); im.onload = function () { ok(im); }; im.onerror = no; im.src = src; }); }
+  function talk(who, img, text, from) {
+    var row = el('div', 'qa-crew qa-crew-' + img), i = el('img'), box = el('div'), b = el('p', 'qa-bubble', text), base = document.querySelector('.pp-welcome .qa-crew-' + img + ' img');
+    i.src = base ? base.src : '../assets/lab/avatar-' + img + '.jpg'; i.width = i.height = 40; i.alt = ''; box.appendChild(el('span', 'qa-who', who));
+    if (from) { var q = el('blockquote'); q.appendChild(b); box.appendChild(q); box.appendChild(el('span', 'qa-who', '— ' + from)); } else box.appendChild(b);
+    row.appendChild(i); row.appendChild(box); return row;
+  }
+  // 子琦、雙宇提示＋名字＋照片。redraw：改了就重畫。雙宇那句是 Robert 2026-12-26 自己改寫的，不要換回原句
+  function form(me, redraw, say) {
+    var f = el('div', 'keepsake-me'), lab = el('label', '', '印在護照上的名字'), name = el('input'), file = el('input', 'keepsake-file'), row = el('p', 'keepsake-row'), t = 0;
+    var pick = el('button', 'btn'), redo = el('button', 'btn', '重新裁切'), del = el('button', 'btn', '拿掉照片'), ed = el('div', 'keepsake-crop'), cv = el('canvas'), g = cv.getContext('2d'), zl = el('label', '', '放大'), zoom = el('input'), done = el('button', 'btn primary', '裁好了');
+    f.appendChild(talk('座艙長 永瀨子琦 · Ginni', 'ginni', '要不要印上你的名字和照片？總不能拿著 Robert 的照片過海關吧。'));
+    f.appendChild(talk('機長 陳雙宇 · Julian', 'julian', '「\u00a0你終究是會想要有自己的護照的，那為何不一開始就擁有（笑）？\u00a0」', '改寫自 LSA_000'));
+    name.type = 'text'; name.maxLength = 20; name.autocomplete = 'off'; name.placeholder = '可以留白'; name.value = me.name; lab.appendChild(name); f.appendChild(lab);
+    file.type = 'file'; file.accept = 'image/*'; file.tabIndex = -1; file.setAttribute('aria-hidden', 'true');
+    [pick, redo, del, done].forEach(function (b) { b.type = 'button'; }); [pick, redo, del].forEach(function (b) { row.appendChild(b); }); f.appendChild(file); f.appendChild(row);
+    cv.width = PH[0] * 1.6; cv.height = PH[1] * 1.6; cv.tabIndex = 0; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', '照片裁切範圍：拖曳照片移動位置，或用方向鍵');
+    zoom.type = 'range'; zoom.min = 1; zoom.max = 4; zoom.step = .01; zl.appendChild(zoom); [cv, zl, done].forEach(function (x) { ed.appendChild(x); }); f.appendChild(ed);
+    f.appendChild(el('p', 'keepsake-msg', '名字和照片只存在這台裝置，不會上傳；和登機證共用同一份。'));
+    var buttons = function (cut) { ed.hidden = !cut; del.hidden = !me.photo; redo.hidden = !me.photo || cut; pick.textContent = me.photo ? '換一張照片' : '放上我的照片'; };
+    var crop = function () {
+      var P = me.photo, w = cv.width, h = cv.height, k = Math.max(w / P.im.naturalWidth, h / P.im.naturalHeight) * P.z, hx = w / (2 * P.im.naturalWidth * k), hy = h / (2 * P.im.naturalHeight * k);
+      P.cx = Math.max(hx, Math.min(1 - hx, P.cx)); P.cy = Math.max(hy, Math.min(1 - hy, P.cy)); place(g, P, 0, 0, w, h);   // 拖到邊就停住
+    };
+    var cut = function () { zoom.value = me.photo.z; buttons(true); crop(); ed.scrollIntoView({ block: 'nearest' }); };
+    var move = function (dx, dy) { var P = me.photo, k = Math.max(cv.width / P.im.naturalWidth, cv.height / P.im.naturalHeight) * P.z; P.cx -= dx / (P.im.naturalWidth * k); P.cy -= dy / (P.im.naturalHeight * k); crop(); };
+    name.addEventListener('input', function () { me.name = name.value.trim(); keep('voy-name', me.name); clearTimeout(t); t = setTimeout(redraw, 450); });
+    pick.addEventListener('click', function () { file.click(); }); redo.addEventListener('click', cut);
+    file.addEventListener('change', function () {
+      var raw = file.files && file.files[0], u; file.value = ''; if (!raw) return;
+      u = URL.createObjectURL(raw);
+      picture(u).then(function (im) {                                // 先縮到長邊 1600，瀏覽器才存得下
+        var q = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * q); c.height = Math.round(im.naturalHeight * q);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return picture(c.toDataURL('image/jpeg', .85));
+      }).then(function (im) { me.photo = { im: im, cx: .5, cy: .4, z: 1 }; cut(); }).catch(function () { say('這張照片讀不出來，換一張試試（JPG、PNG 都可以）。'); }).then(function () { URL.revokeObjectURL(u); });
+    });
+    del.addEventListener('click', function () { me.photo = null; keep('voy-photo', ''); buttons(false); redraw(); pick.focus(); });
+    zoom.addEventListener('input', function () { me.photo.z = +zoom.value || 1; crop(); });
+    var at = null;
+    cv.addEventListener('pointerdown', function (e) { at = [e.clientX, e.clientY]; try { cv.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault(); });
+    cv.addEventListener('pointermove', function (e) { if (!at) return; var q = cv.width / cv.clientWidth; move((e.clientX - at[0]) * q, (e.clientY - at[1]) * q); at = [e.clientX, e.clientY]; });
+    ['pointerup', 'pointercancel'].forEach(function (n) { cv.addEventListener(n, function () { at = null; }); });
+    cv.addEventListener('keydown', function (e) { var d = { ArrowLeft: [-12, 0], ArrowRight: [12, 0], ArrowUp: [0, -12], ArrowDown: [0, 12] }[e.key]; if (d) { e.preventDefault(); move(d[0], d[1]); } });
+    done.addEventListener('click', function () {
+      var P = me.photo; buttons(false); redraw(); redo.focus();
+      if (!keep('voy-photo', JSON.stringify({ src: P.im.src, cx: P.cx, cy: P.cy, z: P.z }))) say('照片太大，這台裝置存不下：這次可以用，下次要重新選一次。');
+    });
+    buttons(false); return f;
+  }
+
   // ---------- 預覽和下載 ----------
-  function open(what, file, job) {
+  function open(what, file, draw, me) {
     if (document.querySelector('.keepsake')) return;
     var box = el('dialog', 'keepsake'), img = el('img'), msg = el('p', 'keepsake-msg', '正在畫…'), save = el('button', 'btn primary', '下載 PNG'), shut = el('button', 'btn', '關閉'), row = el('p', 'keepsake-go'), url = '', blob = null;
     if (!box.showModal) return;
     save.type = shut.type = 'button'; save.disabled = true; img.alt = what; img.hidden = true; img.width = W; img.height = H; msg.setAttribute('role', 'status'); box.setAttribute('aria-label', what);
     row.appendChild(save); row.appendChild(shut); [img, row, msg].forEach(function (x) { box.appendChild(x); });
+    var say = function (t) { msg.textContent = t; };
     document.body.appendChild(box); box.showModal();
     var stop = function () { if (box.open) box.close(); box.remove(); if (url) URL.revokeObjectURL(url); };
     shut.addEventListener('click', stop);
@@ -169,13 +254,20 @@
     box.addEventListener('keydown', function (e) { e.stopPropagation(); });   // 護照和結局自己也聽鍵盤，不要一起動
     box.addEventListener('click', function (e) { if (e.target === box) stop(); });
     var fail = function () { msg.textContent = '這次沒有畫成功，關掉再試一次看看。'; };
-    job.then(function (c) {
-      c.toBlob(function (b) {
-        if (!b) return fail();
-        blob = b; img.src = url = URL.createObjectURL(b); img.hidden = false; save.disabled = false; save.focus({ preventScroll: true });
-        msg.textContent = '圖片在你自己的裝置上產生，不會送出。';
-      }, 'image/png');
-    }).catch(fail);
+    var turn = 0;
+    var paint = function (first) {                                   // 名字打到一半又改：只認最後一次畫的
+      var no = ++turn; save.disabled = true;
+      draw(me).then(function (c) {
+        c.toBlob(function (b) {
+          if (no !== turn || !box.isConnected) return;
+          if (!b) return fail();
+          var old = url; blob = b; img.src = url = URL.createObjectURL(b); if (old) URL.revokeObjectURL(old); img.hidden = false; save.disabled = false;
+          if (first) { save.focus({ preventScroll: true }); say('圖片在你自己的裝置上產生，不會送出。'); }
+        }, 'image/png');
+      }).catch(fail);
+    };
+    if (me) { box.classList.add('has-me'); box.insertBefore(form(me, function () { paint(false); }, say), row); }
+    paint(true);
     save.addEventListener('click', function () {
       var ua = navigator.userAgent || '', ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
       var hint = /FBAN|FBAV|Instagram|Line\/|LinkedInApp/i.test(ua) ? '如果沒反應，請長按上面的圖片，或改用 Safari／Chrome 開啟。' : '', f = null;
@@ -191,7 +283,7 @@
     });
   }
   window.LSA_KEEP = {
-    map: function (o) { var n = o.stars.length; if (n) open(o.gold ? '星海全亮紀念版' : '我的星海圖', 'LSA711_starmap_' + n + 'of' + (o.gold ? n : o.total) + (o.gold ? '_GOLD' : '') + '_' + today() + '.png', drawMap(o)); },
-    stamps: function (list) { var n = list.filter(function (s) { return s.on; }).length; open(n === list.length ? '入境章紀念版' : '我的入境章', 'LSA711_stamps_' + n + 'of' + list.length + (n === list.length ? '_GOLD' : '') + '_' + today() + '.png', drawStamps(list)); }
+    map: function (o) { var n = o.stars.length; if (n) open(o.gold ? '星海全亮紀念版' : '我的星海圖', 'LSA711_starmap_' + n + 'of' + (o.gold ? n : o.total) + (o.gold ? '_GOLD' : '') + '_' + today() + '.png', function () { return drawMap(o); }); },
+    stamps: function (list) { var n = list.filter(function (s) { return s.on; }).length; mine().then(function (me) { open(n === list.length ? '入境章紀念版' : '我的入境章', 'LSA711_stamps_' + n + 'of' + list.length + (n === list.length ? '_GOLD' : '') + '_' + today() + '.png', function (me) { return drawStamps(list, me); }, me); }); }
   };
 })();
