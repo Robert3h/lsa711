@@ -8,11 +8,16 @@
   var W = EN ? { prev: 'Previous page', next: 'Next page', first: 'Back to the cover', full: '⛶ Full screen', exit: '✕ Exit', close: '✕ Close', jump: 'Go to page', to: 'Go to: ', site: 'Open this page on the site (new tab)', book: ', flip book. Use the left and right arrow keys.' }
              : { prev: '上一頁', next: '下一頁', first: '回第一頁', full: '⛶ 全螢幕', exit: '✕ 離開', close: '✕ 關閉', jump: '跳到哪一頁', to: '翻到：', site: '打開網站這一頁（另開新分頁）', book: '，翻頁書，可以用左右方向鍵翻頁' };
   var CALM = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  // 手機橫拿全螢幕：按鈕在左右兩側（style.css 同一個條件），投影片可以用滿整個高度
+  var SIDE = window.matchMedia ? window.matchMedia('(orientation: landscape) and (max-height: 500px)') : { matches: false };
   var peeked = false;
   // 書裡可以點的地方（手冊）寫的是網站路徑，從這支程式自己的網址推回網站根目錄
   var ROOT = document.currentScript ? new URL('..', document.currentScript.src).href : '/';
 
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; }
+
+  // 按鈕的圖示和字分開放：兩側地方窄，只露出圖示，字留給報讀軟體
+  function face2(b, s) { var i = s.indexOf(' '); b.innerHTML = s.slice(0, i) + '<span class="fs-t">' + s.slice(i) + '</span>'; }
 
   // box：.slides 外框；items：[{src, alt}]；a：寬÷高；o：{jump: 每頁短名, hot: 書裡可以點的地方, pop: 從相簿打開的浮層, close: 關閉時做的事}
   function book(box, items, a, o) {
@@ -139,8 +144,9 @@
         var want = Math.min(wide ? 960 : 1040, vw - 64);
         if (want > w) { stage.style.width = want + 'px'; stage.style.marginLeft = ((vw - want) / 2 - box.getBoundingClientRect().left) + 'px'; w = want; }
       }
-      var room = full ? stage.clientHeight - 16 : innerHeight - 110 - 60 - 40;
+      var side = full && SIDE.matches, room = full ? stage.clientHeight - (side ? 0 : 16) : innerHeight - 110 - 60 - 40;
       var was = two; two = !wide && w >= 720;
+      if (side) w = stage.clientWidth;                    // 扣掉左右兩欄按鈕
       var one = two ? w / 2 : w, h = Math.min(one / a, Math.max(full ? 160 : 380, room));
       if (!full && !two) h = Math.min(h, wide ? h : 600);   // 直的一次一頁時，維持原本手機大小
       bk.style.width = Math.floor(h * a) * (two ? 2 : 1) + 'px'; bk.style.height = Math.floor(h * a) / a + 'px';
@@ -216,21 +222,23 @@
     // 手機就不准網頁轉方向。所以一打開就直接進全螢幕、轉橫；按關閉或手機的返回鍵，一次就回到原本的頁面。不支援的瀏覽器（iPhone）照舊
     var auto = o.pop && wide && phone() && document.fullscreenEnabled && box.requestFullscreen, away = false;
     function label() {
-      full.textContent = (o.pop ? real() : isFull()) ? (o.pop ? W.exit : W.close) : W.full;
+      face2(full, (o.pop ? real() : isFull()) ? (o.pop ? W.exit : W.close) : W.full);
       full.style.display = auto && real() ? 'none' : '';  // 這時旁邊的「關閉」會做同一件事，不放兩顆
     }
+    var place = null;
     function setFull(on) {
+      if (on && window.holdPlace) place = window.holdPlace(box);
       box.classList.toggle('is-full', on); document.documentElement.classList.toggle('slides-lock', on); label();
       if (on && box.requestFullscreen && !document.fullscreenElement) box.requestFullscreen().catch(function () {});
       else if (!on && real()) document.exitFullscreen().catch(function () {});
-      fit(); if (on) stage.focus({ preventScroll: true });
+      fit(); if (on) stage.focus({ preventScroll: true }); else if (place) { place(); place = null; }
     }
     full.addEventListener('click', function () {
       if (!o.pop) { setFull(!isFull()); return; }
       if (real()) document.exitFullscreen().catch(function () {}); else box.requestFullscreen().catch(function () {});
     });
     if (!o.pop || (document.fullscreenEnabled && box.requestFullscreen)) bar.appendChild(full);
-    if (o.pop) { var x = el('button', 'slides-full'); x.type = 'button'; x.textContent = W.close; bar.appendChild(x); x.addEventListener('click', o.close); }
+    if (o.pop) { var x = el('button', 'slides-full'); x.type = 'button'; face2(x, W.close); bar.appendChild(x); x.addEventListener('click', o.close); }
     label();
     // 手機直拿看橫的投影片，進全螢幕就自動轉成橫向（Robert 2026-11-13）；離開就還原。不支援的瀏覽器什麼都不做
     var turned = false;

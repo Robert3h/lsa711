@@ -738,6 +738,25 @@ html.slides-lock, html.slides-lock body { overflow: hidden; }
 .album .book-dl { justify-content: flex-start; margin: 10px 0; gap: 8px; }
 .album .book-dl .btn-s { padding: 6px 10px; font-size: .82rem; }   /* 相簿卡片窄，兩顆要能並排 */
 @media (max-width: 600px) { .fb-on .slides-bar { gap: 8px; } .fb-on .slides-bar .log { min-width: 4em; } .fb-jump { max-width: 9.5em; } }
+/* 手機橫拿全螢幕（2026-12-25）：高度最珍貴，下面那排按鈕搬到左右兩側，投影片用滿整個高度。
+   左欄：目錄、上一頁、頁碼；右欄：關閉、下一頁。兩欄固定留位置，按鈕不會壓在投影片上。只有圖示，字留給報讀軟體 */
+@media (orientation: landscape) and (max-height: 500px) {
+  .slides.is-full { display: grid; grid-template: 56px minmax(0, 1fr) 56px / 60px minmax(0, 1fr) 60px; justify-items: center; align-items: center;
+    padding: 0 max(4px, env(safe-area-inset-right)) 0 max(4px, env(safe-area-inset-left)); }
+  .slides.is-full .slides-bar { display: contents; }
+  .slides.is-full .fb-stage, .slides.is-full .slides-track { grid-area: 1 / 2 / -1 / 3; width: 100%; height: 100%; min-width: 0; }
+  .slides.is-full .slides-bar > * { grid-column: 1; margin: 0; }
+  .slides.is-full .fb-jump { grid-row: 1; }
+  .slides.is-full .slides-bar [data-dir="-1"] { grid-row: 2; }
+  .slides.is-full .slides-bar .log { grid-row: 3; min-width: 0; font-size: .8rem; line-height: 1.3; }
+  .slides.is-full .slides-bar [data-dir="1"] { grid-column: 3; grid-row: 2; }
+  .slides.is-full .slides-bar .slides-full { grid-column: 3; grid-row: 3; width: 44px; padding: 0; border-radius: 50%; font-size: 1.1rem; }
+  .slides.is-full .slides-bar .slides-full:last-child { grid-row: 1; }
+  .slides.is-full .fs-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .slides.is-full .fb-jump { -webkit-appearance: none; appearance: none; width: 44px; height: 44px; padding: 0; border-radius: 50%; color: transparent;
+    background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='14' stroke='%23fff' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M1 1h16M1 7h16M1 13h16'/%3E%3C/svg%3E") center no-repeat; }
+  .slides.is-full .fb-jump option { color: #fff; background: #16191c; }
+}
 /* 手冊裡可以點的地方：平常不加框（圖上已經是橘色按鈕、照片），滑鼠移過去、鍵盤選到才亮。手機上把可以按的範圍往外放大一點 */
 .fb-hot { position: absolute; z-index: 1; display: block; padding: 0; border: 0; border-radius: 6px; background: transparent; cursor: pointer; -webkit-user-drag: none; }
 .fb-hot::before { content: ""; position: absolute; inset: -6px; }

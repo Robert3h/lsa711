@@ -229,6 +229,19 @@
 
   // ---------- 3. 幻燈片 ----------
   // 長寬一致的一組是翻頁書（.is-book），由 js/flip.js 處理；這裡只管直橫混放、照舊左右滑的
+  // 全螢幕關掉後回到原本的位置（2026-12-25）：全螢幕時頁面少了這一塊、手機又轉了方向，捲動位置會跑掉，讀者找不到剛才的圖。
+  // 打開前記住它在畫面上的高度，關掉後放回去；手機轉回來要一點時間，所以補幾次，讀者一碰畫面就停手。翻頁書（flip.js）也用這個
+  window.holdPlace = function (box) {
+    var top = box.getBoundingClientRect().top;
+    return function () {
+      var stop = false;
+      function off() { stop = true; }
+      ['touchstart', 'wheel', 'keydown'].forEach(function (n) { window.addEventListener(n, off, { once: true, passive: true }); });
+      [0, 150, 500, 1000].forEach(function (ms) {
+        setTimeout(function () { if (!stop && !box.classList.contains('is-full')) window.scrollBy({ top: box.getBoundingClientRect().top - top, behavior: 'instant' }); }, ms);
+      });
+    };
+  };
   document.querySelectorAll('.slides:not(.is-book)').forEach(function (box) {
     var track = box.querySelector('.slides-track');
     var items = track.querySelectorAll('figure');
@@ -286,13 +299,16 @@
     bar.appendChild(full);
     function isFull() { return box.classList.contains('is-full'); }
     function label(on) {
-      full.textContent = on ? '✕ 關閉' : '⛶ 全螢幕';
+      full.innerHTML = on ? '✕<span class="fs-t"> 關閉</span>' : '⛶<span class="fs-t"> 全螢幕</span>';
       full.setAttribute('aria-label', on ? '關閉全螢幕' : '全螢幕看幻燈片');
       full.setAttribute('aria-pressed', String(on));
     }
+    var place = null;
     function setFull(on) {
       var keep = current;
+      if (on) place = window.holdPlace(box);
       box.classList.toggle('is-full', on);
+      if (!on && place) { place(); place = null; }
       document.documentElement.classList.toggle('slides-lock', on);
       label(on);
       if (on && box.requestFullscreen && !document.fullscreenElement) {
