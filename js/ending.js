@@ -16,7 +16,7 @@
   }
   function days(a, b) { return Math.round((Date.parse(b) - Date.parse(a)) / 864e5) + 1; }
 
-  window.LSA_END = function (list, gals, date, finish) {
+  window.LSA_END = function (list, gals, date, finish, keep) {
     var box = el('dialog', 'end');
     if (!box.showModal || !list.length || document.querySelector('.end')) return false;
     var n = list.length, one = list[0], fin = list[n - 1], cv = el('canvas', 'end-sky'), g = cv.getContext('2d');
@@ -116,7 +116,8 @@
       c[1].appendChild(el('p', '', n + ' 則傳訊，你都收到了。下一則，換你。'));
       row = el('p', 'end-go');
       [['傳訊給我們 →', '../../contact/index.html', 'btn primary'], ['回到你的第一顆星 →', one.h, 'btn']].forEach(function (x) { var a = el('a', x[2], x[0]); a.href = x[1]; row.appendChild(a); });
-      q = el('button', 'end-re', '再飛一次'); q.type = 'button'; q.addEventListener('click', function () { stop(); window.LSA_END(list, gals, date); }); row.appendChild(q);
+      q = el('button', 'end-re', '再飛一次'); q.type = 'button'; q.addEventListener('click', function () { stop(); window.LSA_END(list, gals, date, null, keep); }); row.appendChild(q);
+      if (keep) { q = el('button', 'btn', '下載紀念版星海圖'); q.type = 'button'; q.addEventListener('click', keep); row.insertBefore(q, row.lastChild); }
       c[1].appendChild(row); L.appendChild(c[0]); box.appendChild(L); box.scrollTop = 0; shut.focus({ preventScroll: true });
       if (finish) { finish(); finish = null; }
     }

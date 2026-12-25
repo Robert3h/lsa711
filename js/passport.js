@@ -262,7 +262,7 @@
   update();
   // 從文章結尾「護照多了一枚章」過來（#stamps）：直接翻到蓋章那一頁（2026-12-25）
   var yours = track.querySelector('.ps-grid');   // 小螢幕會拆成兩頁，停在有章的那頁
-  if (location.hash === '#stamps' && yours) {
+  if (yours) {
     var touched = false;
     ['touchstart', 'wheel', 'keydown', 'pointerdown'].forEach(function (n) { window.addEventListener(n, function () { touched = true; }, { once: true, passive: true }); });
     var land = function () {
@@ -273,6 +273,9 @@
       window.scrollBy({ top: track.getBoundingClientRect().top - (header ? header.offsetHeight : 0) - 8, behavior: 'instant' });
       update();
     };
-    land(); window.addEventListener('load', function () { land(); setTimeout(land, 300); });
+    if (location.hash === '#stamps') { land(); window.addEventListener('load', function () { land(); setTimeout(land, 300); }); }
+    // 開場的「翻到我的蓋章頁」（2026-12-26）：同一頁裡直接翻過去
+    var toStamps = document.querySelector('.pp-wel-go a');
+    if (toStamps) toStamps.addEventListener('click', function (e) { e.preventDefault(); history.replaceState(null, '', '#stamps'); touched = false; land(); track.focus({ preventScroll: true }); });
   }
 })();

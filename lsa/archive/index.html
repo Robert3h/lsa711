@@ -21,7 +21,7 @@
 <meta property="og:locale" content="zh_TW">
 <meta name="twitter:card" content="summary_large_image">
 <script>/* js：有 JS 才先收起翻頁書後面的頁（style.css）；接著在畫面出現前套用讀者上次選的主題，避免閃一下 */document.documentElement.classList.add('js');try{var t=localStorage.getItem('theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
-<link rel="stylesheet" href="../../css/style.css?v=11510a9b">
+<link rel="stylesheet" href="../../css/style.css?v=cbfc5469">
 </head>
 <body>
 <a class="skip" href="#main">跳到主要內容</a>
@@ -95,7 +95,9 @@
 /* 讀者讀過的星星（2026-12-25，js/reading.js）：讀過的有光暈，其他退成暗星；沒有紀錄時整張圖和以前一樣 */
 .sm-mine { margin: 0 0 14px; color: var(--data); }
 .sm-mine[hidden] { display: none; }
-.sm-mine button:not(.sm-end) { font: inherit; font-size: .88rem; min-height: 44px; padding: 0 10px; border: 0; background: none; color: var(--accent); text-decoration: underline; cursor: pointer; }
+.sm-mine-t { word-break: keep-all; }
+@media (max-width: 900px) { .sm-mine-t { display: block; } }
+.sm-mine button:not(.btn) { font: inherit; font-size: .88rem; min-height: 44px; padding: 0 10px; border: 0; background: none; color: var(--accent); text-decoration: underline; cursor: pointer; }
 .sm-map.has-read .star:not(.lit-on):not(:hover):not(.sel) .dot { opacity: .3; }
 .sm-map.has-read .star:not(.lit-on):not(:hover):not(.sel) .hit { opacity: .3; }
 .sm-map.has-read .star.lit-on .hit { stroke: none; }
@@ -108,8 +110,8 @@
 .sm-mine, .sm-stage { scroll-margin-top: 48px; }   /* 從文章過來直接停在這裡：讓出頁首下面的位置條 */
 /* 手機全圖縮得很小，亮的星星放大一點才看得到；點進某個星系後就恢復 */
 @media (max-width: 900px) { .sm-map[viewBox="0 0 1600 1000"] .glow-in { scale: 1.5; } }
-.sm-end { font: inherit; font-weight: 700; cursor: pointer; }
-.sm-end[hidden] { display: none; }
+.sm-end, .sm-keep { font: inherit; font-weight: 700; cursor: pointer; }
+.sm-end[hidden], .sm-keep[hidden] { display: none; }
 /* 全部讀完的結局（2026-12-25，js/ending.js）：全螢幕夜空，淺色主題也一樣是夜空 */
 .has-end { overflow: hidden; }
 .end { --bg: #0f1113; --surface: #171a1d; --ink: #ececea; --muted: #a2a6aa; --rule: #3b4046; --accent: #d97757; --accent-strong: #eb9474; --on-accent: #0f1113; --data: #6fd3e3;
@@ -254,7 +256,7 @@
   <div class="sm-play" role="group" aria-label="播放星海圖">
     <button type="button" data-play="stars">✨ 星海重新浮現</button><button type="button" data-play="ship">✈ 星羽號巡航</button>
   </div>
-  <p class="sm-mine" hidden><span class="sm-mine-t" aria-live="polite"></span> <button type="button">清掉我的紀錄</button> <button type="button" class="btn primary sm-end" hidden>✦ 飛一次你的航線 →</button></p>
+  <p class="sm-mine" hidden><span class="sm-mine-t" aria-live="polite"></span> <button type="button">清掉我的紀錄</button> <button type="button" class="btn primary sm-end" hidden>✦ 飛一次你的航線 →</button> <button type="button" class="btn sm-keep" hidden>下載我的星海圖</button></p>
   <div class="sm-stage">
     <button type="button" class="sm-close" hidden>✕ 關閉</button>
     <p class="sm-zoomhint">手機上：先點一個星系放大，再點星星。</p>
@@ -748,9 +750,10 @@
   </div>
 </footer>
 <script src="../../js/site.js?v=b7fc8719"></script>
-<script src="../../js/ending.js?v=673a6639"></script>
+<script src="../../js/ending.js?v=534a3f69"></script>
+<script src="../../js/keepsake.js?v=99eedb2e"></script>
 <script src="../../js/reading-data.js?v=c0647e1c"></script>
-<script src="../../js/reading.js?v=d603d645"></script>
+<script src="../../js/reading.js?v=056f7535"></script>
 <script src="../../js/resonate.js?v=8cd5871a"></script>
 <!-- 瀏覽人次統計（GoatCounter，2026-10-22 起，代碼 lsa711）：不用 Cookie、不存 IP；後台 https://lsa711.goatcounter.com
      寫 https:// 而不是 //：在本機直接打開檔案時才不會去找本機路徑而報錯（本機預覽本來就不計數） -->

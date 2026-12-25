@@ -1,0 +1,197 @@
+// 紀念圖（2026-12-26 Robert：護照集滿章、星海圖亮起來，可以下載 PNG 紀念）：隨時能下載，集滿換燙金紀念版。
+// 由 js/reading.js、js/ending.js 呼叫 LSA_KEEP.map(…)、LSA_KEEP.stamps(…)。圖在讀者自己的裝置上畫，不送出任何資料。
+// 直式 4:5，1080×1350 畫兩倍大（2160×2700）。存檔方式和登機證（js/voyage.js）一樣：iPhone 走分享面板、其他直接下載。
+(function () {
+  var W = 1080, H = 1350, Z = 2, SITE = 'robert3h.github.io/lsa711';
+  var COL = { A: '#ececea', B: '#6fd3e3', C: '#eb9474' }, STAR = 'M0-44C3-12 12-3 44 0 12 3 3 12 0 44-3 12-12 3-44 0-12-3-3-12 0-44z';
+  function el(tag, cls, text) { var x = document.createElement(tag); if (cls) x.className = cls; if (text) x.textContent = text; return x; }
+  function today() { var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
+  function font(size, bold, log) {
+    var s = getComputedStyle(document.documentElement), f = s.getPropertyValue(log ? '--font-log' : '--font-body').trim() || 'sans-serif';
+    return (bold ? '700 ' : '400 ') + size + 'px ' + f;
+  }
+  function sheet(bg) {
+    var c = document.createElement('canvas'), g = c.getContext('2d');
+    c.width = W * Z; c.height = H * Z; g.scale(Z, Z); g.fillStyle = bg; g.fillRect(0, 0, W, H); g.textBaseline = 'alphabetic'; g.lineJoin = 'round'; return [c, g];
+  }
+  function foil(g) {                                                  // 燙金：明暗交錯的斜向漸層
+    var f = g.createLinearGradient(0, 0, W, H);
+    [[0, '#b98a3c'], [.18, '#f7e6b2'], [.34, '#c99a48'], [.52, '#fbf0c8'], [.7, '#bd8d3e'], [.86, '#f3dc9c'], [1, '#b98a3c']].forEach(function (s) { f.addColorStop(s[0], s[1]); });
+    return f;
+  }
+  function put(g, s, x, y, size, color, o) {
+    o = o || {}; g.font = font(size, o.bold, o.log); g.fillStyle = color; g.textAlign = o.align || 'left'; g.fillText(s, x, y); return g.measureText(s).width;
+  }
+  function star(g, x, y, z, color) { g.save(); g.translate(x, y); g.scale(z, z); g.fillStyle = color; g.fill(new Path2D(STAR)); g.restore(); }
+  function frame(g, color, gold) {
+    g.strokeStyle = color; g.lineWidth = gold ? 5 : 2; g.strokeRect(30, 30, W - 60, H - 60);
+    if (!gold) return;
+    g.lineWidth = 1.5; g.strokeRect(44, 44, W - 88, H - 88);
+    [[44, 44], [W - 44, 44], [44, H - 44], [W - 44, H - 44]].forEach(function (p) { g.save(); g.fillStyle = g.canvas.bg; g.beginPath(); g.arc(p[0], p[1], 24, 0, 7); g.fill(); g.restore(); star(g, p[0], p[1], .5, color); });
+  }
+  // 標題折成最多兩行：先找標點，再找詞和詞的中間，人名和詞不拆開；表情符號和旗子拿掉（各家手機畫出來不一樣）
+  function lines(g, title, width) {
+    var t = '〈' + title.replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200D]/gu, '').replace(/\s+/g, ' ').trim() + '〉';
+    var fits = function (x) { return g.measureText(x).width <= width; }, END = /[，。、：；？！｜／」』）\s]/, BAD = /[，。、：；？！｜／」』〉）]/;
+    if (fits(t)) return [t];
+    var full = 0, cut = 0, i, ends = [], at = 0; while (fits(t.slice(0, full + 1))) full++;
+    if (window.Intl && Intl.Segmenter) Array.from(new Intl.Segmenter('zh-Hant', { granularity: 'word' }).segment(t)).forEach(function (w) { at += w.segment.length; ends.push(at); });
+    var ok = function (i) { return !BAD.test(t.slice(i).trim()[0]) && !/[「『（〈［]\s*$/.test(t.slice(0, i)); };   // 收尾的標點不放行首，開頭的引號不留行尾
+    var word = function (i) { return ends.length ? ends.indexOf(i) >= 0 : !/\w\w/.test(t.slice(i - 1, i + 1)); };
+    var find = function (test) { for (i = full; i > 1 && !cut; i--) if (ok(i) && test(i)) cut = i; };
+    find(function (i) { return END.test(t[i - 1]) && fits(t.slice(i).trim()); });          // 標點後面換行，而且第二行放得下
+    find(function (i) { return word(i) && fits(t.slice(i).trim()); });                      // 詞和詞中間換行，第二行放得下
+    find(function (i) { return END.test(t[i - 1]) && i > full * .6; });                     // 兩行放不下的長標題
+    find(word); cut = cut || full;
+    var one = t.slice(0, cut).trim(), two = t.slice(cut).trim();
+    if (!fits(two)) { two = two.slice(0, -1); while (!fits(two + '……〉')) two = two.slice(0, -1); two = two.replace(/[，。、：；\s]+$/, '') + '……〉'; }
+    return [one, two];
+  }
+  function foot(g, ink, line, right) {
+    g.strokeStyle = line; g.lineWidth = 1.5; g.beginPath(); g.moveTo(80, 1258); g.lineTo(W - 80, 1258); g.stroke();
+    put(g, SITE, 80, 1294, 22, ink, { log: 1 }); put(g, right, W - 80, 1294, 22, ink, { log: 1, align: 'right' });
+  }
+
+  // ---------- 星海圖 ----------
+  // o = { stars: [{ x, y, r, t, d }] 照讀的順序, dim: 還沒讀的, gals, total, gold: 完成日或 null }
+  function drawMap(o) {
+    var a = sheet('#0f1113'), c = a[0], g = a[1], gold = !!o.gold, F = gold ? foil(g) : COL.B, n = o.stars.length, i;
+    c.bg = '#0f1113';
+    var X = function (s) { return 60 + s.x * .6; }, Y = function (s) { return 246 + (s.y - 60) * .75; };   // 直的多拉長一些，星系剛好是圓的
+    var seed = 711, rnd = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    g.fillStyle = '#a2a6aa';
+    for (i = 0; i < 300; i++) { g.globalAlpha = .1 + rnd() * .3; g.beginPath(); g.arc(rnd() * W, rnd() * H, .6 + rnd() * .9, 0, 7); g.fill(); }
+    g.globalAlpha = 1;
+    frame(g, gold ? F : '#3b4046', gold);
+    put(g, 'LSA-711 STAR CHART', 80, 108, 24, gold ? F : COL.B, { log: 1 });
+    put(g, gold ? o.gold : today(), W - 80, 108, 24, gold ? F : '#a2a6aa', { log: 1, align: 'right' });
+    put(g, gold ? '星海全亮' : '我的星海圖', 78, 182, 62, gold ? F : '#ececea', { bold: 1 });
+    if (gold) put(g, '紀念版', W - 80, 178, 32, F, { bold: 1, align: 'right' });
+
+    Object.keys(o.gals).forEach(function (k) {
+      var q = o.gals[k], x = X({ x: q.cx }), y = Y({ y: q.cy });
+      g.setLineDash([3, 7]); g.strokeStyle = gold ? '#8d7440' : '#3b4046'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, 108, 0, 7); g.stroke(); g.setLineDash([]);
+    });
+    if (gold) {                                                     // 讀者自己的航線：照讀的順序連起來
+      g.strokeStyle = '#d9b56a'; g.lineWidth = 1.2; g.globalAlpha = .34;
+      for (i = 1; i < n; i++) {
+        var p = o.stars[i - 1], q = o.stars[i], x0 = X(p), y0 = Y(p), x1 = X(q), y1 = Y(q);
+        g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo((x0 + x1) / 2 + (y1 - y0) * .16, (y0 + y1) / 2 - (x1 - x0) * .16, x1, y1); g.stroke();
+      }
+      g.globalAlpha = 1;
+    }
+    o.dim.forEach(function (s) { g.globalAlpha = .45; g.fillStyle = '#a2a6aa'; g.beginPath(); g.arc(X(s), Y(s), { A: 2.4, B: 3.4, C: 4 }[s.r], 0, 7); g.fill(); });
+    g.globalAlpha = 1; g.globalCompositeOperation = 'lighter';
+    o.stars.forEach(function (s) {
+      var r = { A: 24, B: 32, C: 38 }[s.r], x = X(s), y = Y(s), h = g.createRadialGradient(x, y, 0, x, y, r);
+      h.addColorStop(0, COL[s.r] + (s.r === 'A' ? '88' : 'bb')); h.addColorStop(.35, COL[s.r] + '38'); h.addColorStop(1, COL[s.r] + '00');
+      g.fillStyle = h; g.fillRect(x - r, y - r, r * 2, r * 2);
+    });
+    g.globalCompositeOperation = 'source-over';
+    o.stars.forEach(function (s) { star(g, X(s), Y(s), { A: .23, B: .32, C: .38 }[s.r], COL[s.r]); });   // 星星另外畫在光暈上面，顏色才不會疊到發白
+    Object.keys(o.gals).forEach(function (k) {                      // 名字最後畫，加深色描邊，才不會被星星蓋住
+      var q = o.gals[k], up = k === 'self', y = Y({ y: q.cy }) + (up ? -120 : 138);
+      g.font = font(23, 1); g.textAlign = 'center'; g.lineWidth = 7; g.strokeStyle = '#0f1113'; g.strokeText(q.zh, X({ x: q.cx }), y); g.fillStyle = gold ? '#ecd9a6' : '#c9ccce'; g.fillText(q.zh, X({ x: q.cx }), y);
+    });
+    if (gold) [[o.stars[0], '1'], [o.stars[n - 1], String(n)]].forEach(function (m) {
+      var x = X(m[0]), y = Y(m[0]), spot = [[0, -30], [0, 44], [34, 7], [-34, 7]].map(function (v) {   // 號碼放在旁邊最空的那一側
+        return [Math.min.apply(null, o.stars.map(function (s) { return s === m[0] ? 1e3 : Math.hypot(X(s) - x - v[0], Y(s) - y - v[1] + 7); })), v];
+      }).sort(function (a, b) { return b[0] - a[0]; })[0][1];
+      g.strokeStyle = '#fbf0c8'; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, 21, 0, 7); g.stroke();
+      g.font = font(20, 1, 1); g.textAlign = 'center'; g.lineWidth = 6; g.strokeStyle = '#0f1113'; g.strokeText(m[1], x + spot[0], y + spot[1]); g.fillStyle = '#fbf0c8'; g.fillText(m[1], x + spot[0], y + spot[1]);
+    });
+
+    var row = function (label, s, y, w, x) {
+      put(g, label + ' · ' + s.d, x, y, 22, gold ? '#d9b56a' : COL.B, { log: 1 });
+      g.font = font(28, 1); lines(g, s.t, w).forEach(function (l, j) { put(g, l, x - (j ? 0 : 12), y + 40 + j * 38, 28, '#ececea', { bold: 1 }); });
+    };
+    var w = put(g, String(n), 78, 1160, 118, gold ? F : '#ececea', { bold: 1 });
+    put(g, '／' + (gold ? n : o.total), 78 + w, 1160, 44, gold ? F : '#a2a6aa', { bold: 1 });
+    put(g, '顆星，為我亮著', 82, 1212, 26, '#a2a6aa');
+    if (gold) { row('第一顆', o.stars[0], 1024, 580, 420); row('最後一顆', o.stars[n - 1], 1146, 580, 420); }
+    else row('最近點亮', o.stars[n - 1], 1086, 580, 420);
+    foot(g, gold ? '#d9b56a' : '#a2a6aa', gold ? '#8d7440' : '#3b4046', 'LSA-711');
+    return Promise.resolve(c);
+  }
+
+  // ---------- 護照蓋章頁 ----------
+  // list = [{ k, n, have, need, on, d, svg }]
+  function drawStamps(list) {
+    var got = list.filter(function (s) { return s.on; }).length, gold = got === list.length, bg = gold ? '#15212e' : '#f4efe4';
+    var a = sheet(bg), c = a[0], g = a[1], F = gold ? foil(g) : '#1b1c1e', mute = gold ? '#c3ad7a' : '#6d6250';
+    var tone = { entry: '#c0392b', people: '#c0392b', crew: '#b3502d', mind: '#5a48c8', all: '#8a6420' }, tilt = [-6, 5, -5, 7, -6, 4, -3, 0];
+    c.bg = bg; g.strokeStyle = gold ? 'rgba(217,181,106,.09)' : 'rgba(150,120,60,.13)'; g.lineWidth = 1;
+    for (var i = 0; i < 34; i++) { g.beginPath(); for (var x = 0; x <= W; x += 12) g.lineTo(x, i * 42 + Math.sin(x / 90 + i * .6) * 14); g.stroke(); }   // 護照紙的波紋
+    frame(g, gold ? F : '#b59a63', gold);
+    put(g, 'LSA-711 PASSPORT', 80, 108, 24, gold ? F : mute, { log: 1 });
+    put(g, today(), W - 80, 108, 24, gold ? F : mute, { log: 1, align: 'right' });
+    put(g, gold ? '入境章，集滿了' : '我的入境章', 78, 186, 62, F, { bold: 1 });
+    if (gold) put(g, '紀念版', W - 80, 182, 32, F, { bold: 1, align: 'right' });
+    var icons = list.map(function (s) {
+      var col = gold ? '#f0d797' : s.on ? tone[s.k] || '#0e6e80' : '#7d7463';
+      return new Promise(function (ok) {
+        var im = new Image(); im.onload = function () { ok(im); }; im.onerror = function () { ok(null); };
+        im.src = 'data:image/svg+xml,' + encodeURIComponent(s.svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="112" height="112" ').replace(/currentColor|var\(--accent\)/g, col));
+      });
+    });
+    return Promise.all(icons).then(function (ims) {
+      list.forEach(function (s, i) {
+        var x = 220 + i % 3 * 320, y = 388 + Math.floor(i / 3) * 312, col = gold ? F : s.on ? tone[s.k] || '#0e6e80' : '#7d7463', R = 128;
+        g.save(); g.translate(x, y); if (s.on) g.rotate(tilt[i] * Math.PI / 180);
+        g.strokeStyle = col; g.lineWidth = s.on ? 6 : 2.5; if (!s.on) g.setLineDash([8, 9]);
+        var shape = function (r) { g.beginPath(); if (s.k === 'crew' || s.k === 'world') { var q = r * .93; g.moveTo(-q + 30, -q); g.arcTo(q, -q, q, q, 30); g.arcTo(q, q, -q, q, 30); g.arcTo(-q, q, -q, -q, 30); g.arcTo(-q, -q, q, -q, 30); g.closePath(); } else g.arc(0, 0, r, 0, 7); };
+        shape(R);
+        if (s.on) { g.save(); g.globalAlpha = gold ? .1 : .08; g.fillStyle = gold ? '#f0d797' : col; g.fill(); g.restore(); }
+        g.stroke(); g.setLineDash([]);
+        if (s.on) { g.lineWidth = 1.8; shape(R - 11); g.stroke(); }
+        if (ims[i]) g.drawImage(ims[i], -28, -84, 56, 56);
+        put(g, s.n, 0, 14, 29, gold ? '#fbf0c8' : col, { bold: 1, align: 'center' });
+        put(g, s.on ? s.d : s.have + '／' + s.need, 0, 54, 23, gold ? '#f0d797' : col, { log: 1, align: 'center' });
+        g.restore();
+      });
+      put(g, got + '／' + list.length, 860, 1022, 72, F, { bold: 1, align: 'center' }); put(g, '已蓋的章', 860, 1068, 27, mute, { align: 'center' });
+      foot(g, mute, gold ? '#8d7440' : '#b59a63', 'LSA-711 星際護照');
+      return c;
+    });
+  }
+
+  // ---------- 預覽和下載 ----------
+  function open(what, file, job) {
+    if (document.querySelector('.keepsake')) return;
+    var box = el('dialog', 'keepsake'), img = el('img'), msg = el('p', 'keepsake-msg', '正在畫…'), save = el('button', 'btn primary', '下載 PNG'), shut = el('button', 'btn', '關閉'), row = el('p', 'keepsake-go'), url = '', blob = null;
+    if (!box.showModal) return;
+    save.type = shut.type = 'button'; save.disabled = true; img.alt = what; img.hidden = true; img.width = W; img.height = H; msg.setAttribute('role', 'status'); box.setAttribute('aria-label', what);
+    row.appendChild(save); row.appendChild(shut); [img, row, msg].forEach(function (x) { box.appendChild(x); });
+    document.body.appendChild(box); box.showModal();
+    var stop = function () { if (box.open) box.close(); box.remove(); if (url) URL.revokeObjectURL(url); };
+    shut.addEventListener('click', stop);
+    box.addEventListener('cancel', function (e) { e.preventDefault(); stop(); });
+    box.addEventListener('keydown', function (e) { e.stopPropagation(); });   // 護照和結局自己也聽鍵盤，不要一起動
+    box.addEventListener('click', function (e) { if (e.target === box) stop(); });
+    var fail = function () { msg.textContent = '這次沒有畫成功，關掉再試一次看看。'; };
+    job.then(function (c) {
+      c.toBlob(function (b) {
+        if (!b) return fail();
+        blob = b; img.src = url = URL.createObjectURL(b); img.hidden = false; save.disabled = false; save.focus({ preventScroll: true });
+        msg.textContent = '圖片在你自己的裝置上產生，不會送出。';
+      }, 'image/png');
+    }).catch(fail);
+    save.addEventListener('click', function () {
+      var ua = navigator.userAgent || '', ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+      var hint = /FBAN|FBAV|Instagram|Line\/|LinkedInApp/i.test(ua) ? '如果沒反應，請長按上面的圖片，或改用 Safari／Chrome 開啟。' : '', f = null;
+      try { f = new File([blob], file, { type: 'image/png' }); } catch (e) {}
+      if (ios && f && navigator.canShare && navigator.share && navigator.canShare({ files: [f] })) {
+        msg.textContent = '請在跳出的選單裡選「 儲存影像 」。';
+        navigator.share({ files: [f] }).then(function () { msg.textContent = '完成！選了「 儲存影像 」的話，圖片已經在相簿裡了。'; }, function (e) { msg.textContent = e && e.name === 'AbortError' ? '' : '分享沒有成功，可以長按上面的圖片存圖。'; });
+        return;
+      }
+      var a = el('a'), u = URL.createObjectURL(blob); a.href = u; a.download = file; box.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
+      msg.textContent = (ios ? '已存到「 檔案 」App 的「 下載項目 」。' : /Android/i.test(ua) ? '已下載，可以在相簿的「 下載 」（Download）資料夾找到。' : '已下載。') + hint;
+    });
+  }
+  window.LSA_KEEP = {
+    map: function (o) { var n = o.stars.length; if (n) open(o.gold ? '星海全亮紀念版' : '我的星海圖', 'LSA711_starmap_' + n + 'of' + (o.gold ? n : o.total) + (o.gold ? '_GOLD' : '') + '_' + today() + '.png', drawMap(o)); },
+    stamps: function (list) { var n = list.filter(function (s) { return s.on; }).length; open(n === list.length ? '入境章紀念版' : '我的入境章', 'LSA711_stamps_' + n + 'of' + list.length + (n === list.length ? '_GOLD' : '') + '_' + today() + '.png', drawStamps(list)); }
+  };
+})();

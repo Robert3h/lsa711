@@ -2943,3 +2943,25 @@ html:not(.js) .pp-spread:has(.pp-yours) { display: none; }
 @media (max-width: 759px) { .pp-yours .ps, .ps-grid .ps-sum { width: 100px; } .ps-grid { gap: 10px 4px; } }
 @media (max-width: 345px) { .ps small { letter-spacing: -.06em; } }
 @media (prefers-reduced-motion: reduce) { .pp-yours .ps.ps-press { animation: none; } }
+
+/* 下載紀念圖（2026-12-26，js/keepsake.js）：星海圖、護照蓋章頁共用的預覽視窗 */
+.keepsake { box-sizing: border-box; width: min(30rem, calc(100vw - 24px)); max-width: none; max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); padding: 14px; border: 1px solid var(--rule); border-radius: 14px; background: var(--surface); color: var(--ink); overflow: auto; overscroll-behavior: contain; }
+.keepsake::backdrop { background: rgba(0, 0, 0, .72); }
+.keepsake img { display: block; width: auto; height: auto; max-width: 100%; max-height: calc(100vh - 170px); max-height: calc(100dvh - 170px); margin: 0 auto; border-radius: 6px; -webkit-touch-callout: default; }
+.keepsake img[hidden] { display: none; }
+.keepsake p { margin: 0; text-align: center; }
+.keepsake .keepsake-go { display: flex; justify-content: center; gap: 10px; margin: 12px 0 8px; }
+.keepsake .btn { min-height: 44px; }
+.keepsake .btn:disabled { opacity: .5; cursor: default; }
+.keepsake-msg { color: var(--muted); font-size: .88rem; line-height: 1.6; }
+.ps-sum .ps-keep { min-height: 44px; padding: 4px 8px; font-size: .8rem; white-space: nowrap; }
+.ps-sum .ps-keep[hidden] { display: none; }
+@media (max-height: 480px) { .keepsake { width: auto; } .keepsake img { max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); } }
+
+/* 我的護照開場（2026-12-26）：子琦介紹蓋章、雙宇說一句原文；電腦左右並排，手機上下 */
+.pp-welcome { display: grid; grid-template-columns: 1.5fr 1fr; gap: 12px 24px; align-items: start; margin: 18px 0 4px; }
+.pp-welcome .qa-crew { max-width: none; }
+.pp-welcome .qa-bubble { background: var(--surface); word-break: keep-all; overflow-wrap: anywhere; }   /* 只在標點換行，詞不拆開 */
+.pp-wel-go { grid-column: 1 / -1; margin: 0; }
+html:not(.js) .pp-welcome { display: none; }
+@media (max-width: 759px) { .pp-welcome { grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 12px; } .pp-welcome .qa-bubble { padding: 6px 12px; line-height: 1.6; } .pp-wel-go .btn { display: block; text-align: center; } }

@@ -42,7 +42,7 @@
   }
 
   // ---------- 文章頁：讀到簽名檔才算讀完 ----------
-  // 直接拉到底不算：要在這一頁待滿 20 秒（分頁在背景時不計時）
+  // 直接拉到底不算：要在這一頁待滿 8 秒（分頁在背景時不計時）。2026-12-26 從 20 秒改短，而且一捲到簽名檔就馬上出現（Robert：子琦要等好幾秒才出來）
   var art = document.querySelector('.article'), sign = art && art.querySelector('.sign');
   var here = (location.pathname.match(/\/lsa\/([\w-]+)\/(?:index\.html)?$/) || [])[1];
   if (sign && here) {
@@ -81,22 +81,24 @@
         back(); window.addEventListener('load', back);         // 字體、圖片載入後位置會差一點，再對一次
       }
     }
-    setInterval(function () {
-      if (document.hidden) return;
-      secs++;
+    var NEED = 8;
+    var check = function () {
       var read = reads(), done = !!read[here];
-      if (secs >= 20 && sign.getBoundingClientRect().top < innerHeight) {
+      if (secs >= NEED && sign.getBoundingClientRect().top < innerHeight) {
         if (!done) {
           var had = stamps().filter(function (s) { return s.on; }).map(function (s) { return s.k; });
           read[here] = today(); if (!save(READ, read)) return;
           lit(true, stamps().filter(function (s) { return s.on && had.indexOf(s.k) < 0; }));
         }
         save(LAST, { s: here, t: title, done: 1 });
-      } else if (!done && secs >= 8) {
+      } else if (!done && secs >= NEED) {
         var p = place();
         if (p > 0.08 && p < 1) save(LAST, { s: here, t: title, p: Math.round(p * 1000) / 1000 });
       }
-    }, 1000);
+    };
+    setInterval(function () { if (!document.hidden) { secs++; check(); } }, 1000);
+    // 不等下一秒：簽名檔一進畫面就檢查
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { if (es[es.length - 1].isIntersecting) check(); }).observe(sign);
   }
 
   // ---------- 首頁：接著上次的地方說話 ----------
@@ -136,7 +138,7 @@
   // ---------- 星海圖：讀過的變成四芒星，其他退成暗星 ----------
   var map = document.querySelector('.sm-map'), mine = document.querySelector('.sm-mine');
   if (map && mine && window.STARS) {
-    var stars = {}, undo = null, first = true, msg = mine.querySelector('.sm-mine-t'), btn = mine.querySelector('button'), fin = mine.querySelector('.sm-end'), NS = 'http://www.w3.org/2000/svg';
+    var stars = {}, undo = null, first = true, msg = mine.querySelector('.sm-mine-t'), btn = mine.querySelector('button'), fin = mine.querySelector('.sm-end'), keep = mine.querySelector('.sm-keep'), NS = 'http://www.w3.org/2000/svg';
     map.querySelectorAll('.star.on').forEach(function (g) {
       var m = (STARS[g.dataset.code].h || '').match(/([\w-]+)\/index\.html/);
       if (m) stars[m[1]] = g;
@@ -163,7 +165,7 @@
       });
       map.classList.toggle('has-read', n > 0);
       var end = done();
-      fin.hidden = !end || !n;
+      fin.hidden = !end || !n; keep.hidden = !n; keep.textContent = end ? '下載紀念版星海圖' : '下載我的星海圖';
       if (n) { undo = null; msg.textContent = n >= all.length ? '✦ ' + n + ' 顆星，你全部點亮了。' : end ? '✦ 整片星海你在 ' + end.d + ' 點亮過，之後又來了 ' + (all.length - n) + ' 顆新的星。' : '✦ 發亮的 ' + n + ' 顆是你讀過的，還有 ' + (all.length - n) + ' 顆等你點亮。'; btn.textContent = '清掉我的紀錄'; }
       mine.hidden = !n && !undo;
       var who = document.querySelector('.sm-card .sm-g');
@@ -173,12 +175,20 @@
     };
     // 結局（js/ending.js）：照讀者讀的順序飛一遍。第一次全亮、星海圖在畫面上時自動播一次，之後按按鈕再看
     var see = false;
-    var fly = function (read, date, then) {
-      var list = Object.keys(read).filter(function (s) { return stars[s]; }).map(function (s) {
+    var spots = function (read, keys) {
+      return keys.filter(function (s) { return stars[s]; }).map(function (s) {
         var g = stars[s], c = g.querySelector('.dot'), i = STARS[g.dataset.code];
         return { x: +c.getAttribute('cx'), y: +c.getAttribute('cy'), r: i.r, t: i.t, h: i.h, d: read[s] };
       });
-      return !!window.LSA_END && LSA_END(list, GALS, date, then);
+    };
+    // 下載紀念圖（js/keepsake.js）：gold＝全部讀完那天，紀念版只畫到那天為止的星星，之後發的新文章不算進去
+    var print = function (read, gold) {
+      var on = Object.keys(read).filter(function (s) { return !gold || read[s] <= gold; });
+      if (window.LSA_KEEP) LSA_KEEP.map({ stars: spots(read, on), dim: gold ? [] : spots(read, Object.keys(stars).filter(function (s) { return !read[s]; })), gals: GALS, total: TOTAL, gold: gold });
+    };
+    keep.addEventListener('click', function () { var end = done(); print(reads(), end && end.d); });
+    var fly = function (read, date, then) {
+      return !!window.LSA_END && LSA_END(spots(read, Object.keys(read)), GALS, date, then, function () { print(read, date); });
     };
     var ending = function (again) {
       var end = done();
@@ -210,7 +220,13 @@
   var yours = document.querySelector('.pp-yours');
   if (yours) {
     var pass = yours.closest('.passport') || document;          // 小螢幕時 passport.js 會把這一頁拆成兩頁，所以從整本護照裡找
-    var num = pass.querySelector('.ps-num'), hint = pass.querySelector('.ps-tip');
+    var num = pass.querySelector('.ps-num'), hint = pass.querySelector('.ps-tip'), keep = pass.querySelector('.ps-keep');
+    var print = function (list) {
+      if (window.LSA_KEEP) LSA_KEEP.stamps(list.map(function (s) { s.svg = pass.querySelector('.ps[data-k="' + s.k + '"] svg').outerHTML; return s; }));
+    };
+    keep.addEventListener('click', function () { print(stamps()); });
+    // 預覽紀念版：網址加 ?ending=1，用假的日期，不寫入任何紀錄
+    if (/[?&]ending=1/.test(location.search)) print(stamps().map(function (s) { s.on = true; s.d = today(); return s; }));
     var fill = function (press) {
       var seen = [].concat(load(SEEN, [])), list = stamps(), got = 0, wait = 0;
       list.forEach(function (s) {
@@ -224,7 +240,9 @@
         if (show && !old) { a.style.animationDelay = (0.35 + wait++ * 0.45) + 's'; a.classList.add('ps-press'); seen.push(s.k); }
         else if (!show) a.classList.remove('ps-press');
       });
-      num.textContent = got + '／' + list.length;
+      num.textContent = got + '／' + list.length; keep.hidden = !got;
+      var hello = document.querySelector('.pp-wel-g');             // 開場：蓋過章的人，子琦說目前幾枚
+      if (hello && got) hello.textContent = got === list.length ? '歡迎回來。' + got + '\u00a0枚章，你全部集滿了。蓋章頁可以下載紀念版，記得帶走。' : '歡迎回來。這本護照上，已經有你的 ' + got + '\u00a0枚章，還有 ' + (list.length - got) + '\u00a0枚等你去蓋。';
       hint.hidden = got > 0;
       if (press) save(SEEN, seen);
     };
