@@ -1,6 +1,8 @@
 // 關於頁「 LSA-711 星際護照 」翻頁（2026-12-10，版面在 工具/site_passport.py）
 // 最後一頁的「下一頁」變成 ↺ 回到封面，點封底也會回到封面（2026-12-10 Robert：「翻頁到最後一頁，希望可以回到第一頁」）。
-// 本體是橫向 scroll-snap，沒有 JS 也能滑；這裡加上一頁／下一頁、頁碼、方向鍵，點封面＝翻開。
+// 本體是橫向 scroll-snap，沒有 JS 也能滑；有 JS 時改成翻頁書（2026-12-26 Robert：翻法要和說明書、圖卡一樣）：
+//   按左右兩邊、拖著翻、方向鍵、← →，手感和 js/flip.js 同一套。翻的時候把前後兩頁各複製一份疊在上面轉，翻完就拿掉；
+//   真正的頁面一直留在原地，印章、簽名、連結、工作章背面才不會壞。
 (function () {
   var box = document.querySelector('.passport');
   if (!box) return;
@@ -8,7 +10,7 @@
   var prev = nav.querySelector('.pp-prev'), next = nav.querySelector('.pp-next'), count = nav.querySelector('.pp-count');
   var phone = window.matchMedia('(max-width: 759px)'), header = document.querySelector('.site-header');
   var en = document.documentElement.lang === 'en', nextLabel = next.getAttribute('aria-label'), atEnd = false;
-  function units() { return box.querySelectorAll(phone.matches ? '.pp-page' : '.pp-spread'); }
+  function units() { return track.querySelectorAll(phone.matches ? '.pp-page' : '.pp-spread'); }
   function index() { return Math.round(track.scrollLeft / track.clientWidth); }
   // 蓋章動畫（2026-12-10 Robert：只放紀念版）：第一次翻到的那一頁（電腦是那一組攤開頁），章一枚一枚蓋下去；系統設定減少動態時不播
   var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -64,22 +66,132 @@
     var r = track.getBoundingClientRect(), top = header ? header.offsetHeight : 0;
     if (r.top < top - 1 || r.bottom > window.innerHeight - nav.offsetHeight + 1) window.scrollBy({ top: r.top - top - 8, behavior: 'smooth' });
   }
-  function go(d) { align(); track.scrollBy({ left: d * track.clientWidth, behavior: 'smooth' }); }
+  // ===== 翻頁書 =====
+  var turn = null, busy = false, peeking = 0;
+  function jump(i) { track.style.scrollBehavior = 'auto'; track.scrollLeft = i * track.clientWidth; track.style.scrollBehavior = ''; }
+  // 一頁的複本。電腦：side 0＝攤開的左頁、1＝右頁，封面只有右頁、最後落單的封底只有左頁；手機：整頁
+  function face(u, side, isCover) {
+    var f = document.createElement('div'); f.className = 'pp-tf';
+    if (!u) return f;
+    var solo = u.classList.contains('pp-solo'), one = u.classList.contains('pp-page'), c;
+    if (one) { c = u.parentNode.cloneNode(false); c.appendChild(u.cloneNode(true)); }
+    else { if (solo && side !== (isCover ? 1 : 0)) return f; c = u.cloneNode(true); c.style.left = solo ? '-50%' : side ? '-100%' : '0'; }
+    [].forEach.call(c.querySelectorAll('[id]'), function (x) { x.removeAttribute('id'); });
+    [].forEach.call(c.querySelectorAll('img'), function (x) { x.loading = 'eager'; });
+    f.appendChild(c); f.appendChild(document.createElement('i'));
+    return f;
+  }
+  function shift(us, i) { return phone.matches || !us[i].classList.contains('pp-solo') ? 0 : i ? 25 : -25; }   // 只有封面或封底時放在正中間
+  function begin(to) {
+    var us = units(), at = Math.min(index(), us.length - 1), dir = to > at ? 1 : -1, lo = Math.min(at, to), hi = Math.max(at, to), one = phone.matches;
+    var o = document.createElement('div'), bk = document.createElement('div'), leaf = document.createElement('div');
+    o.className = 'pp-turn' + (one ? ' pp-one' : ''); bk.className = 'pp-tb'; leaf.className = 'pp-leaf'; o.setAttribute('aria-hidden', 'true'); o.inert = true;
+    var L = one ? null : face(us[lo], 0, !lo), R = face(us[hi], 1, false), F = face(us[lo], 1, !lo), B = one ? null : face(us[hi], 0, false);
+    if (L) { L.className += ' pp-tl'; bk.appendChild(L); }
+    R.className += ' pp-tr'; bk.appendChild(R); leaf.appendChild(F); if (B) { B.className += ' pp-tback'; leaf.appendChild(B); } bk.appendChild(leaf); o.appendChild(bk);
+    o.style.cssText = 'left:' + track.offsetLeft + 'px;top:' + track.offsetTop + 'px;width:' + track.clientWidth + 'px;height:' + (track.clientHeight - (parseFloat(getComputedStyle(track).paddingBottom) || 0)) + 'px';
+    bk.style.transform = 'translateX(' + shift(us, at) + '%)';
+    // 封面平常就微微掀開（滑鼠移上去更開），從那個角度接著翻，不要先彈回去
+    var ajar = 0, cv = !one && !lo && us[0].querySelector('.pp-cover');
+    if (cv && dir > 0 && window.DOMMatrix) { var m = new DOMMatrix(getComputedStyle(cv).transform); ajar = Math.max(0, Math.min(40, Math.atan2(m.m13, m.m11) * 180 / Math.PI)); } else if (cv) ajar = 12;
+    turn = { to: to, dir: dir, t: 0, box: o, bk: bk, leaf: leaf, end: shift(us, to), full: one ? 92 : 180, ajar: ajar };
+    angle(0);
+    var old = us[at].classList.contains('pp-page') ? [us[at]] : [].slice.call(us[at].querySelectorAll('.pp-page')), tops = old.map(function (p) { return p.scrollTop; });
+    track.insertAdjacentElement('afterend', o);
+    if (tops.some(Boolean)) [].forEach.call(o.querySelectorAll('.pp-page.pp-scroll'), function (p) { old.forEach(function (q, k) { if (tops[k] && p.className === q.className) p.scrollTop = tops[k]; }); });
+    track.classList.add('pp-under'); void o.offsetWidth;
+  }
+  function angle(t) {      // t：0 還沒翻、1 翻完。攤開兩頁轉 180 度；一次一頁轉到側面就看不見了
+    turn.t = t;
+    var k = turn.dir > 0 ? t : 1 - t;
+    turn.leaf.style.transform = 'rotateY(' + (-(turn.ajar + k * (turn.full - turn.ajar))) + 'deg)';
+    turn.box.style.setProperty('--sh', (turn.full > 100 ? Math.sin(Math.PI * k) * 0.5 : k * 0.5).toFixed(3));
+  }
+  function tween(from, to, ms, done) {
+    var t0 = performance.now(), my = turn;
+    requestAnimationFrame(function step(now) {
+      if (turn !== my) return;                                 // 中途被取代（換版本、轉螢幕）
+      var x = Math.min(1, Math.max(0, (now - t0) / ms)), e = x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+      angle(from + (to - from) * e);
+      if (x < 1) requestAnimationFrame(step); else done();
+    });
+  }
+  // 收掉複本。翻到底：真正的頁面換到那一頁；放回去：留在原頁
+  function finish(end) {
+    var my = turn; if (!my) return;
+    turn = null; busy = false;
+    if (end) { if (my.then) my.then(); jump(my.to); }
+    track.classList.remove('pp-under'); my.box.remove();
+    if (end) update();
+  }
+  function settle(end) {
+    busy = true;
+    if (end) turn.bk.style.transform = 'translateX(' + turn.end + '%)';
+    tween(turn.t, end, Math.max(140, (turn.full > 100 ? 760 : 480) * Math.abs(end - turn.t)), function () { finish(end); });
+  }
+  function halt() { clearTimeout(peeking); peeking = 0; if (turn) finish(busy && turn.t > 0 ? 1 : 0); }   // 要重新排版了：翻到一半的直接收掉
+  function calmDown() { clearTimeout(peeking); if (peeking && turn && !busy) finish(0); peeking = 0; }
+  function turnTo(to, then) {
+    calmDown();
+    var n = units().length; to = Math.max(0, Math.min(n - 1, to));
+    if (busy || turn || to === index()) return;
+    align();
+    if (calm.matches) { if (then) then(); jump(to); update(); return; }
+    begin(to); turn.then = then; settle(1);
+  }
+  function go(d) { turnTo(index() + d); }
   prev.addEventListener('click', function () { go(-1); });
   function replay() {
     box.querySelectorAll('.pp-stamped, .pp-signed, .pp-inked, .pp-flown, .pp-orbited').forEach(function (el) {
       el.classList.remove('pp-stamped', 'pp-signed', 'pp-inked', 'pp-flown', 'pp-orbited');
     });
   }
-  function rewind() { replay(); track.scrollTo({ left: 0, behavior: 'smooth' }); }
+  function rewind() { halt(); if (index()) turnTo(0, replay); else replay(); }
   next.addEventListener('click', function () { if (atEnd) rewind(); else go(1); });
   track.addEventListener('keydown', function (e) {
     if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
     if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
   });
-  var cover = box.querySelector('.pp-cover:not(.pp-back)'), back = box.querySelector('.pp-back');
-  if (cover) cover.addEventListener('click', function () { go(1); });
-  if (back) back.addEventListener('click', rewind);
+  // 按左右兩邊翻頁：右半邊往後、左半邊往前（手機左邊三成往前）。連結、按鈕、印章、工作章背面照常點；正在選字也不翻
+  var d = null, dragged = false;
+  function zoomed() { return window.visualViewport && window.visualViewport.scale > 1.05; }
+  function live(el) {
+    return el.closest('a, button, input, select, label, details, .ps, .ps-say') || (box.dataset.ed === 'special' && !calm.matches && el.closest('.pp-stamp, .pp-hand, .pp-remarks, .pp-across'));
+  }
+  track.addEventListener('click', function (e) { if (dragged) { dragged = false; e.preventDefault(); e.stopPropagation(); } }, true);
+  track.addEventListener('click', function (e) {
+    if (live(e.target) || zoomed() || String(window.getSelection())) return;
+    var r = track.getBoundingClientRect(), i = index();
+    if (i && (e.clientX - r.left) / r.width < (phone.matches ? 0.3 : 0.5)) go(-1); else if (atEnd) rewind(); else go(1);
+  });
+  // 拖著翻：紙跟著手指走，放開時超過一點點就翻過去，不然放回來。滑鼠只有從左右外緣（和封面、封底）開始才算，中間留給選字
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', function () { box.classList.toggle('pp-zoomed', zoomed()); });
+  track.addEventListener('pointerdown', function (e) {
+    dragged = false; calmDown(); d = null;
+    if (e.button || !e.isPrimary || busy || turn || zoomed()) return;
+    if (e.pointerType === 'mouse') { var r = track.getBoundingClientRect(), x = (e.clientX - r.left) / r.width; if (live(e.target) || (x > 0.12 && x < 0.88 && !e.target.closest('.pp-cover'))) return; }
+    d = { x: e.clientX, y: e.clientY, id: e.pointerId, time: e.timeStamp, mouse: e.pointerType === 'mouse' };
+  });
+  track.addEventListener('mousedown', function (e) { if (d && d.mouse) { e.preventDefault(); track.focus({ preventScroll: true }); } });
+  track.addEventListener('dragstart', function (e) { if (d) e.preventDefault(); });
+  track.addEventListener('pointermove', function (e) {
+    if (!d || e.pointerId !== d.id) return;
+    var dx = e.clientX - d.x;
+    if (!turn) {
+      if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - d.y)) return;
+      var to = index() + (dx < 0 ? 1 : -1); dragged = true;
+      if (to < 0 || to > units().length - 1) { d = null; return; }
+      if (calm.matches) { d = null; jump(to); update(); return; }
+      begin(to); try { track.setPointerCapture(d.id); } catch (x) {}
+    }
+    angle(Math.max(0, Math.min(1, -dx * turn.dir / (track.clientWidth * (phone.matches ? 0.9 : 0.8)))));
+  });
+  function drop(e) {
+    if (!d || e.pointerId !== d.id) return;
+    var s = d; d = null;
+    if (turn && !busy) settle(e.type === 'pointerup' && (turn.t > 0.25 || (turn.t > 0.06 && e.timeStamp - s.time < 260)) ? 1 : 0);
+  }
+  track.addEventListener('pointerup', drop); track.addEventListener('pointercancel', drop);
   var t;
   track.addEventListener('scroll', function () { clearTimeout(t); t = setTimeout(update, 80); });
   var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { layout(); update(); }, 150); });
@@ -129,6 +241,7 @@
   //   支援的瀏覽器用真的全螢幕；iPhone 的 Safari 不支援，就用 .pp-full 把護照鋪滿整個畫面，看起來一樣。
   var fullBtn = box.querySelector('.pp-full-btn'), fullLabel = fullBtn && fullBtn.getAttribute('aria-label');
   function setFull(on) {
+    halt();
     var i = index();
     box.classList.toggle('pp-full', on);
     document.documentElement.classList.toggle('pp-lock', on);
@@ -185,6 +298,7 @@
     var h = pageH(), key = h + 'x' + track.clientWidth + box.dataset.ed;
     if (!force && key === lastKey) return;
     lastKey = key;
+    halt();
     // 記住現在看到哪一頁（原頁），重排後翻回同一頁
     var cur = units()[Math.min(index(), units().length - 1)];
     cur = cur && (cur.classList.contains('pp-page') ? cur : cur.querySelector('.pp-page'));
@@ -257,9 +371,23 @@
   // 工作章翻到背面會變長，重新分頁
   track.addEventListener('toggle', function () { layout(true); }, true);
   nav.hidden = false;
+  box.classList.add('pp-book');
   layout(true);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { layout(true); });
   update();
+  // 手機第一次看到護照，封面自己掀起一角再放回去（和 js/flip.js 一樣）；電腦的封面平常就微微掀開，不用
+  if (phone.matches && !calm.matches && location.hash !== '#stamps' && 'IntersectionObserver' in window) {
+    var see = new IntersectionObserver(function (es) {
+      if (!es.some(function (e) { return e.isIntersecting; })) return;
+      see.disconnect();
+      peeking = setTimeout(function () {
+        if (index() || busy || turn) { peeking = 0; return; }
+        begin(1);
+        tween(0, 0.13, 520, function () { tween(0.13, 0, 520, function () { peeking = 0; finish(0); }); });
+      }, 900);
+    }, { threshold: 0.6 });
+    see.observe(track);
+  }
   // 從文章結尾「護照多了一枚章」過來（#stamps）：直接翻到蓋章那一頁（2026-12-25）
   var yours = track.querySelector('.ps-grid');   // 小螢幕會拆成兩頁，停在有章的那頁
   if (yours) {
@@ -267,6 +395,7 @@
     ['touchstart', 'wheel', 'keydown', 'pointerdown'].forEach(function (n) { window.addEventListener(n, function () { touched = true; }, { once: true, passive: true }); });
     var land = function () {
       if (touched) return;
+      halt();
       var us = units(), at = 0;
       for (var u = 0; u < us.length; u++) if (us[u] === yours || us[u].contains(yours)) at = u;
       track.style.scrollBehavior = 'auto'; track.scrollLeft = at * track.clientWidth; track.style.scrollBehavior = '';

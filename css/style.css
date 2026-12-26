@@ -3057,3 +3057,28 @@ html:not(.js) .pp-welcome { display: none; }
 .ask-go .btn { min-height: 44px; cursor: pointer; }
 .cs-file { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 0; } .cs-file .btn { min-height: 44px; cursor: pointer; }
 .cs-wrap { overflow-x: clip; }   /* 貼紙貼上去時會先放大，手機上不要讓整頁跟著變寬 */
+
+/* 護照改成翻頁書（2026-12-26 Robert：翻法要和說明書、圖卡一樣）。紙張、陰影、時間和 .fb-* 同一套；.pp-turn 只在翻的那一下出現 */
+.passport { position: relative; }
+.pp-book .pp-track { overflow-x: hidden; scroll-behavior: auto; }
+.pp-book .pp-track, .pp-book .pp-page { touch-action: pan-y pinch-zoom; }
+.pp-book.pp-zoomed .pp-track, .pp-book.pp-zoomed .pp-page { touch-action: auto; }
+.pp-book .pp-track .pp-page { cursor: pointer; }
+.pp-track.pp-under { opacity: 0; }
+.pp-turn { position: absolute; z-index: 3; pointer-events: none; filter: drop-shadow(0 14px 26px rgba(0, 0, 0, .35)); }
+.pp-turn.pp-one { overflow-x: clip; filter: none; }
+.pp-tb { position: absolute; inset: 0; perspective: 2400px; transition: transform .6s cubic-bezier(.45, .05, .3, 1); }
+.pp-tl, .pp-tr, .pp-leaf { position: absolute; top: 0; width: 50%; height: 100%; overflow: hidden; }
+.pp-tl { left: 0; } .pp-tr, .pp-leaf { right: 0; }
+.pp-leaf { overflow: visible; transform-origin: left center; transform-style: preserve-3d; z-index: 3; will-change: transform; }
+.pp-leaf > .pp-tf { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.pp-leaf > .pp-tback { transform: rotateY(180deg); }
+.pp-one > .pp-tb > .pp-tr, .pp-one .pp-leaf { width: 100%; }
+.pp-tf > .pp-spread { position: absolute; top: 0; width: 200%; height: 100%; filter: none; perspective: none; }
+.pp-one .pp-tf .pp-page { width: 100%; }
+.pp-tf .pp-peek { display: none; }
+.pp-tf .pp-cover { transform: none !important; animation: none !important; box-shadow: none !important; }
+.pp-tf .pp-spread * { animation-duration: 0s !important; animation-delay: 0s !important; transition: none !important; }   /* 複本直接停在動畫的最後一格，不重播 */
+.pp-tf > i { position: absolute; inset: 0; z-index: 9; border-radius: 14px; background: #000; opacity: var(--sh, 0); }
+.pp-leaf > .pp-tf > i { background: linear-gradient(90deg, rgba(0, 0, 0, .55), rgba(255, 255, 255, .1) 55%, rgba(0, 0, 0, .35)); }
+@media (max-width: 759px) { .pp-tf > i { border-radius: 0; } }
