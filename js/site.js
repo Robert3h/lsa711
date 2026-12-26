@@ -38,7 +38,7 @@
   // 配合 style.css 的 .by-word 只在那些地方換行。瀏覽器不支援時照原本的方式斷行，不影響閱讀。
   if (!EN && window.Intl && Intl.Segmenter) {
     var words = new Intl.Segmenter('zh-Hant', { granularity: 'word' });
-    var WHOLE = /[「『《][^「」『』《》]{1,6}[」』》]|經營分析師|星海圖|陳雙宇|永瀨子琦|雙宇|子琦|黃星翰|[白金星綠橙墨銀]羽|星羽號|賽博創界|設定集/g;   // 整組不拆：六個字以內的引號、名字、斷詞常拆錯的詞
+    var WHOLE = /[「『《][^「」『』《》]{1,6}[」』》]|經營分析師|星海圖|陳雙宇|永瀨子琦|雙宇|子琦|黃星翰|[白金星綠橙墨銀]羽|星羽號|賽博創界|設定集|去過|讀過/g;   // 整組不拆：六個字以內的引號、名字、斷詞常拆錯的詞
     var CJK = /[\u3400-\u9fff]/, OPEN = /[「『《（(〈【\s]/, SHUT = /[」』》）)〉】，。、：；？！…—～·\s]/, TAIL = /[的了嗎呢吧著們地得]/;
     document.querySelectorAll('h1, h2, h3, .lead, .sub, .entries .title, .arc-title, .pager-title, .news-text, .dp-room b, .dp-what').forEach(function (box) {
       if (!CJK.test(box.textContent)) return;
