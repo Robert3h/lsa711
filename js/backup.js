@@ -1,5 +1,6 @@
 // 讀者的紀錄檔（2026-12-26 Robert：「紀錄可以下載的，應該也都會有上傳」「知道的人都可以自己修改，跟金手指一樣」）。
 // 下載是一個看得懂的 JSON 檔，上傳是在讀者自己的裝置上讀進來，兩邊都不經過任何伺服器。
+// 檔案和畫面都不提示可以改（同一天 Robert：「不就等於暗示大家可以修改，就少了蒐集的樂趣」）；懂的人自己會發現。
 // 改過數字的檔案照樣收；但只認下面列出來的紀錄、格式也要對，壞掉的欄位跳過，不會把網站弄壞。
 (function () {
   var DAY = /^\d{4}-\d\d-\d\d$/, SLUG = /^[\w-]{1,80}$/;
@@ -16,7 +17,7 @@
     'lsa-done': function (v) { if (!obj(v) || !day(v.d)) return null; var o = { d: v.d }; if (v.seen) o.seen = 1; return o; },
     'lsa-stamped': slugs, 'lsa-entry': day, 'lsa-fragments': slugs,
     'lsa-ticket': function (v) { return obj(v) && day(v.date) && text(v.zh, 20) ? { t: text(v.t, 4), zh: text(v.zh, 20), n: num(v.n) || 0, seat: text(v.seat, 20), date: v.date, first: day(v.first) || v.date } : null; },
-    'lsa-focus': one, 'lsa-manual': one, 'voy-battle': one,
+    'lsa-focus': one, 'lsa-manual': one, 'lsa-ship': one, 'voy-battle': one,
     'lsa-case': function (v) { return v === 'silver' || v === 'graphite' ? v : null; },
     'voy-name': function (v) { return text(v, 20) || null; },
     'voy-photo': function (v) { return obj(v) && /^data:image\/(jpeg|png|webp);base64,[\w+\/=]+$/.test(v.src) ? { src: v.src, cx: Math.min(1, num(v.cx) || 0), cy: Math.min(1, num(v.cy) || 0), z: Math.max(1, Math.min(4, num(v.z) || 1)) } : null; },
@@ -31,11 +32,11 @@
   window.LSA_BACKUP = {
     keys: Object.keys(KEYS),
     // 下載：回傳裡面有幾種紀錄，0 就是還沒有東西可以存
-    save: function (keys, name, note) {
+    save: function (keys, name) {
       var data = {}, n = 0;
       keys.forEach(function (k) { var v = get(k); if (v !== null && KEYS[k]) { data[k] = v; n++; } });
       if (!n) return 0;
-      var u = URL.createObjectURL(new Blob([JSON.stringify({ app: 'LSA-711', version: 1, saved: today(), note: note, data: data }, null, 2)], { type: 'application/json' })), a = document.createElement('a');
+      var u = URL.createObjectURL(new Blob([JSON.stringify({ app: 'LSA-711', version: 1, saved: today(), data: data }, null, 2)], { type: 'application/json' })), a = document.createElement('a');
       a.href = u; a.download = name + '_' + today() + '.json'; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
       return n;

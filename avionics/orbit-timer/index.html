@@ -463,6 +463,7 @@ canvas { display:block; width:100%; }
 })();
 // 讀者的紀錄檔（2026-12-26 Robert：「紀錄可以下載的，應該也都會有上傳」「知道的人都可以自己修改，跟金手指一樣」）。
 // 下載是一個看得懂的 JSON 檔，上傳是在讀者自己的裝置上讀進來，兩邊都不經過任何伺服器。
+// 檔案和畫面都不提示可以改（同一天 Robert：「不就等於暗示大家可以修改，就少了蒐集的樂趣」）；懂的人自己會發現。
 // 改過數字的檔案照樣收；但只認下面列出來的紀錄、格式也要對，壞掉的欄位跳過，不會把網站弄壞。
 (function () {
   var DAY = /^\d{4}-\d\d-\d\d$/, SLUG = /^[\w-]{1,80}$/;
@@ -479,7 +480,7 @@ canvas { display:block; width:100%; }
     'lsa-done': function (v) { if (!obj(v) || !day(v.d)) return null; var o = { d: v.d }; if (v.seen) o.seen = 1; return o; },
     'lsa-stamped': slugs, 'lsa-entry': day, 'lsa-fragments': slugs,
     'lsa-ticket': function (v) { return obj(v) && day(v.date) && text(v.zh, 20) ? { t: text(v.t, 4), zh: text(v.zh, 20), n: num(v.n) || 0, seat: text(v.seat, 20), date: v.date, first: day(v.first) || v.date } : null; },
-    'lsa-focus': one, 'lsa-manual': one, 'voy-battle': one,
+    'lsa-focus': one, 'lsa-manual': one, 'lsa-ship': one, 'voy-battle': one,
     'lsa-case': function (v) { return v === 'silver' || v === 'graphite' ? v : null; },
     'voy-name': function (v) { return text(v, 20) || null; },
     'voy-photo': function (v) { return obj(v) && /^data:image\/(jpeg|png|webp);base64,[\w+\/=]+$/.test(v.src) ? { src: v.src, cx: Math.min(1, num(v.cx) || 0), cy: Math.min(1, num(v.cy) || 0), z: Math.max(1, Math.min(4, num(v.z) || 1)) } : null; },
@@ -494,11 +495,11 @@ canvas { display:block; width:100%; }
   window.LSA_BACKUP = {
     keys: Object.keys(KEYS),
     // 下載：回傳裡面有幾種紀錄，0 就是還沒有東西可以存
-    save: function (keys, name, note) {
+    save: function (keys, name) {
       var data = {}, n = 0;
       keys.forEach(function (k) { var v = get(k); if (v !== null && KEYS[k]) { data[k] = v; n++; } });
       if (!n) return 0;
-      var u = URL.createObjectURL(new Blob([JSON.stringify({ app: 'LSA-711', version: 1, saved: today(), note: note, data: data }, null, 2)], { type: 'application/json' })), a = document.createElement('a');
+      var u = URL.createObjectURL(new Blob([JSON.stringify({ app: 'LSA-711', version: 1, saved: today(), data: data }, null, 2)], { type: 'application/json' })), a = document.createElement('a');
       a.href = u; a.download = name + '_' + today() + '.json'; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
       return n;
@@ -548,7 +549,7 @@ var TX = {
     logSave:'下載紀錄檔', logLoad:'上傳紀錄檔', askNo:'先留著',
     clearAsk:'真的要清掉嗎？這些時間都是你一段一段飛出來的，清掉之後，連我都救不回來喔。', clearWhat:'會清掉：日誌 {n} 筆、近 7 天的節奏和航行統計，不能復原。', clearYes:'清掉，重新開始', cleared:'已經清掉，從第一段航程重新開始。',
     loadAsk:'要換成這個檔案裡的日誌嗎？這台裝置上現在的紀錄會被蓋過去，蓋掉就回不來了。', loadWhat:'檔案裡有：日誌 {n} 筆{d}。', loadDay:'（{d} 下載的）', loadYes:'換成檔案裡的',
-    fileName:'LSA-711_軌道計時器', fileNote:'想改數字就改吧，改壞了再上傳原本那份就好。— 子琦', saved:'紀錄檔下載好了。裡面有你寫的任務名稱，傳給別人之前先想一下。', none:'還沒有紀錄可以下載。', loaded:'日誌換好了，歡迎回到座位。', skipped:'有 {n} 項格式不對，先跳過了。',
+    fileName:'LSA-711_軌道計時器', saved:'紀錄檔下載好了。裡面有你寫的任務名稱，傳給別人之前先想一下。', none:'還沒有紀錄可以下載。', loaded:'日誌換好了，歡迎回到座位。', skipped:'有 {n} 項格式不對，先跳過了。',
     badFile:{ json:'這個檔案讀不懂，可能少了一個逗號或引號。原本的紀錄沒有動到。', other:'這不是 LSA-711 的紀錄檔。原本的紀錄沒有動到。', empty:'檔案裡沒有計時器的紀錄。原本的紀錄沒有動到。', big:'檔案太大了，不像是紀錄檔。原本的紀錄沒有動到。', full:'這台裝置存不下。原本的紀錄沒有動到。' }, noteE:'大陸輪廓是簡化示意；衛星軌道是示意，可以用「軌道快轉」調速度，不是真實衛星。',
     noteL:'LSA-711 星球的地表是程式產生的示意圖；白羽、金羽兩顆恆星照亮它。', starA:'白羽 A 星', starB:'金羽 B 星', sun:'太陽',
     muH:'機上音樂', muPlay:'播放', muPause:'暫停', muPrev:'上一首', muNext:'下一首', muModeL:'播放方式', vol:'音量', muMode:{ seq:'順序播放', shuf:'隨機播放', one:'單曲循環' },
@@ -578,7 +579,7 @@ var TX = {
     logSave:'Download log file', logLoad:'Upload log file', askNo:'Keep them',
     clearAsk:'Really clear them? You flew every one of these minutes yourself, and once they are gone, even I can’t bring them back.', clearWhat:'This clears your log (entries: {n}), the 7-day rhythm and all flight totals. It can’t be undone.', clearYes:'Clear and restart', cleared:'Cleared. Your next flight is number one again.',
     loadAsk:'Switch to the log in this file? It replaces what is on this device now, and the old one can’t be brought back.', loadWhat:'Log entries in the file: {n}{d}.', loadDay:' (saved {d})', loadYes:'Use this file',
-    fileName:'LSA-711_Orbit_Timer', fileNote:'Feel free to edit the numbers. If it breaks, just upload the original again. — Ginni', saved:'Log file downloaded. It includes your task names, so think before you share it.', none:'Nothing to download yet.', loaded:'Log restored. Welcome back to your seat.', skipped:'Skipped {n} item(s) in the wrong format.',
+    fileName:'LSA-711_Orbit_Timer', saved:'Log file downloaded. It includes your task names, so think before you share it.', none:'Nothing to download yet.', loaded:'Log restored. Welcome back to your seat.', skipped:'Skipped {n} item(s) in the wrong format.',
     badFile:{ json:'I can’t read this file. A comma or a quote may be missing. Your log is unchanged.', other:'This isn’t an LSA-711 record file. Your log is unchanged.', empty:'There is no timer log in this file. Your log is unchanged.', big:'This file is too big to be a log. Your log is unchanged.', full:'This device is out of space. Your log is unchanged.' }, noteE:'Continents are simplified sketches. The orbits are illustrative (set their pace with Orbit speed); these are not real satellites.',
     noteL:'Planet LSA-711’s surface is a generated sketch, lit by its two stars, Whitewing and Goldwing.', starA:'Whitewing A', starB:'Goldwing B', sun:'Sun',
     muH:'In-flight audio', muPlay:'Play', muPause:'Pause', muPrev:'Previous', muNext:'Next', muModeL:'Play order', vol:'Volume', muMode:{ seq:'In order', shuf:'Shuffle', one:'Repeat one' },
@@ -1163,7 +1164,7 @@ $('clear').onclick = function () {
 // 子琦再確認一次、紀錄檔下載和上傳（2026-12-26 Robert）：和網站共用 js/ask.js、js/backup.js，建站時嵌進這一頁
 function ask(from, o, go) { o.face = AV.ginni; o.who = S.lang === 'zh' ? '座艙長 永瀨子琦 · Ginni' : 'Ginni · Cabin manager'; o.no = T().askNo; LSA_ASK(from, o, go); }
 var FK = [LK, WK, SK];
-$('logsave').onclick = function () { $('logmsg').textContent = LOG.length || ST.linerMs || ST.defMs || ST.toLsa || ST.toEarth ? (LSA_BACKUP.save(FK, T().fileName, T().fileNote), T().saved) : T().none; };
+$('logsave').onclick = function () { $('logmsg').textContent = LOG.length || ST.linerMs || ST.defMs || ST.toLsa || ST.toEarth ? (LSA_BACKUP.save(FK, T().fileName), T().saved) : T().none; };
 $('logload').onclick = function () { $('logpick').click(); };
 $('logpick').onchange = function () {
   var f = this.files && this.files[0]; this.value = ''; if (!f) return;

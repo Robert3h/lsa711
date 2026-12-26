@@ -40,6 +40,7 @@
       .map(function (s) {
         s.on = s.have >= s.need || had.indexOf(s.k) >= 0;      // 蓋過的章不會收回（航線之後可能加新文章）
         if (s.k === 'all' && end) { s.on = true; s.d = end.d; }
+        if (s.on && !s.d) s.d = '';                            // 航線之後加了文章，蓋過的章會算不出日期：留白，下載的圖才不會印出 undefined
         return s;
       });
   }
@@ -252,7 +253,7 @@
         if (s.on) got++;
         a.classList.toggle('is-on', show);
         a.querySelector('.ps-d').textContent = show ? s.d : s.on ? '' : s.need > 1 ? s.have + '／' + s.need : a.dataset.how;
-        a.setAttribute('aria-label', s.n + (s.on ? '：已蓋章，' + s.d : s.need > 1 ? '：讀了 ' + s.have + '／' + s.need + ' 篇' : '：' + a.dataset.how));
+        a.setAttribute('aria-label', s.n + (s.on ? '：已蓋章' + (s.d ? '，' + s.d : '') : s.need > 1 ? '：讀了 ' + s.have + '／' + s.need + ' 篇' : '：' + a.dataset.how));
         if (show && !pressed[s.k]) { pressed[s.k] = 1; a.style.animationDelay = (0.35 + wait++ * 0.32).toFixed(2) + 's'; a.classList.add('ps-press'); if (seen.indexOf(s.k) < 0) seen.push(s.k); }
         else if (!show) a.classList.remove('ps-press');
       });

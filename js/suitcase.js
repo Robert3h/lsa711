@@ -7,14 +7,14 @@
   var stage = box.querySelector('.cs-stage'), demo = +(location.search.match(/[?&]demo=([12])/) || [])[1] || 0;
   function load(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
   function got() {
-    if (demo === 1) return { n: 82, total: 82, stamps: 11, all: 11, k: { passport: 1, ticket: 1, map: 1, start: 1, ai: 1, people: 1, mind: 1, world: 1, egg: 1, a: 1, b: 1, crew: 1, lab: 1, avionics: 1, manual: 1 }, ticket: { t: 'W', zh: '白羽艙', seat: 'W-01A', date: '2026-12-24' }, frags: 3, full: true };
-    if (demo === 2) return { n: 23, total: 82, stamps: 6, all: 11, k: { passport: 1, ticket: 1, map: 1, start: 1, ai: 1, a: 1, crew: 1, lab: 1, avionics: 1 }, ticket: { t: 'S+', zh: '銀羽豪華艙', seat: 'S+-D4-12', date: '2026-12-24' }, frags: 1 };
+    if (demo === 1) return { n: 82, total: 82, stamps: 11, all: 11, k: { ship: 1, passport: 1, ticket: 1, map: 1, start: 1, ai: 1, people: 1, mind: 1, world: 1, egg: 1, a: 1, b: 1, crew: 1, lab: 1, avionics: 1, manual: 1 }, ticket: { t: 'W', zh: '白羽艙', seat: 'W-01A', date: '2026-12-24' }, frags: 3, full: true };
+    if (demo === 2) return { n: 23, total: 82, stamps: 6, all: 11, k: { ship: 1, passport: 1, ticket: 1, map: 1, start: 1, ai: 1, a: 1, crew: 1, lab: 1, avionics: 1 }, ticket: { t: 'S+', zh: '銀羽豪華艙', seat: 'S+-D4-12', date: '2026-12-24' }, frags: 1 };
     var me = window.LSA_ME ? LSA_ME() : { n: 0, total: 0, stamps: [], done: null }, k = {}, on = me.stamps.filter(function (s) { return s.on; }), t = load('lsa-ticket', null), f = [].concat(load('lsa-fragments', [])).length;
     on.forEach(function (s) { k[s.k] = 1; });                       // 四間艙房和五條航線：和護照的章同一套條件
     if (on.length) k.passport = 1; if (me.n) k.map = 1; if (t && t.zh) k.ticket = 1; if (f >= 3) k.egg = 1;
     // 航電艙：軌道計時器的任務紀錄裡有一次倒數完成（kind: 'cd'）。計時器的紀錄讀者可以清掉，所以看到就另外記一筆，貼紙不會掉
     if ([].concat(load('lsa711-orbit-log', [])).some(function (x) { return x && x.kind === 'cd'; })) try { localStorage.setItem('lsa-focus', '1'); } catch (e) {}
-    if (load('lsa-focus', 0)) k.avionics = 1; if (load('lsa-manual', 0)) k.manual = 1;       // 手冊：翻過一頁就算（js/flip.js）
+    if (load('lsa-focus', 0)) k.avionics = 1; if (load('lsa-manual', 0)) k.manual = 1; if (load('lsa-ship', 0)) k.ship = 1;       // 手冊：翻過一頁就算（js/flip.js）；星羽號：逛過艙位配置圖（js/site.js）
     return { n: me.n, total: me.total, stamps: on.length, all: me.stamps.length, k: k, ticket: t, frags: f, full: !!me.done };
   }
   function draw() {
@@ -62,8 +62,8 @@
   var up = box.querySelector('.cs-load'), pick = box.querySelector('.cs-file input'), tell = function (t) { say.textContent = t; say.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' }); };
   var OOPS = { json: '這個檔案我讀不懂，可能是少了一個逗號或引號。你原本的紀錄沒有動到。', other: '這不是 LSA-711 的紀錄檔。你原本的紀錄沒有動到。', empty: '這個檔案裡沒有我認得的紀錄。你原本的紀錄沒有動到。', big: '這個檔案太大了，不像是紀錄檔。你原本的紀錄沒有動到。' };
   box.querySelector('.cs-save').addEventListener('click', function () {
-    var n = LSA_BACKUP.save(LSA_BACKUP.keys, 'LSA-711_我的紀錄', '想改數字就改吧，改壞了再上傳原本那份就好。— 子琦');
-    tell(n ? '紀錄檔下載好了，想偷改數字的話，我會假裝沒看到。裡面可能有你的名字和照片，傳給別人之前先想一下。' : '行李箱還是空的，沒有東西可以打包。先去走走吧。');
+    var n = LSA_BACKUP.save(LSA_BACKUP.keys, 'LSA-711_我的紀錄');
+    tell(n ? '紀錄檔下載好了。裡面可能有你的名字和照片，傳給別人之前先想一下。' : '行李箱還是空的，沒有東西可以打包。先去走走吧。');
   });
   up.addEventListener('click', function () { pick.click(); });
   pick.addEventListener('change', function () {

@@ -177,7 +177,7 @@
     put(g, '持照人 Name', X, 264, 21, mute);
     while (size > 26) { g.font = font(size, 1); if (g.measureText(name).width <= 580) break; size -= 2; }
     put(g, name, X, 320, size, F, { bold: 1 });
-    var first = got.map(function (s) { return s.d; }).sort()[0] || today();
+    var first = got.map(function (s) { return s.d; }).filter(Boolean).sort()[0] || today();
     [['星球籍 Planetary citizenship', 'LSA-711 ✦'], ['出生地 Place of birth', '地球'], ['第一次入境 First entry', first], ['已蓋的章 Stamps', got.length + '／' + list.length]].forEach(function (f, i) {
       var fx = X + (i % 2) * 320, fy = 392 + Math.floor(i / 2) * 108; put(g, f[0], fx, fy, 21, mute); put(g, f[1], fx, fy + 42, 32, ink, { bold: 1 });
     });

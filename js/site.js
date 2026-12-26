@@ -185,6 +185,9 @@
     });
   });
 
+  // 逛過艙位配置圖（中英文都算）：行李箱多一張星羽號貼紙（js/suitcase.js，2026-12-26 Robert：「行李箱正面是不是應該有一個星羽號側面樣子的貼紙」）
+  if (document.querySelector('.dp-terminal')) try { localStorage.setItem('lsa-ship', '1'); } catch (e) {}
+
   // ---------- 2c. 浮動「全部文章」按鈕：捲過文章標題才出現 ----------
   // 沒有 JS 時按鈕一直顯示，功能不會消失
   var fnav = document.querySelector('.float-nav');
