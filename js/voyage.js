@@ -1256,7 +1256,8 @@
     // 目的地 TO＝第一則接到的訊號的原稿編號（LSA_013、A46…）；一則都沒接到，就是這班船本來的終點 LSA-711
     var T = { t: t, n: n, to: first && first.c ? first.c : 'LSA-711', seat: seatOf(t), date: today(), name: '', card: pickCard(t) };
     // 護照的「 創作實驗室 」章（js/reading.js，用 first 第一次飛完的日期）和行李箱的登機證貼紙（js/suitcase.js）：留接到最多訊號的那一張，一樣多就留最新的
-    try { var old = JSON.parse(localStorage.getItem('lsa-ticket') || 'null'); if (!old || !(old.n > n)) localStorage.setItem('lsa-ticket', JSON.stringify({ t: t, zh: CLS[t].zh, n: n, seat: T.seat, date: T.date, first: old && (old.first || old.date) || T.date })); } catch (e) {}
+    var firstFly = false;
+    try { var old = JSON.parse(localStorage.getItem('lsa-ticket') || 'null'); firstFly = !old; if (!old || !(old.n > n)) localStorage.setItem('lsa-ticket', JSON.stringify({ t: t, zh: CLS[t].zh, n: n, seat: T.seat, date: T.date, first: old && (old.first || old.date) || T.date })); } catch (e) {}
     // 第一次飛完就解鎖戰艦模式（記在這台裝置）；解鎖那一次由雙宇宣布，之後抵達畫面和起飛畫面都有入口
     var unlockNow = !battleOpen();
     try { localStorage.setItem(BATTLE_KEY, '1'); } catch (e) {}
@@ -1287,6 +1288,8 @@
         '<br><a href="../../cybertron/index.html#album-01">看設定集相簿 →</a>') + '</p>' +
       '<div class="actions"><button type="button" class="btn primary voy-again">再飛一次</button>' +
       (unlockNow && !s.battle ? '' : battleBtn) +
+      // 飛完會多一枚章和一張貼紙（2026-12-26）：第一次帶去看章，之後帶去行李箱
+      (firstFly ? '<a class="btn" href="../../../about/index.html#stamps">護照多了一枚章 →</a>' : '<a class="btn" href="../../suitcase/index.html">我的行李箱 →</a>') +
       '<a class="btn" href="../../archive/index.html">看全部傳訊</a></div>';
     result.hidden = false;
     bindTicket(T);

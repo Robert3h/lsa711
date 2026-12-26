@@ -175,7 +175,7 @@
       var head = el('div', 'game-card');
       head.appendChild(el('p', 'log', '已收到 ' + n + ' / ' + data.fragments.length + ' 段傳訊'));
       head.appendChild(el('h2', 'game-ask', n === data.fragments.length ? '完整對話已解鎖：' + data.title : '收集中：' + data.title));
-      head.appendChild(el('p', 'sub', '每篇文章的簽名附近，藏著一顆 🥚。點它就會收到一段傳訊。'));
+      head.appendChild(el('p', 'sub', '三篇文章的簽名附近，各藏著一顆 🥚。點它就會收到一段傳訊。'));
       root.appendChild(head);
       var log = el('div', 'dialogue');
       if (data.scene) log.appendChild(el('p', 'turn-scene', n ? data.scene : '（場景尚未解鎖）'));
@@ -196,6 +196,10 @@
       });
       if (n === data.fragments.length) log.appendChild(el('p', 'log', '（つづく）待續'));
       root.appendChild(log);
+      if (n === data.fragments.length) {                      // 三段都收到：行李箱會多一張貼紙，告訴讀者去哪裡看（2026-12-26）
+        var got3 = el('p', 'actions'), box = el('a', 'btn', '行李箱多了一張貼紙 →');
+        box.href = '../../suitcase/index.html'; got3.appendChild(box); root.appendChild(got3);
+      }
       if (n) {
         var row = el('div', 'actions');
         var wipe = btn('清除收集紀錄，重新開始', '', function () {
