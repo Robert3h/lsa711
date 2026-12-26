@@ -21,7 +21,7 @@
 <meta property="og:locale" content="zh_TW">
 <meta name="twitter:card" content="summary_large_image">
 <script>/* js：有 JS 才先收起翻頁書後面的頁（style.css）；接著在畫面出現前套用讀者上次選的主題，避免閃一下 */document.documentElement.classList.add('js');try{var t=localStorage.getItem('theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
-<link rel="stylesheet" href="../../../css/style.css?v=45ab4e87">
+<link rel="stylesheet" href="../../../css/style.css?v=0ac263a3">
 </head>
 <body>
 <a class="skip" href="#main">跳到主要內容</a>
@@ -79,19 +79,19 @@
   <ol class="pipeline">
     <li><button class="station" type="button" data-k="src" aria-expanded="false" aria-controls="fd-src">
       <span class="log">STEP 0</span><strong>多元資料來源</strong><span class="desc">內部系統、公開資料、同業交換、各單位提供的檔案</span>
-      <span class="time text">格式與公司名稱各不相同</span><span class="more">看說明</span></button></li>
+      <span class="time text">格式與公司名稱各不相同</span><span class="more" aria-hidden="true"></span></button></li>
     <li><button class="station" type="button" data-k="write" aria-expanded="false" aria-controls="fd-write">
       <span class="log">STEP 1</span><strong>寫入模組</strong><span class="desc">統一名稱、檢查、存進單一資料庫</span>
-      <span class="time">⏱ 40 分鐘</span><span class="more">看說明</span></button></li>
+      <span class="time">⏱ 40 分鐘</span><span class="more" aria-hidden="true"></span></button></li>
     <li><button class="station" type="button" data-k="calc" aria-expanded="false" aria-controls="fd-calc">
       <span class="log">STEP 2</span><strong>計算模組</strong><span class="desc">公式即時算出市佔、排名、變化率；可指定年月與比較口徑</span>
-      <span class="time">⏱ 0 分鐘（即時）</span><span class="more">看說明</span></button></li>
+      <span class="time">⏱ 0 分鐘（即時）</span><span class="more" aria-hidden="true"></span></button></li>
     <li><button class="station" type="button" data-k="report" aria-expanded="false" aria-controls="fd-report">
       <span class="log">STEP 3</span><strong>報表模組</strong><span class="desc">一鍵轉成可列印的純數值報表</span>
-      <span class="time">⏱ 8 分鐘</span><span class="more">看說明</span></button></li>
+      <span class="time">⏱ 8 分鐘</span><span class="more" aria-hidden="true"></span></button></li>
     <li><button class="station" type="button" data-k="cxo" aria-expanded="false" aria-controls="fd-cxo">
       <span class="log">OUTPUT</span><strong>高階主管報告</strong><span class="desc">每月同業比較 PDF、會議簡報素材，支援臨時查詢</span>
-      <span class="time long">臨時需求 30 → 5 分鐘</span><span class="more">看說明</span></button></li>
+      <span class="time long">臨時需求 30 → 5 分鐘</span><span class="more" aria-hidden="true"></span></button></li>
   </ol>
   <div class="flow-detail" id="fd-src" data-k="src"><dl><dt>解決什麼</dt><dd>同一家公司在不同來源裡名稱不同，檔案格式也不一致，人工對照容易出錯。</dd><dt>怎麼做</dt><dd><ul><li>來源：公司內部系統、交易所與公會公開資料、同業交換資料、各業務單位每月提供的 Excel、API 資料</li><li>每月把本月來源檔集中到同一個資料夾，作為原始資料保存</li></ul></dd><dt>結果</dt><dd>原始檔全部保留，日後需要時可以回頭查證。</dd></dl></div><div class="flow-detail" id="fd-write" data-k="write"><dl><dt>解決什麼</dt><dd>資料不乾淨，後面算得再快也沒用。</dd><dt>怎麼做</dt><dd><ul><li>名稱標準化：用對照表把各種寫法統一成一個標準名稱，對不上的會直接標示出來</li><li>唯一鍵：以「年＋月＋公司」為一筆資料，防止重複寫入</li><li>自動檢查：缺漏、合計不符、公司數不足都會提示</li><li>寫入日誌：每一次寫入都有紀錄，可以追溯</li></ul></dd><dt>結果</dt><dd>一張乾淨、不重複、可追溯的資料庫。</dd></dl></div><div class="flow-detail" id="fd-calc" data-k="calc"><dl><dt>解決什麼</dt><dd>主管要看的角度很多：近 3 年、近 12 個月、今年累計和去年同期比、市佔、排名變化。</dd><dt>怎麼做</dt><dd><ul><li>用公式從資料庫即時計算各業務的數值、市佔率、排名與變化率</li><li>指定年月：選定要看的月份，所有期間比較跟著更新</li><li>變化率口徑：按鈕切換「數值變化率」（業務量本身成長多少）或「市佔率變化率」（相對同業是進步還是退步）</li><li>合併口徑開關：一鍵切換合併前、合併後兩種比較基礎；要合併哪些公司由對照清單決定，可隨時擴充</li></ul></dd><dt>結果</dt><dd>改條件不必重做，數字當下就更新。</dd></dl></div><div class="flow-detail" id="fd-report" data-k="report"><dl><dt>解決什麼</dt><dd>計算檔很重、會隨公式重算而變動，不適合直接寄送或存檔。</dd><dt>怎麼做</dt><dd><ul><li>一鍵把計算結果轉貼成純數值報表，約 45 張</li><li>表頭保留格式、表身只貼數值，合併前、後各產出一份</li><li>列印前的整理（收折、字體、隱藏工作表）也由按鈕完成</li></ul></dd><dt>結果</dt><dd>檔案輕、數字固定，可以直接列印成 PDF。</dd></dl></div><div class="flow-detail" id="fd-cxo" data-k="cxo"><dl><dt>解決什麼</dt><dd>高階主管每月需要一份可信、即時的同業比較。</dd><dt>怎麼做</dt><dd><ul><li>每月固定產出 65 項指標的同業比較報告</li><li>會議簡報：資料已經結構化，報表可以直接延伸成會議用的表格版面，貼進 PPT 後只需調整字型與外觀</li><li>各部門臨時要不同格式時，從同一個資料庫調整參數即可產出</li></ul></dd><dt>結果</dt><dd>例行報告每月 650 → 48 分鐘；臨時需求每次 30 → 5 分鐘；會議簡報每張表 10–30 分鐘以上 → 約 1 分鐘（作者預估）。</dd></dl></div>
 </figure>
@@ -128,7 +128,7 @@
     <p class="privacy">本站用 GoatCounter 計算匿名瀏覽人次：不使用 Cookie、不儲存 IP、不追蹤個人。「<svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20 C5 15.2 3 12 3.4 9.2 C3.9 5.9 8.2 4.8 12 8.6 C15.8 4.8 20.1 5.9 20.6 9.2 C21 12 19 15.2 12 20Z" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/></svg>有共鳴」的讚數存在 Robert 的 Google 試算表，所以有這個按鈕的頁面會向 Google 讀取讚數。你選的深淺色、背景音樂、按過的讚、撿到的傳訊碎片、讀過哪幾篇，還有護照和行李箱裡的章、貼紙、名字、照片，只記在你自己的瀏覽器裡。</p>
   </div>
 </footer>
-<script src="../../../js/site.js?v=c842523d"></script>
+<script src="../../../js/site.js?v=da25b65e"></script>
 <script src="../../../js/resonate.js?v=8cd5871a"></script>
 <!-- 瀏覽人次統計（GoatCounter，2026-10-22 起，代碼 lsa711）：不用 Cookie、不存 IP；後台 https://lsa711.goatcounter.com
      寫 https:// 而不是 //：在本機直接打開檔案時才不會去找本機路徑而報錯（本機預覽本來就不計數） -->

@@ -441,12 +441,16 @@ section > h2:not(.log)::before { content: "✦ "; color: var(--accent); }
 .layers summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .layers .log { font-size: 0.95rem; font-weight: 700; }
 .layer-sub { display: inline-block; margin-left: 12px; color: var(--muted); font-size: 0.92rem; }
-.layer-caret { position: relative; align-self: center; width: 34px; height: 34px; border: 1.5px solid var(--accent); border-radius: 50%; color: var(--accent); transition: background .15s ease, color .15s ease; }
-.layer-caret::before, .layer-caret::after { content: ""; position: absolute; top: 50%; left: 50%; width: 14px; height: 2px; margin: -1px 0 0 -7px; background: currentColor; transition: transform .15s ease; }
-.layer-caret::after { transform: rotate(90deg); }
-.layers details[open] .layer-caret::after { transform: none; }   /* 直的那一筆轉平，＋變－ */
-.layers summary:focus-visible .layer-caret { background: var(--accent); color: var(--bg); }
-@media (hover: hover) { .layers summary:hover .layer-caret { background: var(--accent); color: var(--bg); } }   /* 手機點完手指離開會殘留 hover，所以只給滑鼠 */
+/* 「可以展開」的記號，全站同一顆：橘色圓框＋，打開後變－（2026-12-26 Robert：常見問題、案例的加號改成五層框架這顆，「比較顯眼又美觀」）。
+   十字是兩條漸層畫的，直接放在 ::after 就好，不用改每一頁的 HTML；打開時直的那條縮掉 */
+.layer-caret, .station .more, .qa-card summary::after, .author-notes summary::after, .mx-card summary::after {
+  content: ""; width: 34px; height: 34px; border: 1.5px solid var(--accent); border-radius: 50%; color: var(--accent);
+  background: linear-gradient(currentColor, currentColor) center / 14px 2px no-repeat, linear-gradient(currentColor, currentColor) center / 2px 14px no-repeat;
+  transition: background-color .15s ease, background-size .15s ease, color .15s ease; }
+.layers details[open] .layer-caret, .station[aria-expanded="true"] .more, .qa-card[open] summary::after, .author-notes[open] summary::after, .mx-card[open] summary::after { background-size: 14px 2px, 2px 2px; }
+.layers summary:focus-visible .layer-caret, .station:focus-visible .more, .qa-card summary:focus-visible::after, .author-notes summary:focus-visible::after, .mx-card summary:focus-visible::after { background-color: var(--accent); color: var(--bg); }
+@media (hover: hover) { .layers summary:hover .layer-caret, .station:hover .more, .qa-card summary:hover::after, .author-notes summary:hover::after, .mx-card summary:hover::after { background-color: var(--accent); color: var(--bg); } }   /* 手機點完手指離開會殘留 hover，所以只給滑鼠 */
+.layer-caret { align-self: center; }
 .layer-more { margin: 0 0 16px 3.2rem; padding: 2px 0 2px 16px; border-left: 2px solid var(--data); max-width: 40em; }
 .layer-more p { margin: 0 0 8px; }
 .layer-more .log { display: inline-block; min-width: 4.2em; margin-right: 8px; font-size: 0.75rem; font-weight: 400; }
@@ -459,7 +463,7 @@ section > h2:not(.log)::before { content: "✦ "; color: var(--accent); }
   .layer-more { margin-left: 0; }
   .layer-more .log { display: block; margin-bottom: 2px; }
 }
-@media (prefers-reduced-motion: reduce) { .layer-caret, .layer-caret::before, .layer-caret::after { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .layer-caret, .station .more, .qa-card summary::after, .author-notes summary::after, .mx-card summary::after { transition: none; } }
 
 /* 作品集對照表表頭下的一行：直接講出這種做法對資料顆粒度的影響 */
 .compare .th-sub { display: block; margin-top: 2px; font-size: 0.85rem; font-weight: 400; color: var(--ink); }
@@ -776,10 +780,9 @@ html.slides-lock, html.slides-lock body { overflow: hidden; }
    標題是 h2（位置條才會列出這一段），但放在標題列裡要和一般段落標題一樣大會太搶，縮成粗體小標 */
 .author-notes { margin-top: 28px; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); }
 .author-notes summary { list-style: none; cursor: pointer; position: relative; min-height: 44px;
-  padding: 14px 44px 14px 16px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+  padding: 14px 60px 14px 16px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
 .author-notes summary::-webkit-details-marker { display: none; }
-.author-notes summary::after { content: "＋"; position: absolute; right: 16px; top: 13px; color: var(--accent); font-weight: 700; }
-.author-notes[open] summary::after { content: "－"; }
+.author-notes summary::after { position: absolute; right: 14px; top: 50%; margin-top: -17px; }
 .author-notes summary:hover .an-title { color: var(--accent); }
 .author-notes summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 12px; }
 .author-notes .an-title { font-size: 1.05rem; font-weight: 700; margin: 0; line-height: 1.5; }
@@ -1471,10 +1474,9 @@ button.btn.primary { background: var(--accent); }
 @media (min-width: 760px) { .qa-list { grid-template-columns: 1fr 1fr; } .qa-item:has(details[open]) { grid-column: 1 / -1; } }
 .qa-item[hidden] { display: none; }
 .qa-card { border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); height: 100%; }
-.qa-card summary { list-style: none; cursor: pointer; padding: 16px 44px 16px 16px; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; position: relative; min-height: 44px; }
+.qa-card summary { list-style: none; cursor: pointer; padding: 16px 60px 16px 16px; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; position: relative; min-height: 44px; }
 .qa-card summary::-webkit-details-marker { display: none; }
-.qa-card summary::after { content: "＋"; position: absolute; right: 16px; top: 16px; color: var(--accent); font-weight: 700; }
-.qa-card[open] summary::after { content: "－"; }
+.qa-card summary::after { position: absolute; right: 14px; top: 11px; }   /* 對齊第一行：滑過去會長出一句話預覽，放中間會跟著往下跑 */
 .qa-card summary:hover { background: color-mix(in srgb, var(--surface) 70%, var(--rule)); border-radius: 12px; }
 .qa-emoji { grid-row: span 2; font-size: 1.5rem; line-height: 1.2; }
 .qa-q { font-weight: 700; line-height: 1.5; }
@@ -1482,7 +1484,7 @@ button.btn.primary { background: var(--accent); }
 /* 有滑鼠的裝置：一句話預覽平常收起來，滑上去或鍵盤選到才浮出（像遊戲卡片）；手機沒有 hover，一律直接顯示 */
 @media (hover: hover) {
   .qa-card:not([open]) .qa-peek { max-height: 0; opacity: 0; overflow: hidden; transition: max-height .2s ease, opacity .2s ease; }
-  .qa-card:not([open]) summary:hover .qa-peek, .qa-card:not([open]) summary:focus-visible .qa-peek { max-height: 3em; opacity: 1; }
+  .qa-card:not([open]) summary:hover .qa-peek, .qa-card:not([open]) summary:focus-visible .qa-peek { max-height: 6em; opacity: 1; }
 }
 .qa-chat { padding: 4px 16px 18px; display: grid; gap: 12px; }
 .qa-who { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
@@ -1585,19 +1587,17 @@ button.btn.primary { background: var(--accent); }
 .prose .pipeline { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 14px; font-size: 1rem; line-height: 1.75; }
 .prose .pipeline > li { position: relative; margin: 0; }
 .station { width: 100%; height: 100%; text-align: left; font: inherit; color: var(--ink); cursor: pointer;
-  background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 14px 14px 12px; min-height: 44px;
+  background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 14px 14px 12px; min-height: 44px; position: relative;
   display: flex; flex-direction: column; justify-content: flex-start; }   /* 靠上對齊：五張高度不同時標題不會上下錯開 */
 .station:hover, .station:focus-visible { border-color: var(--accent); outline: none; }
 .station[aria-expanded="true"] { border-color: var(--accent); box-shadow: inset 0 -3px 0 var(--accent); }
-.station .log { display: block; }
+.station .log { display: block; padding-right: 40px; line-height: 26px; }
 .station strong { display: block; font-size: 1.02rem; margin: 2px 0 4px; }
 .station .desc { display: block; color: var(--muted); font-size: .88rem; line-height: 1.55; }
 .station .time { display: block; margin-top: 8px; font-family: var(--font-log); font-size: 1.05rem; font-weight: 600; color: var(--data); }
 .station .time.long { font-size: .9rem; }
 .station .time.text { color: var(--muted); font-family: var(--font-body); font-size: .88rem; font-weight: 400; }
-.station .more { display: block; margin-top: 6px; font-size: .8rem; color: var(--accent); }
-.station .more::after { content: " ↓"; }   /* 箭頭告訴讀者說明會出現在哪裡 */
-.station[aria-expanded="true"] .more { color: var(--muted); }
+.station .more { position: absolute; right: 10px; top: 10px; }
 .prose .pipeline > li:not(:last-child)::after { content: "↓"; position: absolute; left: 50%; bottom: -15px; transform: translateX(-50%);
   color: var(--muted); font-size: .9rem; line-height: 1; }
 @media (min-width: 900px) {
@@ -1850,10 +1850,9 @@ button.btn.primary { background: var(--accent); }
 .mx-list { list-style: none; margin: 20px 0 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 12px; align-items: start; }
 @media (min-width: 800px) { .mx-list { grid-template-columns: repeat(2, 1fr); gap: 14px 20px; } }
 .mx-card { border: 1px solid var(--rule); border-radius: 4px; background: var(--surface); transition: border-color .15s; }
-.mx-card summary { list-style: none; cursor: pointer; position: relative; min-height: 44px; padding: 14px 48px 14px 20px; }
+.mx-card summary { list-style: none; cursor: pointer; position: relative; min-height: 44px; padding: 14px 62px 14px 20px; }
 .mx-card summary::-webkit-details-marker { display: none; }
-.mx-card summary::after { content: "＋"; position: absolute; right: 18px; top: 50%; transform: translateY(-50%); color: var(--accent); font-weight: 700; }
-.mx-card[open] summary::after { content: "－"; }
+.mx-card summary::after { position: absolute; right: 14px; top: 50%; margin-top: -17px; }
 .mx-card:hover, .mx-card:has(summary:focus-visible) { border-color: var(--accent); }
 .mx-card summary:focus-visible { outline: none; }
 .mx-card summary:hover h3 { color: var(--accent); }
@@ -3001,8 +3000,15 @@ html:not(.js) .pp-welcome { display: none; }
 .cs-grid { display: grid; grid-template-columns: minmax(0, 580px) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 20px 56px; align-items: start; margin: 28px 0 40px; }
 .cs-title { margin: 20px 0 0; } .cs-stage { grid-column: 1; grid-row: 1 / 3; } .cs-title, .cs-side { grid-column: 2; }
 .cs-stage { position: relative; aspect-ratio: 1000 / 1300; filter: drop-shadow(0 22px 26px rgba(0, 0, 0, .34)); }
-.cs-stage[data-case="silver"] { --cs-hi: #f7f8f9; --cs-mid: #c9ced3; --cs-low: #a3a9b0; --cs-dark: #7b828a; --cs-edge: #6d747c; --cs-dash: #434a52; --cs-field: #b4bac1; --cs-s1: #fff; --cs-s2: #eef0f3; --cs-s3: #dde1e5; --cs-s4: #d0d5da; }
-.cs-stage[data-case="graphite"] { --cs-hi: #6b7077; --cs-mid: #3d4147; --cs-low: #2a2d32; --cs-dark: #17191c; --cs-edge: #101113; --cs-dash: #c3c8ce; --cs-field: #33363b; --cs-s1: #7b8188; --cs-s2: #676c73; --cs-s3: #575c62; --cs-s4: #4c5056; }
+.cs-stage[data-case="silver"], [data-c="silver"] { --cs-hi: #f7f8f9; --cs-mid: #c9ced3; --cs-low: #a3a9b0; --cs-dark: #7b828a; --cs-edge: #6d747c; --cs-dash: #434a52; --cs-field: #b4bac1; --cs-s1: #fff; --cs-s2: #eef0f3; --cs-s3: #dde1e5; --cs-s4: #d0d5da; }
+.cs-stage[data-case="graphite"], [data-c="graphite"] { --cs-hi: #6b7077; --cs-mid: #3d4147; --cs-low: #2a2d32; --cs-dark: #17191c; --cs-edge: #101113; --cs-dash: #c3c8ce; --cs-field: #33363b; --cs-s1: #7b8188; --cs-s2: #676c73; --cs-s3: #575c62; --cs-s4: #4c5056; }
+/* 貼滿之後才出現的五種顏色：橙羽橘、白羽雪（霧面，反光收掉）、金羽黃、星羽藍、綠羽翠。色相取自軌道計時器裡四羽姊妹和橙羽的代表色，壓成陽極處理的金屬色 */
+[data-case="orange"], [data-c="orange"] { --cs-hi: #ffd9c4; --cs-mid: #e08a68; --cs-low: #b4552f; --cs-dark: #7d351b; --cs-edge: #6e2e17; --cs-dash: #4a1d0d; --cs-field: #cf6b49; --cs-s1: #ffc9ae; --cs-s2: #f3a183; --cs-s3: #e78c6b; --cs-s4: #dc7d5b; }
+[data-case="snow"], [data-c="snow"] { --cs-hi: #ffffff; --cs-mid: #eef0f1; --cs-low: #d5d9dc; --cs-dark: #8f969c; --cs-edge: #a9afb5; --cs-dash: #5a6168; --cs-field: #e4e7e9; --cs-s1: #ffffff; --cs-s2: #fafbfb; --cs-s3: #f4f5f6; --cs-s4: #eff1f2; --cs-shine: .3; }
+[data-case="gold"], [data-c="gold"] { --cs-hi: #fff3cf; --cs-mid: #e8c878; --cs-low: #bf9540; --cs-dark: #80601f; --cs-edge: #755718; --cs-dash: #4d3a0e; --cs-field: #d9b256; --cs-s1: #fff0c2; --cs-s2: #f6dd9c; --cs-s3: #ebcc7f; --cs-s4: #e1bf6b; }
+[data-case="blue"], [data-c="blue"] { --cs-hi: #dbe8ff; --cs-mid: #7fa6e6; --cs-low: #4c73b8; --cs-dark: #27457d; --cs-edge: #213c6e; --cs-dash: #0f2247; --cs-field: #5c86cf; --cs-s1: #c4d9ff; --cs-s2: #9dbef4; --cs-s3: #85abea; --cs-s4: #769ee0; }
+[data-case="jade"], [data-c="jade"] { --cs-hi: #d6f5e3; --cs-mid: #72c299; --cs-low: #3f8f69; --cs-dark: #1f5a3f; --cs-edge: #1b5038; --cs-dash: #0b3322; --cs-field: #4fa57c; --cs-s1: #bfeed4; --cs-s2: #94d9b4; --cs-s3: #7bcaa0; --cs-s4: #69bb91; }
+.cs-gloss { opacity: var(--cs-shine, 1); }
 .cs-body { position: absolute; inset: 0; width: 100%; height: 100%; }
 .cs-defs { position: absolute; }
 .cs-turn, .cs-face { position: absolute; inset: 0; } .cs-face[hidden] { display: none; }
@@ -3031,14 +3037,17 @@ html:not(.js) .pp-welcome { display: none; }
 .tk-bg { fill: var(--tk-bg); stroke: var(--tk-line); stroke-width: 2; } .tk-line { stroke: var(--tk-line); } .tk-ink { fill: var(--tk-ink); }
 .stk.is-gold .pp-edge { stroke: #fbe7ae; stroke-width: 5; } .stk.is-gold .map-edge { stroke: #e6c578; stroke-width: 6; }
 .cs-num { margin: 22px 0 14px; } .cs-num b { font-family: var(--font-log); font-size: 3.2rem; line-height: 1; color: var(--data); } .cs-num span { font-size: 1.15rem; color: var(--muted); }
-.cs-pick { display: flex; gap: 10px; }
-.cs-pick button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; font: inherit; color: var(--ink); background: none; border: 1px solid var(--rule); border-radius: 22px; cursor: pointer; }
+.cs-pick { display: flex; flex-wrap: wrap; gap: 8px; } .cs-pick button[hidden] { display: none; }
+.cs-keep { margin: 14px 0 0; } .cs-keep .btn { min-height: 44px; cursor: pointer; } .cs-keep .btn[hidden] { display: none; }
+.cs-pick button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 11px; font: inherit; color: var(--ink); background: none; border: 1px solid var(--rule); border-radius: 22px; cursor: pointer; }
 .cs-pick button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 700; }
-.cs-pick i { width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--rule); background: linear-gradient(135deg, #fff, #a3a9b0); } .cs-pick [data-c="graphite"] i { background: linear-gradient(135deg, #7b8087, #17191c); }
+.cs-pick i { width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--rule); background: linear-gradient(135deg, var(--cs-hi), var(--cs-field)); }
 .cs-h { margin: 28px 0 8px; font-size: 1.1rem; }
 .cs-todo { margin: 0; padding: 0; list-style: none; line-height: 1.7; } .cs-todo li { padding: 6px 0; border-top: 1px solid var(--rule); } .cs-todo a { display: inline-block; padding: 2px 0; }
 .cs-note { margin: 22px 0 0; color: var(--muted); font-size: .9rem; line-height: 1.7; }
 @media (max-width: 1099px) { .cs-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; } .cs-stage, .cs-title, .cs-side { grid-column: 1; grid-row: auto; } .cs-stage { width: 100%; max-width: 580px; margin: 0 auto; } }
+/* 單欄時把顏色和下載移到箱子正下方：選了顏色，同一個畫面就看得到箱子變色（電腦版照舊在右邊） */
+@media (max-width: 1099px) { .cs-grid { row-gap: 0; } .cs-side { display: contents; } .cs-side > * { grid-column: 1; order: 2; } .cs-side > .cs-pick, .cs-side > .cs-keep { order: 1; justify-self: center; } .cs-pick { justify-content: center; margin-top: 40px; } .cs-side > .qa-crew { margin-top: 32px; } }
 /* 手機：行李箱撐滿整個螢幕寬，貼紙上的小字收起來（不到 12px） */
 @media (max-width: 640px) { .cs-grid { margin-top: 8px; } .cs-stage { width: auto; margin: 0 calc(-1 * var(--gutter)) 12px; } .stk .fine { display: none; } }
 @media (prefers-reduced-motion: reduce) { .stk.is-on { animation: none; } .stk { transition: none; } }

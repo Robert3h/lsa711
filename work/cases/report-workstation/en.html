@@ -21,7 +21,7 @@
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <script>/* js：有 JS 才先收起翻頁書後面的頁（style.css）；接著在畫面出現前套用讀者上次選的主題，避免閃一下 */document.documentElement.classList.add('js');try{var t=localStorage.getItem('theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
-<link rel="stylesheet" href="../../../css/style.css?v=45ab4e87">
+<link rel="stylesheet" href="../../../css/style.css?v=0ac263a3">
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -80,19 +80,19 @@
   <ol class="pipeline">
     <li><button class="station" type="button" data-k="src" aria-expanded="false" aria-controls="fd-src">
       <span class="log">STEP 0</span><strong>Multiple data sources</strong><span class="desc">Internal systems, public data, peer exchanges, files from business units</span>
-      <span class="time text">Formats and company names all differ</span><span class="more">See details</span></button></li>
+      <span class="time text">Formats and company names all differ</span><span class="more" aria-hidden="true"></span></button></li>
     <li><button class="station" type="button" data-k="write" aria-expanded="false" aria-controls="fd-write">
       <span class="log">STEP 1</span><strong>Load module</strong><span class="desc">Standardise names, validate, store in a single database</span>
-      <span class="time">⏱ 40 min</span><span class="more">See details</span></button></li>
+      <span class="time">⏱ 40 min</span><span class="more" aria-hidden="true"></span></button></li>
     <li><button class="station" type="button" data-k="calc" aria-expanded="false" aria-controls="fd-calc">
       <span class="log">STEP 2</span><strong>Calculation module</strong><span class="desc">Formulas calculate market share, rank and change on the fly; the month and comparison basis can be chosen</span>
-      <span class="time">⏱ 0 min (instant)</span><span class="more">See details</span></button></li>
+      <span class="time">⏱ 0 min (instant)</span><span class="more" aria-hidden="true"></span></button></li>
     <li><button class="station" type="button" data-k="report" aria-expanded="false" aria-controls="fd-report">
       <span class="log">STEP 3</span><strong>Report module</strong><span class="desc">One click turns it into a printable report of plain values</span>
-      <span class="time">⏱ 8 min</span><span class="more">See details</span></button></li>
+      <span class="time">⏱ 8 min</span><span class="more" aria-hidden="true"></span></button></li>
     <li><button class="station" type="button" data-k="cxo" aria-expanded="false" aria-controls="fd-cxo">
       <span class="log">OUTPUT</span><strong>Executive report</strong><span class="desc">Monthly peer-comparison PDF and meeting-slide material; supports ad-hoc requests</span>
-      <span class="time long">Ad-hoc requests 30 → 5 min</span><span class="more">See details</span></button></li>
+      <span class="time long">Ad-hoc requests 30 → 5 min</span><span class="more" aria-hidden="true"></span></button></li>
   </ol>
   <div class="flow-detail" id="fd-src" data-k="src"><dl><dt>Problem</dt><dd>The same company has different names in different sources, and file formats are inconsistent, so manual matching is error-prone.</dd><dt>How</dt><dd><ul><li>Sources: internal company systems, public data from the exchanges and industry associations, peer-exchange data, monthly Excel files from each business unit, API data</li><li>Each month, that month&#x27;s source files are gathered into one folder and kept as raw data</li></ul></dd><dt>Result</dt><dd>All raw files are kept, so anything can be verified later if needed.</dd></dl></div><div class="flow-detail" id="fd-write" data-k="write"><dl><dt>Problem</dt><dd>If the data is not clean, fast calculation downstream is worthless.</dd><dt>How</dt><dd><ul><li>Name standardisation: a mapping table turns every spelling into one standard name; anything that does not match is flagged immediately</li><li>Unique key: one record per &quot;year + month + company&quot;, preventing duplicate writes</li><li>Automatic checks: missing data, totals that do not reconcile, and too few companies all raise a warning</li><li>Write log: every load is recorded and traceable</li></ul></dd><dt>Result</dt><dd>A clean, duplicate-free, traceable database.</dd></dl></div><div class="flow-detail" id="fd-calc" data-k="calc"><dl><dt>Problem</dt><dd>Executives want many views: the last 3 years, the last 12 months, year-to-date versus the same period last year, market share, and changes in rank.</dd><dt>How</dt><dd><ul><li>Formulas calculate values, market share, rank and rates of change for each business line directly from the database</li><li>Choose the month: pick the month to view and every period comparison updates with it</li><li>Change basis: a button switches between &quot;change in value&quot; (how much the business itself grew) and &quot;change in market share&quot; (whether we gained or lost ground against peers)</li><li>Merger-basis switch: one click toggles between pre-merger and post-merger comparison bases; which companies are merged is set by a mapping list that can be extended at any time</li></ul></dd><dt>Result</dt><dd>Change a condition and the numbers update instantly, with no rework.</dd></dl></div><div class="flow-detail" id="fd-report" data-k="report"><dl><dt>Problem</dt><dd>The calculation file is heavy and shifts whenever formulas recalculate, so it is unfit for sending or archiving as is.</dd><dt>How</dt><dd><ul><li>One click pastes the results into about 45 report sheets as plain values</li><li>Headers keep their formatting while the body receives values only; one set is produced pre-merger and one post-merger</li><li>Pre-print tidying (grouping, fonts, hiding sheets) is also done by button</li></ul></dd><dt>Result</dt><dd>A light file with fixed numbers, ready to print to PDF.</dd></dl></div><div class="flow-detail" id="fd-cxo" data-k="cxo"><dl><dt>Problem</dt><dd>Senior executives need a reliable, timely peer comparison every month.</dd><dt>How</dt><dd><ul><li>A peer-comparison report on 65 indicators, produced every month</li><li>Meeting slides: because the data is already structured, the report extends directly into table layouts for meetings; once pasted into PowerPoint only fonts and styling need adjusting</li><li>When a department needs a different format at short notice, it is produced from the same database by adjusting parameters</li></ul></dd><dt>Result</dt><dd>Routine report 650 → 48 min per month; ad-hoc requests 30 → 5 min each; meeting slides 10–30+ min → about 1 min per table (author&#x27;s estimate).</dd></dl></div>
 </figure>
@@ -130,7 +130,7 @@
     <p class="privacy">This site counts anonymous visits with GoatCounter: no cookies, no stored IP addresses, no personal tracking. “<svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20 C5 15.2 3 12 3.4 9.2 C3.9 5.9 8.2 4.8 12 8.6 C15.8 4.8 20.1 5.9 20.6 9.2 C21 12 19 15.2 12 20Z" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/></svg>Resonates” counts are kept in Robert’s Google Sheet, so pages with that button fetch the count from Google. Your theme and music choice, the hearts you’ve given, the fragments you’ve collected, the articles you’ve read, and the stamps, stickers, name and photo in your passport and suitcase stay in your own browser.</p>
   </div>
 </footer>
-<script src="../../../js/site.js?v=c842523d"></script>
+<script src="../../../js/site.js?v=da25b65e"></script>
 <script src="../../../js/resonate.js?v=8cd5871a"></script>
 <!-- 瀏覽人次統計（GoatCounter，2026-10-22 起，代碼 lsa711）：不用 Cookie、不存 IP；後台 https://lsa711.goatcounter.com
      寫 https:// 而不是 //：在本機直接打開檔案時才不會去找本機路徑而報錯（本機預覽本來就不計數） -->

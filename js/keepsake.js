@@ -1,5 +1,5 @@
 // 紀念圖（2026-12-26 Robert：護照集滿章、星海圖亮起來，可以下載 PNG 紀念）：隨時能下載，集滿換燙金紀念版。
-// 由 js/reading.js、js/ending.js 呼叫 LSA_KEEP.map(…)、LSA_KEEP.stamps(…)。圖在讀者自己的裝置上畫，不送出任何資料。
+// 由 js/reading.js、js/ending.js 呼叫 LSA_KEEP.map(…)、LSA_KEEP.stamps(…)，js/suitcase.js 呼叫 LSA_KEEP.suitcase(…)。圖在讀者自己的裝置上畫，不送出任何資料。
 // 直式 4:5，1080×1350 畫兩倍大（2160×2700）。存檔方式和登機證（js/voyage.js）一樣：iPhone 走分享面板、其他直接下載。
 (function () {
   var W = 1080, H = 1350, Z = 2, SITE = 'robert3h.github.io/lsa711';
@@ -241,6 +241,42 @@
     buttons(false); return f;
   }
 
+  // ---------- 行李箱 ----------
+  // 箱子和貼紙是網頁上的 SVG。變成圖片之後讀不到 style.css，所以先把瀏覽器算好的顏色、字型抄到每個元素上；以後加新貼紙、新顏色，這裡都不用改
+  var LOOK = ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'opacity', 'stop-color', 'stop-opacity', 'font-family', 'font-size', 'font-weight'];
+  function copy(node) {
+    var c = node.cloneNode(true), to = c.querySelectorAll('*');
+    [].forEach.call(node.querySelectorAll('*'), function (x, i) { var s = getComputedStyle(x); LOOK.forEach(function (k) { var v = s.getPropertyValue(k); if (v) to[i].setAttribute(k, v); }); });
+    return c;
+  }
+  function photo(svg, w, h, defs) {
+    var c = copy(svg); if (defs) c.insertBefore(copy(defs), c.firstChild);
+    c.removeAttribute('class'); c.setAttribute('width', Math.round(w * Z)); c.setAttribute('height', Math.round(h * Z));
+    return picture('data:image/svg+xml,' + encodeURIComponent(new XMLSerializer().serializeToString(c)));
+  }
+  // o = { face: 現在看到的那一面, defs, color: 顏色名稱, id, n, all }
+  function drawCase(o) {
+    var a = sheet('#0f1113'), c = a[0], g = a[1], gold = o.n === o.all, F = gold ? foil(g) : COL.B, w = 792, h = w * 1.3, X = (W - w) / 2, Y = 208;
+    c.bg = '#0f1113';
+    var glow = g.createRadialGradient(W / 2, Y + h * .52, 80, W / 2, Y + h * .52, 660); glow.addColorStop(0, '#59626c'); glow.addColorStop(.62, '#2b3137'); glow.addColorStop(1, '#0f1113');   // 墨羽黑放在黑底上會看不見，背後打一盞燈
+    g.fillStyle = glow; g.fillRect(0, 0, W, H);
+    frame(g, gold ? F : '#3b4046', gold);
+    put(g, 'LSA-711 LUGGAGE', 80, 108, 24, gold ? F : COL.B, { log: 1 }); put(g, today(), W - 80, 108, 24, gold ? F : '#a2a6aa', { log: 1, align: 'right' });
+    put(g, '我的行李箱', 78, 182, 62, gold ? F : '#ececea', { bold: 1 }); if (gold) put(g, '紀念版', W - 80, 178, 32, F, { bold: 1, align: 'right' });
+    var stk = [].filter.call(o.face.querySelectorAll('.stk.is-on'), function (li) { return li.querySelector('svg'); }).map(function (li) {
+      var v = li.querySelector('svg'), b = v.viewBox.baseVal, sw = parseFloat(li.style.width) / 100 * w;
+      return { v: v, w: sw, h: sw * b.height / b.width, x: X + parseFloat(li.style.left) / 100 * w, y: Y + parseFloat(li.style.top) / 100 * h, r: parseFloat(li.style.getPropertyValue('--r')) || 0 };
+    });
+    return Promise.all([photo(o.face.querySelector('.cs-body'), w, h, o.defs)].concat(stk.map(function (s) { return photo(s.v, s.w, s.h); }))).then(function (ims) {
+      g.save(); g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 70; g.shadowOffsetY = 44; g.drawImage(ims[0], X, Y, w, h); g.restore();
+      stk.forEach(function (s, i) {
+        g.save(); g.translate(s.x + s.w / 2, s.y + s.h / 2); g.rotate(s.r * Math.PI / 180); g.shadowColor = 'rgba(0,0,0,.42)'; g.shadowBlur = 9; g.shadowOffsetY = 5; g.drawImage(ims[i + 1], -s.w / 2, -s.h / 2, s.w, s.h); g.restore();
+      });
+      foot(g, gold ? '#d9b56a' : '#a2a6aa', gold ? '#8d7440' : '#3b4046', o.color + ' · ' + o.n + '／' + o.all + ' 張貼紙');
+      return c;
+    });
+  }
+
   // ---------- 預覽和下載 ----------
   function open(what, file, draw, me) {
     if (document.querySelector('.keepsake')) return;
@@ -285,6 +321,7 @@
     });
   }
   window.LSA_KEEP = {
+    suitcase: function (o) { var gold = o.n === o.all; open(gold ? '行李箱紀念版' : '我的行李箱', 'LSA711_suitcase_' + o.id + '_' + o.n + 'of' + o.all + (gold ? '_GOLD' : '') + '_' + today() + '.png', function () { return drawCase(o); }); },
     map: function (o) { var n = o.stars.length; if (n) open(o.gold ? '星海全亮紀念版' : '我的星海圖', 'LSA711_starmap_' + n + 'of' + (o.gold ? n : o.total) + (o.gold ? '_GOLD' : '') + '_' + today() + '.png', function () { return drawMap(o); }); },
     stamps: function (list) { var n = list.filter(function (s) { return s.on; }).length; mine().then(function (me) { open(n === list.length ? '入境章紀念版' : '我的入境章', 'LSA711_stamps_' + n + 'of' + list.length + (n === list.length ? '_GOLD' : '') + '_' + today() + '.png', function (me) { return drawStamps(list, me); }, me); }); }
   };

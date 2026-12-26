@@ -542,7 +542,7 @@
   })();
 
   // ---------- 3c. 作品集的五站流程（2026-11-03，/work/cases/）----------
-  // 每一站是按鈕，點了看那一站的說明。電腦上（橫排）說明在整排下方，永遠開著一站；
+  // 每一站是按鈕，點了看那一站的說明。電腦上（橫排）說明在整排下方，一進來先開一站；
   // 手機上（直排）說明若在五站最後面，點第一站要滑過四張卡片才看得到，所以搬到被點的那站正下方，再點一次收起。
   // 沒有 JS 時五段說明全部照順序列出，內容一樣讀得到。
   Array.prototype.forEach.call(document.querySelectorAll('.flow'), function (fig) {
@@ -559,7 +559,7 @@
       else list.parentNode.insertBefore(d, list.nextSibling);
     }
     function show(k, btn) {
-      if (narrow.matches && k === cur) k = null;          // 手機：再點同一站＝收起
+      if (btn && k === cur) k = null;                     // 再點同一站＝收起（打開時記號是－，所以電腦上也要收得起來）
       var anchor = btn || btnOf(k);
       var before = anchor ? anchor.getBoundingClientRect().top : 0;
       cur = k;
@@ -567,8 +567,7 @@
       if (k) place(k);
       btns.forEach(function (b) {
         var on = b.getAttribute('data-k') === k;
-        b.setAttribute('aria-expanded', on ? 'true' : 'false');
-        b.querySelector('.more').textContent = on ? (EN ? 'Details below' : '說明在下方') : (EN ? 'See details' : '看說明');   // 已經打開的那站不再寫「看說明」
+        b.setAttribute('aria-expanded', on ? 'true' : 'false');   // 右上角的＋／－跟著變（style.css .station .more）
       });
       // 說明收起或搬走時，被點的卡片會往上跳；捲回原位，視線不會跟丟
       if (btn) window.scrollBy(0, btn.getBoundingClientRect().top - before);
