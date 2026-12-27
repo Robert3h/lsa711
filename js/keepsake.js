@@ -317,7 +317,7 @@
       }
       var a = el('a'), u = URL.createObjectURL(blob); a.href = u; a.download = file; box.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
-      msg.textContent = (ios ? '已存到「 檔案 」App 的「 下載項目 」。' : /Android/i.test(ua) ? '已下載，可以在相簿的「 下載 」（Download）資料夾找到。' : '已下載。') + hint;
+      msg.textContent = (ios ? '已開始下載，完成後在「 檔案 」App 的「 下載項目 」。' : /Android/i.test(ua) ? '已開始下載，完成後在相簿的「 下載 」（Download）資料夾。' : '已開始下載。') + hint;
     });
   }
   window.LSA_KEEP = {

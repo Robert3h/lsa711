@@ -1046,6 +1046,8 @@ button.btn.primary { background: var(--accent); }
 .album-target .album-cover { outline: 2px solid var(--accent); outline-offset: 3px; }
 /* 網站導覽（2026-11-12）：一本相簿兩種比例。手機上兩欄太窄、兩顆按鈕會擠，所以導覽獨佔一整列——它也是第一次來的人該先看的那本 */
 @media (max-width: 759px) { .album-tour { grid-column: 1 / -1; } }
+.album-tour .album-cover { aspect-ratio: 4 / 5; }   /* 導覽的封面完整顯示：直拿 4:5、橫拿 16:9。原本一律 4:3，標題會被切掉（2026-12-27 墨羽審查） */
+@media (orientation: landscape) { .album-tour .album-cover { aspect-ratio: 16 / 9; } }
 .album-vers { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
 .album-open.album-ver {
   display: inline-flex; align-items: center; gap: 6px; width: auto; min-height: 44px; padding: 8px 14px;
@@ -3000,14 +3002,14 @@ html:not(.js) .pp-welcome { display: none; }
 .cs-grid { display: grid; grid-template-columns: minmax(0, 580px) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 20px 56px; align-items: start; margin: 28px 0 40px; }
 .cs-title { margin: 20px 0 0; } .cs-stage { grid-column: 1; grid-row: 1 / 3; } .cs-title, .cs-side { grid-column: 2; }
 .cs-stage { position: relative; aspect-ratio: 1000 / 1300; filter: drop-shadow(0 22px 26px rgba(0, 0, 0, .34)); }
-.cs-stage[data-case="silver"], [data-c="silver"] { --cs-hi: #f7f8f9; --cs-mid: #c9ced3; --cs-low: #a3a9b0; --cs-dark: #7b828a; --cs-edge: #6d747c; --cs-dash: #434a52; --cs-field: #b4bac1; --cs-s1: #fff; --cs-s2: #eef0f3; --cs-s3: #dde1e5; --cs-s4: #d0d5da; }
-.cs-stage[data-case="graphite"], [data-c="graphite"] { --cs-hi: #6b7077; --cs-mid: #3d4147; --cs-low: #2a2d32; --cs-dark: #17191c; --cs-edge: #101113; --cs-dash: #c3c8ce; --cs-field: #33363b; --cs-s1: #7b8188; --cs-s2: #676c73; --cs-s3: #575c62; --cs-s4: #4c5056; }
-/* 貼滿之後才出現的五種顏色：橙羽橘、白羽雪（霧面，反光收掉）、金羽黃、星羽藍、綠羽翠。色相取自軌道計時器裡四羽姊妹和橙羽的代表色，壓成陽極處理的金屬色 */
-[data-case="orange"], [data-c="orange"] { --cs-hi: #ffd9c4; --cs-mid: #e08a68; --cs-low: #b4552f; --cs-dark: #7d351b; --cs-edge: #6e2e17; --cs-dash: #4a1d0d; --cs-field: #cf6b49; --cs-s1: #ffc9ae; --cs-s2: #f3a183; --cs-s3: #e78c6b; --cs-s4: #dc7d5b; }
-[data-case="snow"], [data-c="snow"] { --cs-hi: #ffffff; --cs-mid: #eef0f1; --cs-low: #d5d9dc; --cs-dark: #8f969c; --cs-edge: #a9afb5; --cs-dash: #5a6168; --cs-field: #e4e7e9; --cs-s1: #ffffff; --cs-s2: #fafbfb; --cs-s3: #f4f5f6; --cs-s4: #eff1f2; --cs-shine: .3; }
-[data-case="gold"], [data-c="gold"] { --cs-hi: #fff3cf; --cs-mid: #e8c878; --cs-low: #bf9540; --cs-dark: #80601f; --cs-edge: #755718; --cs-dash: #4d3a0e; --cs-field: #d9b256; --cs-s1: #fff0c2; --cs-s2: #f6dd9c; --cs-s3: #ebcc7f; --cs-s4: #e1bf6b; }
-[data-case="blue"], [data-c="blue"] { --cs-hi: #dbe8ff; --cs-mid: #7fa6e6; --cs-low: #4c73b8; --cs-dark: #27457d; --cs-edge: #213c6e; --cs-dash: #0f2247; --cs-field: #5c86cf; --cs-s1: #c4d9ff; --cs-s2: #9dbef4; --cs-s3: #85abea; --cs-s4: #769ee0; }
-[data-case="jade"], [data-c="jade"] { --cs-hi: #d6f5e3; --cs-mid: #72c299; --cs-low: #3f8f69; --cs-dark: #1f5a3f; --cs-edge: #1b5038; --cs-dash: #0b3322; --cs-field: #4fa57c; --cs-s1: #bfeed4; --cs-s2: #94d9b4; --cs-s3: #7bcaa0; --cs-s4: #69bb91; }
+.cs-stage[data-case="silver"], [data-c="silver"] { --cs-hi: #ecedee; --cs-mid: #c9cccf; --cs-low: #8d9296; --cs-dark: #60656b; --cs-edge: #595e64; --cs-dash: #3d444b; --cs-field: #b0b4b8; --cs-lit: #e7e8ea; --cs-cut: #909599; --cs-glow: #ffffff; --cs-shade: #1f252c; --cs-s1: #dfe1e3; --cs-s2: #d3d5d7; --cs-s3: #c7cacd; --cs-s4: #bdc0c3; }
+.cs-stage[data-case="graphite"], [data-c="graphite"] { --cs-hi: #85888d; --cs-mid: #5c5e63; --cs-low: #2f3134; --cs-dark: #1c1d20; --cs-edge: #16171a; --cs-dash: #b9bcc0; --cs-field: #434549; --cs-lit: #7b7e83; --cs-cut: #2e2f33; --cs-glow: #dfe4ea; --cs-shade: #08090b; --cs-s1: #727579; --cs-s2: #64666b; --cs-s3: #575a5e; --cs-s4: #4e5054; }
+/* 貼滿之後才出現的五種顏色：橙羽橘、白羽雪（霧面，反光收掉）、金羽黃、星羽藍、綠羽翠。色相取自軌道計時器裡四羽姊妹和橙羽的代表色，壓成陽極處理的金屬色。2026-12-27 全部改成消光、降低彩度，金羽黃改成香檳金（Robert：原本「有點偏活潑」）。--cs-glow 是亮部的光、--cs-shade 是暗部的影 */
+[data-case="orange"], [data-c="orange"] { --cs-hi: #e7bda5; --cs-mid: #ca9173; --cs-low: #985a3e; --cs-dark: #743d26; --cs-edge: #6d3722; --cs-dash: #3f1709; --cs-field: #b87453; --cs-lit: #e0b298; --cs-cut: #9b5c40; --cs-glow: #ffe2cf; --cs-shade: #471808; --cs-s1: #e3b69d; --cs-s2: #d7a48a; --cs-s3: #cd9477; --cs-s4: #c38667; }
+[data-case="snow"], [data-c="snow"] { --cs-hi: #fbfbfa; --cs-mid: #eeeeec; --cs-low: #c9c6c1; --cs-dark: #96918a; --cs-edge: #9c9892; --cs-dash: #5f584f; --cs-field: #dedcd8; --cs-lit: #fcfcfb; --cs-cut: #c4c1bc; --cs-glow: #ffffff; --cs-shade: #5b544b; --cs-s1: #fafaf9; --cs-s2: #f2f2f0; --cs-s3: #ebeae8; --cs-s4: #e5e3e0; }
+[data-case="gold"], [data-c="gold"] { --cs-hi: #f3e6ce; --cs-mid: #e0cbaa; --cs-low: #b69c76; --cs-dark: #907754; --cs-edge: #89704e; --cs-dash: #4f3a1c; --cs-field: #d2b78f; --cs-lit: #f0e1c7; --cs-cut: #b79d77; --cs-glow: #fff6e4; --cs-shade: #5c4526; --cs-s1: #edddc2; --cs-s2: #e6d3b4; --cs-s3: #dfc9a8; --cs-s4: #d9c19d; }
+[data-case="blue"], [data-c="blue"] { --cs-hi: #b5c4d7; --cs-mid: #8196ae; --cs-low: #4b617c; --cs-dark: #30445e; --cs-edge: #2b3f59; --cs-dash: #0e1d34; --cs-field: #627a95; --cs-lit: #a6b6cb; --cs-cut: #4c637d; --cs-glow: #e4eefc; --cs-shade: #0f203a; --cs-s1: #b0c0d3; --cs-s2: #9badc2; --cs-s3: #889cb3; --cs-s4: #778da5; }
+[data-case="jade"], [data-c="jade"] { --cs-hi: #c1d4c8; --cs-mid: #92aa9a; --cs-low: #5a7565; --cs-dark: #3a5445; --cs-edge: #344e40; --cs-dash: #11281c; --cs-field: #75907f; --cs-lit: #b3c8ba; --cs-cut: #5c7767; --cs-glow: #e8f7ed; --cs-shade: #122c1f; --cs-s1: #bacec1; --cs-s2: #a8bdaf; --cs-s3: #96ae9f; --cs-s4: #87a091; }
 .cs-gloss { opacity: var(--cs-shine, 1); }
 .cs-body { position: absolute; inset: 0; width: 100%; height: 100%; }
 .cs-defs { position: absolute; }

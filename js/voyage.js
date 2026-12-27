@@ -1143,9 +1143,9 @@
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
       var android = /Android/i.test(ua);
-      msg.textContent = (ios ? '已存到「檔案」App 的「下載項目」：' + file + '。想放進相簿，也可以長按上面的登機證。'
-        : android ? '已下載：' + file + '。可以在相簿的「下載」（Download）資料夾找到。'
-        : '已下載：' + file) + hint;
+      msg.textContent = (ios ? '已開始下載，完成後在「檔案」App 的「下載項目」：' + file + '。想放進相簿，也可以長按上面的登機證。'
+        : android ? '已開始下載：' + file + '。完成後在相簿的「下載」（Download）資料夾。'
+        : '已開始下載：' + file) + hint;
     });
     paint();
   }

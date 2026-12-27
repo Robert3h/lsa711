@@ -89,17 +89,27 @@
       }
     }
     var NEED = 8;
+    // 可能同時開著好幾個分頁（星海圖點星星就是開新分頁）：這一頁有新的進度才寫紀錄，不然回到舊分頁會蓋掉別頁的書籤（2026-12-27 墨羽審查）
+    var counted = !!reads()[here], told = false, at = -1, rest = null;       // told：這次來已經記過「讀完」；at：上次記書籤時的捲動位置；rest：紀錄在別頁被清掉時停在哪裡
     var check = function () {
-      var read = reads(), done = !!read[here];
+      var read = reads(), done = !!read[here], y = window.scrollY, box;
+      if (done && !counted) { counted = true; rest = null; lit(false); }        // 別頁按了復原，或在另一個分頁讀完同一篇
+      if (!done && counted) {                                               // 紀錄在別頁清掉了：這一頁也回到還沒讀，要真的再讀一次才算
+        box = art.querySelector('.lit'); if (box) box.remove();
+        counted = told = false; secs = 0; at = rest = window.scrollY; return;
+      }
+      if (rest !== null) { if (Math.abs(y - rest) < 200) { secs = 0; return; } rest = null; }
       if (secs >= NEED && sign.getBoundingClientRect().top < innerHeight) {
         if (!done) {
           var had = stamps().filter(function (s) { return s.on; }).map(function (s) { return s.k; });
           read[here] = today(); if (!save(READ, read)) return;
+          counted = true;
           lit(true, stamps().filter(function (s) { return s.on && had.indexOf(s.k) < 0; }));
         }
-        save(LAST, { s: here, t: title, done: 1 });
-      } else if (!done && secs >= NEED) {
+        if (!told) { told = true; save(LAST, { s: here, t: title, done: 1 }); }
+      } else if (!done && secs >= NEED && Math.abs(y - at) > 4) {
         var p = place();
+        at = y;
         if (p > 0.08 && p < 1) save(LAST, { s: here, t: title, p: Math.round(p * 1000) / 1000 });
       }
     };
