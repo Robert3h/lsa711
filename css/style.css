@@ -366,6 +366,7 @@ a.flag:hover { background: var(--surface); border-color: var(--rule); }
   .home .first-read { order: 2; }
   .home .news { order: 3; margin: 24px 0 0; }
   .home .motto { order: 4; }
+  .home .mt-end { order: 6; }     /* AI 翻譯說明永遠在整頁最後 */
   .home .resonate { order: 5; }   /* 手機版首頁會重排順序，有共鳴要跟著排在最後 */
   .gate-media { aspect-ratio: 16 / 8; }
 }
@@ -1599,6 +1600,7 @@ button.btn.primary { background: var(--accent); }
 /* Google 整頁翻譯版最上方的說明（只在 translate.goog 網址出現，見 site.js 第 4 段） */
 .mt-note { box-sizing: border-box; width: calc(100% - 32px); max-width: 1060px; margin: 12px auto 0; padding: 10px 16px; border-left: 3px solid var(--data); background: var(--surface); color: var(--muted); font-size: .9rem; }
 .mt-note a { color: var(--accent); }
+.mt-note.mt-end { width: 100%; max-width: none; margin: 40px 0 0; }   /* 放在 .wrap 裡面，左右已經有留白 */
 
 /* ---------- 工作系統：作品集案例（2026-11-03，/work/cases/） ----------
    內容照流程圖 v2.2。文字維持中文長文行寬；圖解（.wide）可以用滿整個版面，五站才排得成一排。

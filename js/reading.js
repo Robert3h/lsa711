@@ -131,9 +131,9 @@
       if (!last) return;
       var url = function (s) { return 'lsa/' + s + '/index.html'; }, map = 'lsa/archive/index.html#starmap';
       var say, go, n = count();
-      if (!last.done) { say = '歡迎回來。〈' + last.t + '〉你讀到一半，我幫你夾了書籤。'; go = link(url(last.s) + '?resume=1', 'btn', '接著讀 →'); }
-      else if (n && n >= TOTAL) { say = '歡迎回來。' + TOTAL + ' 顆星，你全部點亮了。這張星海圖，現在是你的。'; go = link(map, 'btn', '看你的星海圖 →'); }
-      else if (end) { say = '歡迎回來。你點亮整片星海之後，又有 ' + (TOTAL - n) + ' 顆新的星抵達。'; go = link(map, 'btn', '去看新的星 →'); }
+      if (!last.done) { say = _('歡迎回來。〈{t}〉你讀到一半，我幫你夾了書籤。', { t: _(last.t) }); go = link(url(last.s) + '?resume=1', 'btn', _('接著讀 →')); }
+      else if (n && n >= TOTAL) { say = _('歡迎回來。{n} 顆星，你全部點亮了。這張星海圖，現在是你的。', { n: TOTAL }); go = link(map, 'btn', _('看你的星海圖 →')); }
+      else if (end) { say = _('歡迎回來。你點亮整片星海之後，又有 {n} 顆新的星抵達。', { n: TOTAL - n }); go = link(map, 'btn', _('去看新的星 →')); }
       else {
         // 下一站：同一條推薦航線裡，上次那篇後面第一篇沒讀過的；這條飛完了就換下一條
         var from = D.routes.findIndex(function (r) { return r.s.indexOf(last.s) >= 0; }), next = null, i, r, list, k;
@@ -143,13 +143,12 @@
           if (list.length) next = { s: list[0], same: !i && from >= 0 };
         }
         // 只說下一站，不重複上次那篇的標題：標題都很長，手機上會把下面的登機證擠出第一屏
-        say = '歡迎回來。';
-        if (next) { say += (next.same ? '上次那條航線，下一站是' : '下一站推薦你') + '〈' + D.t[next.s] + '〉。'; go = link(url(next.s), 'btn', '前往下一站 →'); }
-        else { say += '推薦航線你都飛完了，剩下的星星，自己挑一顆吧。'; go = link(map, 'btn', '到星海圖挑一顆 →'); }
+        if (next) { say = next.same ? _('歡迎回來。上次那條航線，下一站是〈{t}〉。', { t: _(D.t[next.s]) }) : _('歡迎回來。下一站推薦你〈{t}〉。', { t: _(D.t[next.s]) }); go = link(url(next.s), 'btn', _('前往下一站 →')); }
+        else { say = _('歡迎回來。推薦航線你都飛完了，剩下的星星，自己挑一顆吧。'); go = link(map, 'btn', _('到星海圖挑一顆 →')); }
       }
       again.querySelector('.again-say').textContent = say;
       var row = again.querySelector('.again-go'); row.textContent = ''; row.appendChild(go);
-      if (n && n < TOTAL && go.getAttribute('href') !== map) row.appendChild(link(map, 'again-map', '✦ 你的星海圖：' + n + '／' + TOTAL));
+      if (n && n < TOTAL && go.getAttribute('href') !== map) row.appendChild(link(map, 'again-map', _('✦ 你的星海圖：{n}／{all}', { n: n, all: TOTAL })));
     };
     greet();
     window.addEventListener('pageshow', greet);                // 從文章按「上一頁」回來，瀏覽器可能直接拿舊畫面

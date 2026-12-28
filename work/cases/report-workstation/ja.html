@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ja" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>650分から48分へ：Excelの中にデータパイプラインを築く | 事例集 | Robert Huang | Robert Huang</title>
+<meta name="description" content="同業比較レポートの毎月の作成時間を、約650分から48分に短縮（−92%）。65の主要指標を扱い、3つのExcelモジュールを1本の自動処理につなげた事例。">
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../apple-touch-icon.png">
+<link rel="canonical" href="https://robert3h.github.io/lsa711/work/cases/report-workstation/ja.html">
+<link rel="alternate" hreflang="zh-Hant-TW" href="https://robert3h.github.io/lsa711/work/cases/report-workstation/">
+<link rel="alternate" hreflang="en" href="https://robert3h.github.io/lsa711/work/cases/report-workstation/en.html">
+<link rel="alternate" hreflang="ja" href="https://robert3h.github.io/lsa711/work/cases/report-workstation/ja.html">
+<link rel="alternate" hreflang="ko" href="https://robert3h.github.io/lsa711/work/cases/report-workstation/ko.html">
+<link rel="alternate" hreflang="x-default" href="https://robert3h.github.io/lsa711/work/cases/report-workstation/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Robert Huang 黃星翰 × LSA-711">
+<meta property="og:title" content="650分から48分へ：Excelの中にデータパイプラインを築く | 事例集 | Robert Huang | Robert Huang">
+<meta property="og:description" content="同業比較レポートの毎月の作成時間を、約650分から48分に短縮（−92%）。65の主要指標を扱い、3つのExcelモジュールを1本の自動処理につなげた事例。">
+<meta property="og:url" content="https://robert3h.github.io/lsa711/work/cases/report-workstation/ja.html">
+<meta property="og:image" content="https://robert3h.github.io/lsa711/assets/og/og-case-01.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="作品集 CASE 01：從 650 分鐘到 48 分鐘，製作時間長條圖">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<script>/* js：有 JS 才先收起翻頁書後面的頁（style.css）；接著在畫面出現前套用讀者上次選的主題，避免閃一下 */document.documentElement.classList.add('js');try{var t=localStorage.getItem('theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
+<link rel="stylesheet" href="../../../css/style.css?v=1dc4189d">
+</head>
+<body>
+<a class="skip" href="#main">本文へスキップ</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="site-name" href="../../../ja.html"><img class="site-mark mark-dark" src="../../../assets/star-mark.png" width="20" height="20" alt="" aria-hidden="true"><img class="site-mark mark-light" src="../../../assets/star-mark-light.png" width="20" height="20" alt="" aria-hidden="true">Robert Huang 黃星翰</a>
+    <nav class="site-nav" aria-label="メインメニュー">
+      <ul>
+        <li><a href="../../../work/ja.html" aria-current="page">仕事</a><span class="nav-sep" aria-hidden="true">｜</span></li>
+        <li><a href="../../../lsa/ja.html">創作<span class="nav-ext"> LSA-711</span></a><span class="nav-sep" aria-hidden="true">｜</span></li>
+        <li><a href="../../../about/ja.html">パスポート</a><span class="nav-sep" aria-hidden="true">｜</span></li>
+        <li class="nav-wide"><a href="../../../qa/ja.html">よくある質問</a></li>
+      </ul>
+    </nav>
+    <div class="lang-flags" role="group" aria-label="言語"><a class="flag" href="index.html" hreflang="zh-Hant-TW" lang="zh-Hant-TW" title="繁體中文"><img src="../../../assets/flags/flag-tw.svg" width="30" height="20" alt="繁體中文"></a><a class="flag" href="en.html" hreflang="en" lang="en" title="English"><img src="../../../assets/flags/flag-us.svg" width="30" height="20" alt="English"></a><span class="flag is-on" lang="ja" title="日本語" aria-current="true"><img src="../../../assets/flags/flag-jp.svg" width="30" height="20" alt="日本語"></span><a class="flag" href="ko.html" hreflang="ko" lang="ko" title="한국어"><img src="../../../assets/flags/flag-kr.svg" width="30" height="20" alt="한국어"></a></div><details class="lang-pick"><summary aria-label="言語：日本語"><img src="../../../assets/flags/flag-jp.svg" width="30" height="20" alt=""><span aria-hidden="true">▾</span></summary><div class="lang-flags"><a class="flag" href="index.html" hreflang="zh-Hant-TW" lang="zh-Hant-TW" title="繁體中文"><img src="../../../assets/flags/flag-tw.svg" width="30" height="20" alt="繁體中文"></a><a class="flag" href="en.html" hreflang="en" lang="en" title="English"><img src="../../../assets/flags/flag-us.svg" width="30" height="20" alt="English"></a><span class="flag is-on" lang="ja" title="日本語" aria-current="true"><img src="../../../assets/flags/flag-jp.svg" width="30" height="20" alt="日本語"></span><a class="flag" href="ko.html" hreflang="ko" lang="ko" title="한국어"><img src="../../../assets/flags/flag-kr.svg" width="30" height="20" alt="한국어"></a></div></details>
+    <button type="button" class="theme-toggle" aria-pressed="false">ライト表示</button>
+  </div>
+</header>
+<main id="main">
+
+<div class="wrap">
+<article class="case">
+  <header class="article-head">
+    <nav class="crumbs log" aria-label="現在のページ"><ol><li><a href="../../ja.html">仕事</a></li><li class="crumb-menu"><a href="../../ja.html#h-cases">事例集</a><button type="button" class="crumb-toggle" aria-expanded="false" aria-label="ほかの事例に切り替える">▾</button><ul class="crumb-list" hidden><li><a href="ja.html" aria-current="page"><span class="log">CASE 01</span> 650分から48分へ：Excelの中にデータパイプラインを築く</a></li><li><a href="../merger-restatement/ja.html"><span class="log">CASE 02</span> 買収で見誤る成長率：データはどの層で合算するべきか？</a></li></ul></li><li><span class="crumb-here" aria-current="page">事例 01</span></li></ol></nav>
+    <p class="log">CASE 01 · 事例集</p>
+    <h1>650分から48分へ：Excelの中にデータパイプラインを築く</h1>
+    <p class="result-line"><span>毎月の作業 <b>650</b>分 → <b>48</b>分</span><span class="hero"><b>−92%</b></span><span><b>65</b>の指標</span></p>
+  </header>
+  <div class="prose">
+<h2>3文で説明すると</h2>
+<ol class="steps">
+  <li><span class="node log">01</span>
+    <p class="io"><span>各データ源のファイル</span><span class="to">→</span><span>整ったデータベース</span></p>
+    <p><strong>まずデータを整える。</strong>同じ会社でも、データ源によって書き方が違います。システムが名称をそろえ、重複を止め、誰がいつ書き込んだかを1件ずつたどれるようにします。</p></li>
+  <li><span class="node log">02</span>
+    <p class="io"><span>データベース</span><span class="to">→</span><span>シェア・順位・変化率</span></p>
+    <p><strong>次に、数式が自動で計算する。</strong>シェア、順位、変化率をその場で計算します。月や変化率の基準、合算の基準を切り替えても、作り直す必要はありません。</p></li>
+  <li><span class="node log">03</span>
+    <p class="io"><span>計算結果</span><span class="to">→</span><span>PDFレポート・会議資料</span></p>
+    <p><strong>最後に、ワンクリックで出力する。</strong>数値だけに変換するので、再計算で変わることがありません。そのまま印刷して経営層に渡すことも、会議資料に貼ることもでき、手作業の貼り間違いはほぼゼロになりました。</p></li>
+</ol>
+<h2>課題：毎月どこかが間違うレポート</h2>
+<p>経営層は毎月、「自社は同業と比べて、各業務でどんな成績か」を示すレポートを必要としていました。対象は65の指標。それぞれについて、直近3年、直近12か月、年初来と前年同期の比較に加え、シェア、順位、その変化を見ます。</p>
+<p>データの出どころは5、6種類。社内システム、取引所や業界団体の公開資料、同業間の交換資料、各部門が毎月出すファイルです。形式はすべて異なり、同じ会社の名前さえ書き方が違いました。</p>
+<p>以前のやり方は、1項目ずつ切り貼りし、1ページずつ更新するもの。毎月丸一日かかり、しかもほぼ毎月どこかで貼り間違いが起きていました。</p>
+<h2>制約：データベースもITの順番もない</h2>
+<p>理想はデータウェアハウスとBIツールですが、当時使えたのはExcelだけでした。リソースを待つより、今ある道具の中で、データエンジニアリングの基本原則を形にすることを選びました。</p>
+<h2>設計：3つのモジュール、それぞれ役割は1つ</h2>
+<p>流れを3つの独立したファイルに分け、それぞれに役割を1つだけ持たせました。</p>
+<table class="compare is-steps"><thead><tr><th scope="col">モジュール</th><th scope="col">役割</th><th scope="col">対応するデータエンジニアリングの概念</th></tr></thead><tbody><tr><th scope="row">書き込み</th><td data-col="役割">名称の統一、チェック、1つのデータベースへの保存</td><td data-col="対応するデータエンジニアリングの概念">データの抽出と整形（ETLのE、T）、マスターデータ管理</td></tr><tr><th scope="row">計算</th><td data-col="役割">数式でシェア、順位、変化率をその場で計算。年月と比較の基準を指定できる</td><td data-col="対応するデータエンジニアリングの概念">セマンティック層／指標層</td></tr><tr><th scope="row">レポート</th><td data-col="役割">ワンクリックで固定値のレポートに変換</td><td data-col="対応するデータエンジニアリングの概念">公開層、データのスナップショット</td></tr></tbody></table>
+<p>こう分けた理由：</p>
+<ul><li><strong>書き込みは「きれいさ」だけを担う</strong>：計算はいっさいせず、重複がなく、たどれるデータにします。</li><li><strong>計算は「柔軟さ」だけを担う</strong>：数式が重く計算は遅いものの、月、変化率の基準（業務量そのものの変化か、シェアの変化か）、合算の基準を自由に切り替えられます。</li><li><strong>レポートは「安定」だけを担う</strong>：固定値だけなのでファイルが軽く、再計算で変わりません。送付と保存に向いています。</li></ul>
+<p>3つの層を分けたので、どこか1つに問題が起きても、ほかの2つには影響しません。</p>
+<figure class="flow wide" data-open="write">
+  <figcaption class="log">図解 · 5つの駅の流れ（駅を選ぶと説明が出ます）</figcaption>
+  <ol class="pipeline">
+    <li><button class="station" type="button" data-k="src" aria-expanded="false" aria-controls="fd-src">
+      <span class="log">STEP 0</span><strong>さまざまなデータ源</strong><span class="desc">社内システム、公開資料、同業間の交換、各部門のファイル</span>
+      <span class="time text">形式も会社名の書き方もばらばら</span><span class="more" aria-hidden="true"></span></button></li>
+    <li><button class="station" type="button" data-k="write" aria-expanded="false" aria-controls="fd-write">
+      <span class="log">STEP 1</span><strong>書き込みモジュール</strong><span class="desc">名称の統一、チェック、1つのデータベースへの保存</span>
+      <span class="time">⏱ 40分</span><span class="more" aria-hidden="true"></span></button></li>
+    <li><button class="station" type="button" data-k="calc" aria-expanded="false" aria-controls="fd-calc">
+      <span class="log">STEP 2</span><strong>計算モジュール</strong><span class="desc">数式でシェア、順位、変化率をその場で計算。年月と比較の基準を指定できる</span>
+      <span class="time">⏱ 0分（即時）</span><span class="more" aria-hidden="true"></span></button></li>
+    <li><button class="station" type="button" data-k="report" aria-expanded="false" aria-controls="fd-report">
+      <span class="log">STEP 3</span><strong>レポートモジュール</strong><span class="desc">ワンクリックで、印刷できる数値だけのレポートに</span>
+      <span class="time">⏱ 8分</span><span class="more" aria-hidden="true"></span></button></li>
+    <li><button class="station" type="button" data-k="cxo" aria-expanded="false" aria-controls="fd-cxo">
+      <span class="log">OUTPUT</span><strong>経営層向けレポート</strong><span class="desc">毎月の同業比較PDF、会議資料の素材。臨時の問い合わせにも対応</span>
+      <span class="time long">臨時の依頼 30 → 5分</span><span class="more" aria-hidden="true"></span></button></li>
+  </ol>
+  <div class="flow-detail" id="fd-src" data-k="src"><dl><dt>解決すること</dt><dd>同じ会社でもデータ源ごとに名称が違い、ファイル形式もそろっていないため、手作業の照合は間違いやすい。</dd><dt>やり方</dt><dd><ul><li>データ源：社内システム、取引所と業界団体の公開資料、同業間の交換資料、各部門が毎月出すExcel、APIデータ</li><li>毎月、その月の元ファイルを1つのフォルダーに集め、元データとして保存</li></ul></dd><dt>結果</dt><dd>元ファイルはすべて残し、あとから必要になれば確認できる。</dd></dl></div><div class="flow-detail" id="fd-write" data-k="write"><dl><dt>解決すること</dt><dd>データが整っていなければ、あとの計算がどれだけ速くても意味がない。</dd><dt>やり方</dt><dd><ul><li>名称の標準化：対照表でさまざまな書き方を1つの標準名にそろえ、一致しないものはそのまま表示する</li><li>一意のキー：「年＋月＋会社」を1件とし、重複書き込みを防ぐ</li><li>自動チェック：抜け、合計の不一致、会社数の不足を知らせる</li><li>書き込みログ：すべての書き込みを記録し、たどれるようにする</li></ul></dd><dt>結果</dt><dd>整っていて、重複がなく、たどれる1つのデータベース。</dd></dl></div><div class="flow-detail" id="fd-calc" data-k="calc"><dl><dt>解決すること</dt><dd>経営層が見たい角度は多い。直近3年、直近12か月、年初来と前年同期の比較、シェア、順位の変化。</dd><dt>やり方</dt><dd><ul><li>数式でデータベースから、各業務の数値、シェア、順位、変化率をその場で計算</li><li>年月の指定：見たい月を選ぶと、すべての期間比較が一緒に更新される</li><li>変化率の基準：ボタンで「数値の変化率」（業務量そのものがどれだけ伸びたか）と「シェアの変化率」（同業と比べて前進か後退か）を切り替え</li><li>合算基準のスイッチ：合併前と合併後の2つの比較基準をワンクリックで切り替え。どの会社を合算するかは対照リストで決め、いつでも追加できる</li></ul></dd><dt>結果</dt><dd>条件を変えても作り直しは不要。数字はその場で更新される。</dd></dl></div><div class="flow-detail" id="fd-report" data-k="report"><dl><dt>解決すること</dt><dd>計算ファイルは重く、数式の再計算で値が変わるため、そのまま送ったり保存したりするのには向かない。</dd><dt>やり方</dt><dd><ul><li>計算結果をワンクリックで数値だけのレポートに貼り付け、約45枚</li><li>見出しは書式を残し、本体は数値だけを貼り付け。合併前と合併後を1部ずつ作成</li><li>印刷前の整え（折りたたみ、フォント、シートの非表示）もボタンで完了</li></ul></dd><dt>結果</dt><dd>ファイルは軽く、数字は固定。そのままPDFに印刷できる。</dd></dl></div><div class="flow-detail" id="fd-cxo" data-k="cxo"><dl><dt>解決すること</dt><dd>経営層は毎月、信頼できて、タイミングのよい同業比較を必要としている。</dd><dt>やり方</dt><dd><ul><li>65の指標を扱う同業比較レポートを、毎月決まって提出</li><li>会議資料：データが構造化されているので、レポートを会議用の表のレイアウトに広げられる。PPTに貼ったあとはフォントと見た目を整えるだけ</li><li>各部門から急に別の形式を求められても、同じデータベースのパラメーターを変えるだけで作れる</li></ul></dd><dt>結果</dt><dd>定例レポートは毎月650 → 48分。臨時の依頼は1回30 → 5分。会議資料は表1つあたり10–30分以上 → 約1分（筆者の見積もり）。</dd></dl></div>
+</figure>
+<h2>4つの重要な決定</h2>
+<h3>1. まず「名前」、それから数字</h3>
+<p>同じ会社でも、データ源によって3、4通りの書き方があります。そこで対照表を作り、すべての書き方を1つの標準名に結びつけました。一致しない名前は書き込みの前に表示されるので、気づかないうちに新しい会社が1社増えることはありません。</p>
+<p>データの世界では、これを<strong>マスターデータ管理</strong>（Master Data Management）と呼びます。私の経験では、レポートの間違いの多くは計算違いではなく、「同じ会社だと思ったら違った」ことから起きます。</p>
+<h3>2. どのデータにも、唯一の身分を</h3>
+<p>データベースの各行は、「年＋月＋会社」を一意のキー（primary key）とします。重複した書き込みは止めるか上書きするので、同じ月の同じ会社に2つの数字が並ぶことはありません。書き込みのたびにログも残り、誰が、いつ、何を書いたかを確認できます。</p>
+<h3>3. レポートと計算を分ける</h3>
+<p>計算ファイルには大量の数式があり、開くだけで再計算が走り、リンクが切れれば数字が変わりかねません。そこで最後の一歩では、必ず結果を固定値に「凍結」してから渡します。受け取ったファイルは、1年後に開いても同じ数字のままです。</p>
+<h3>4. 1つのデータ、いくつもの出口</h3>
+<p>データが構造化されれば、出口はレポートだけではありません。毎月の報告書、各部門の臨時の問い合わせ、会議用の表は、すべて同じデータベースから作ります。会議用の表はレポートのレイアウトをそのまま使うので、PPTに貼ったあとはフォントと見た目を整えるだけです。</p>
+<p>データの世界では、これを<strong>信頼できる唯一の情報源</strong>（single source of truth）と呼びます。数字が生まれる場所は1つだけなので、報告書と会議資料が食い違うことはありません。</p>
+<h2>結果</h2>
+<ul><li>毎月の定例作業：約650分 → 48分（−92%）。</li><li>臨時の依頼：1回約30分 → 5分。各部門が求める形式は、同じデータベースのパラメーターを変えて出力できるためです。</li><li>会議資料：表1つあたり約10–30分以上 → 約1分（筆者の見積もり）。</li><li>貼り付けはプログラムが行うので、手作業の貼り間違いはほぼゼロに。</li><li>上司の確認時間も短くなりました。データはチェック済みなので、結論だけを見れば済みます。</li></ul>
+<h2>学んだこと</h2>
+<p>道具の限界は、考え方の限界ではありません。データの層分け、一意のキー、マスターデータ、スナップショット。これらの原則は、Excelの中でも同じように成り立ちます。SQLやBIツールに移っても構造はそのまま持っていけて、変わるのは作り方だけです。</p>
+  </div>
+  <p class="case-note">時間と割合は、筆者がまとめた効果計算表（2026-08版）によるものです。会議資料の時間は筆者の見積もりです。会社名、社内システム、ファイルの詳細、業務の数値は公開していません。</p>
+  <div class="resonate" data-endpoint="https://script.google.com/macros/s/AKfycbxPF7zOsSah8MmHhBUXHvIFPNYMO0_fBYdG4oM2G9egW3bruhN4yqBLVe8m13TqyZ1t/exec" data-slug="case-report-workstation" data-name="作品集｜案例 01 從 650 分鐘到 48 分鐘：在 Excel 裡蓋一座資料管線" data-lang="ja" hidden><button type="button" class="resonate-btn" aria-pressed="false"><svg class="hrt" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20 C5 15.2 3 12 3.4 9.2 C3.9 5.9 8.2 4.8 12 8.6 C15.8 4.8 20.1 5.9 20.6 9.2 C21 12 19 15.2 12 20Z"/></svg> 共感した</button><span class="resonate-count" aria-live="polite"></span></div>
+  <nav class="pager" aria-label="前と次の事例"><span></span><a class="pager-next" href="../merger-restatement/ja.html"><span class="log">次の事例 → →</span><span class="pager-title">買収で見誤る成長率：データはどの層で合算するべきか？</span></a></nav>
+  <p class="transmit-cta">データやレポートの話をしませんか？<a class="btn" href="https://www.linkedin.com/in/roberthuang1987" target="_blank" rel="noopener">LinkedInで連絡する</a></p>
+</article>
+  <p class="mt-note mt-end">この日本語版は、AI（Claude）が台湾の繁体字中国語から翻訳しました。正確でない部分があるかもしれません。 <a href="index.html" hreflang="zh-Hant-TW">原文を読む</a></p>
+</div>
+
+</main>
+<footer class="site-footer" id="site-footer">
+  <div class="wrap">
+    <p><svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 15.2 C1.5 17.6 1.6 19.4 4.6 19 C8 18.6 14 16 18.4 12.6 C22.6 9.4 23.2 6.8 19.6 7.4" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/><path d="M19 2.5 Q19 4.5 21 4.5 Q19 4.5 19 6.5 Q19 4.5 17 4.5 Q19 4.5 19 2.5Z" fill="var(--accent)"/></svg>惑星LSA-711より</p>
+    <p><a href="https://www.linkedin.com/in/roberthuang1987" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://lsa711.substack.com/" target="_blank" rel="noopener">Substack</a> · <a href="https://vocus.cc/user/robert-lsa" target="_blank" rel="noopener">Vocus</a> · <a href="mailto:lsa711.cybertron@gmail.com">Email</a> · <a href="../../../contact/ja.html"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9 A8 8 0 0 0 15 20 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 14.5 L13 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M15 5 A5 5 0 0 1 19 9 M15 1.8 A8 8 0 0 1 22.2 9" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/></svg>メッセージを送る</a> · <a href="../../../qa/ja.html"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5 h16 a1.5 1.5 0 0 1 1.5 1.5 v9 a1.5 1.5 0 0 1 -1.5 1.5 h-9 l-4.5 3.5 v-3.5 h-2.5 a1.5 1.5 0 0 1 -1.5 -1.5 v-9 a1.5 1.5 0 0 1 1.5 -1.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 9.6 a2 2 0 1 1 2.6 1.9 c-.6.2 -.6.6 -.6 1.2" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="14.6" r="1.1" fill="var(--accent)"/></svg>よくある質問</a> · <a href="../../../deck-plan/ja.html?at=work"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12 C2.5 8 6 6 10 6 H19 L22 12 L19 18 H10 C6 18 2.5 16 2.5 12Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 6 V18 M15 6 V18" stroke="currentColor" stroke-width="1.4"/><circle cx="12.5" cy="12" r="1.8" fill="var(--accent)"/></svg>船内マップ</a></p>
+    <p>© 2026 Robert Huang 黃星翰</p>
+    <p class="license">文章と図版の文字は <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ja" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a> で公開しています。出典を記載すれば自由に共有できますが、商用利用と改変はできません。写真とキャラクターの画像は無断で使用できません。使用する前にご連絡ください。ツールの利用条件は各ページの表示に従います。</p>
+    <p class="disclaimer">このサイトの内容と見解はすべて Robert 個人によるもので、過去または現在の勤務先の立場を示すものではありません。投資の助言でもありません。</p>
+    <p class="privacy">このサイトは GoatCounter で匿名のアクセス数だけを数えています。Cookie は使わず、IP アドレスも保存せず、個人を追跡しません。「<svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20 C5 15.2 3 12 3.4 9.2 C3.9 5.9 8.2 4.8 12 8.6 C15.8 4.8 20.1 5.9 20.6 9.2 C21 12 19 15.2 12 20Z" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/></svg>共感」の数は Robert の Google スプレッドシートに保存されるため、このボタンがあるページは Google から数を読み込みます。ライト・ダークの設定、押した「共感」、読んだ手紙や書きとめた言葉は、あなたのブラウザの中だけに残ります。</p>
+  </div>
+</footer>
+<script src="../../../js/site.js?v=fd64232f"></script>
+<script src="../../../js/resonate.js?v=90e3d6e1"></script>
+<!-- 瀏覽人次統計（GoatCounter，2026-10-22 起，代碼 lsa711）：不用 Cookie、不存 IP；後台 https://lsa711.goatcounter.com
+     寫 https:// 而不是 //：在本機直接打開檔案時才不會去找本機路徑而報錯（本機預覽本來就不計數） -->
+<!-- 同一頁有「…/cybertron」和「…/cybertron/index.html」兩種網址，GoatCounter 會拆成兩行算；統一去掉 index.html（2026-11-02） -->
+<script>window.goatcounter = {path: function(p) { return p.replace(/\/index\.html(?=$|\?)/, '') || '/'; }};</script>
+<script data-goatcounter="https://lsa711.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
