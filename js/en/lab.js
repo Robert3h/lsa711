@@ -152,7 +152,7 @@
         card.appendChild(el('p', 'sub', 'LSA doesn’t judge which side is better. It only lets you see where you tend to stand.'));
         var row = el('div', 'actions');
         row.appendChild(btn('Start over', 'primary', start));
-        row.appendChild(link('Read LSA_012, the article behind this easter egg (Chinese)', '../../lsa-012/index.html'));
+        row.appendChild(link('Read LSA_012, the article behind this easter egg (Chinese)', '../../lsa-012/en.html'));
         card.appendChild(row);
         log.appendChild(card);
         focusFirst(card);   // 最後一個選項按下後就消失了，焦點移到結果卡，鍵盤使用者不用從頁首重來（健檢 C4）

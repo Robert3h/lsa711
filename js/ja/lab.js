@@ -152,7 +152,7 @@
         card.appendChild(el('p', 'sub', 'LSA は、どちらがよいかを決めません。自分がいつもどちら側に立つのかを、見えるようにするだけです。'));
         var row = el('div', 'actions');
         row.appendChild(btn('最初からやり直す', 'primary', start));
-        row.appendChild(link('このおまけに対応する文章 LSA_012 を読む（中国語）', '../../lsa-012/index.html'));
+        row.appendChild(link('このおまけに対応する文章 LSA_012 を読む（中国語）', '../../lsa-012/ja.html'));
         card.appendChild(row);
         log.appendChild(card);
         focusFirst(card);   // 最後一個選項按下後就消失了，焦點移到結果卡，鍵盤使用者不用從頁首重來（健檢 C4）

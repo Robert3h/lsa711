@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>왜 AI는 전용 ASIC 칩에 어울리고, 인간은 범용 GPU에 가까울까? | Robert Huang</title>
+<meta name="description" content="2026-05-12 · 객실 B · 다섯 단계 뉴스레터 | 로버트 황의 창작 시스템 LSA-711">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="canonical" href="https://robert3h.github.io/lsa711/lsa/lsa-003/ko.html">
+<link rel="alternate" hreflang="zh-Hant-TW" href="https://robert3h.github.io/lsa711/lsa/lsa-003/">
+<link rel="alternate" hreflang="en" href="https://robert3h.github.io/lsa711/lsa/lsa-003/en.html">
+<link rel="alternate" hreflang="ja" href="https://robert3h.github.io/lsa711/lsa/lsa-003/ja.html">
+<link rel="alternate" hreflang="ko" href="https://robert3h.github.io/lsa711/lsa/lsa-003/ko.html">
+<link rel="alternate" hreflang="x-default" href="https://robert3h.github.io/lsa711/lsa/lsa-003/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Robert Huang 黃星翰 × LSA-711">
+<meta property="og:title" content="왜 AI는 전용 ASIC 칩에 어울리고, 인간은 범용 GPU에 가까울까? | Robert Huang">
+<meta property="og:description" content="2026-05-12 · 객실 B · 다섯 단계 뉴스레터 | 로버트 황의 창작 시스템 LSA-711">
+<meta property="og:url" content="https://robert3h.github.io/lsa711/lsa/lsa-003/ko.html">
+<meta property="og:image" content="https://robert3h.github.io/lsa711/assets/decks/lsa-003/01-fb314b91.jpg">
+<meta property="og:image:width" content="1920">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="슬라이드 1/10(이미지 속 글자는 중국어예요)">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<script>/* js：有 JS 才先收起翻頁書後面的頁（style.css）；接著在畫面出現前套用讀者上次選的主題，避免閃一下 */document.documentElement.classList.add('js');try{var t=localStorage.getItem('theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
+<link rel="stylesheet" href="../../css/style.css?v=f2d622cf">
+</head>
+<body>
+<script src="../../js/lang-ko.js?v=52887a6b"></script>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="site-name" href="../../ko.html"><img class="site-mark mark-dark" src="../../assets/star-mark.png" width="20" height="20" alt="" aria-hidden="true"><img class="site-mark mark-light" src="../../assets/star-mark-light.png" width="20" height="20" alt="" aria-hidden="true">Robert Huang 黃星翰</a>
+    <nav class="site-nav" aria-label="메인 메뉴">
+      <ul>
+        <li><a href="../../work/ko.html">업무</a><span class="nav-sep" aria-hidden="true">｜</span></li>
+        <li><a href="../../lsa/ko.html" aria-current="page">창작<span class="nav-ext"> LSA-711</span></a><span class="nav-sep" aria-hidden="true">｜</span></li>
+        <li><a href="../../about/ko.html">여권</a><span class="nav-sep" aria-hidden="true">｜</span></li>
+        <li class="nav-wide"><a href="../../qa/ko.html">자주 묻는 질문</a></li>
+      </ul>
+    </nav>
+    <div class="lang-flags" role="group" aria-label="언어"><a class="flag" href="index.html" hreflang="zh-Hant-TW" lang="zh-Hant-TW" title="繁體中文"><img src="../../assets/flags/flag-tw.svg" width="30" height="20" alt="繁體中文"></a><a class="flag" href="en.html" hreflang="en" lang="en" title="English"><img src="../../assets/flags/flag-us.svg" width="30" height="20" alt="English"></a><a class="flag" href="ja.html" hreflang="ja" lang="ja" title="日本語"><img src="../../assets/flags/flag-jp.svg" width="30" height="20" alt="日本語"></a><span class="flag is-on" lang="ko" title="한국어" aria-current="true"><img src="../../assets/flags/flag-kr.svg" width="30" height="20" alt="한국어"></span></div><details class="lang-pick"><summary aria-label="언어：한국어"><img src="../../assets/flags/flag-kr.svg" width="30" height="20" alt=""><span aria-hidden="true">▾</span></summary><div class="lang-flags"><a class="flag" href="index.html" hreflang="zh-Hant-TW" lang="zh-Hant-TW" title="繁體中文"><img src="../../assets/flags/flag-tw.svg" width="30" height="20" alt="繁體中文"></a><a class="flag" href="en.html" hreflang="en" lang="en" title="English"><img src="../../assets/flags/flag-us.svg" width="30" height="20" alt="English"></a><a class="flag" href="ja.html" hreflang="ja" lang="ja" title="日本語"><img src="../../assets/flags/flag-jp.svg" width="30" height="20" alt="日本語"></a><span class="flag is-on" lang="ko" title="한국어" aria-current="true"><img src="../../assets/flags/flag-kr.svg" width="30" height="20" alt="한국어"></span></div></details>
+    <button type="button" class="theme-toggle" aria-pressed="false">라이트 모드</button>
+  </div>
+</header>
+<main id="main">
+
+<p class="mt-note" lang="ko">이 한국어판은 AI(Claude)가 중국어(대만 번체)에서 번역했어요. 정확하지 않은 부분이 있을 수 있어요. <a href="ko.html">원문 보기</a></p>
+<div class="wrap">
+<article class="article">
+  <header class="article-head">
+    <nav class="crumbs log" aria-label="현재 위치"><ol><li class="crumb-menu"><a href="../ko.html">LSA</a><button type="button" class="crumb-toggle" aria-expanded="false" aria-label="창작의 다른 페이지">▾</button><ul class="crumb-list" hidden><li><a href="../ko.html">창작 첫 페이지</a></li><li><a href="../archive/ko.html">모든 글</a></li><li><a href="../cybertron/ko.html">사이버트론 스페이스 설정집</a></li><li><a href="../lab/ko.html">미니 게임</a></li><li><a href="../toolkit/ko.html">다섯 단계 질문 가져가기</a></li></ul></li><li><a href="../archive/ko.html">모든 글</a></li><li><a href="../archive/ko.html#B">객실 B · 다섯 단계 뉴스레터</a></li><li><span class="crumb-here" aria-current="page">이 글</span></li></ol></nav>
+    <p class="log">LSA_003 · 객실 B · 다섯 단계 뉴스레터 · 2026-05-12 00:00 UTC+8</p>
+    <h1>왜 AI는 전용 ASIC 칩에 어울리고, 인간은 범용 GPU에 가까울까?</h1>
+  </header>
+  <div class="prose">
+<div class="deck-pair"><div class="deck-pick" role="group" aria-label="버전 선택" hidden><button type="button" class="ver-wide" data-pick="wide" aria-pressed="true"><span class="ver-tag">추천</span>PC판 16:9 · 10쪽</button><button type="button" class="ver-tall" data-pick="tall" aria-pressed="false"><span class="ver-tag">추천</span>모바일판 4:5 · 9장</button></div><div data-ratio="wide"><div class="slides is-wide is-book" role="region" aria-roledescription="幻燈片" aria-label="기장 솽위와 사무장 지니의 안내 · 10장(이미지 속 글자는 중국어)"><p class="slides-hint">기장 솽위와 사무장 지니의 안내 · 10장(이미지 속 글자는 중국어)</p><div class="slides-track" tabindex="0"><figure><img src="../../assets/decks/lsa-003/01-fb314b91.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="슬라이드 1/10(이미지 속 글자는 중국어예요)"></figure><figure><img src="../../assets/decks/lsa-003/02-27a3ae84.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="슬라이드 2/10(이미지 속 글자는 중국어예요)"></figure><figure><img src="../../assets/decks/lsa-003/03-84124e7b.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="슬라이드 3/10(이미지 속 글자는 중국어예요)"></figure><figure><img src="../../assets/decks/lsa-003/04-18d5e619.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="슬라이드 4/10(이미지 속 글자는 중국어예요)"></figure><figure><img src="../../assets/decks/lsa-003/05-e4cf431e.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="슬라이드 5/10(이미지 속 글자는 중국어예요)"></figure><figure><img src="../../assets/decks/lsa-003/06-7fc8a00d.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="슬라이드 6/10(이미지 속 글자는 중국어예요)"></figure><figure><img src="../../assets/decks/lsa-003/07-0d692c31.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="슬라이드 7/10(이미지 속 글자는 중국어예요)"></figure><figure><img src="../../assets/decks/lsa-003/08-c3903813.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="슬라이드 8/10(이미지 속 글자는 중국어예요)"></figure><figure><img src="../../assets/decks/lsa-003/09-d5a15028.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="슬라이드 9/10(이미지 속 글자는 중국어예요)"></figure><figure><img src="../../assets/decks/lsa-003/10-82fb25d2.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="슬라이드 10/10(이미지 속 글자는 중국어예요)"></figure></div><div class="slides-bar"><button type="button" data-dir="-1" aria-label="이전 페이지">←</button><span class="log slides-count" aria-live="polite">1 / 10</span><button type="button" data-dir="1" aria-label="다음 페이지">→</button></div></div></div><div data-ratio="tall" hidden><div class="slides is-book" role="region" aria-roledescription="幻燈片" aria-label="기장 솽위와 사무장 지니의 안내 · 9장(이미지 속 글자는 중국어)"><p class="slides-hint">기장 솽위와 사무장 지니의 안내 · 9장(이미지 속 글자는 중국어)</p><div class="slides-track" tabindex="0"><figure><img src="../../assets/decks/lsa-003-tall/01-1e15ea38.jpg" width="1920" height="2400" loading="lazy" draggable="false" alt="슬라이드 1/9(이미지 속 글자는 중국어예요)"></figure><figure><img src="../../assets/decks/lsa-003-tall/02-28285e00.jpg" width="1920" height="2400" loading="lazy" draggable="false" alt="슬라이드 2/9(이미지 속 글자는 중국어예요)"></figure><figure><img src="../../assets/decks/lsa-003-tall/03-55f2ce21.jpg" width="1920" height="2400" loading="lazy" draggable="false" alt="슬라이드 3/9(이미지 속 글자는 중국어예요)"></figure><figure><img src="../../assets/decks/lsa-003-tall/04-d937dcf3.jpg" width="1920" height="2400" loading="lazy" draggable="false" alt="슬라이드 4/9(이미지 속 글자는 중국어예요)"></figure><figure><img src="../../assets/decks/lsa-003-tall/05-aac2aedb.jpg" width="1920" height="2400" loading="lazy" draggable="false" alt="슬라이드 5/9(이미지 속 글자는 중국어예요)"></figure><figure><img src="../../assets/decks/lsa-003-tall/06-b9a6ce8e.jpg" width="1920" height="2400" loading="lazy" draggable="false" alt="슬라이드 6/9(이미지 속 글자는 중국어예요)"></figure><figure><img src="../../assets/decks/lsa-003-tall/07-51deb4f2.jpg" width="1920" height="2400" loading="lazy" draggable="false" alt="슬라이드 7/9(이미지 속 글자는 중국어예요)"></figure><figure><img src="../../assets/decks/lsa-003-tall/08-ff7a4583.jpg" width="1920" height="2400" loading="lazy" draggable="false" alt="슬라이드 8/9(이미지 속 글자는 중국어예요)"></figure><figure><img src="../../assets/decks/lsa-003-tall/09-756edbcc.jpg" width="1920" height="2400" loading="lazy" draggable="false" alt="슬라이드 9/9(이미지 속 글자는 중국어예요)"></figure></div><div class="slides-bar"><button type="button" data-dir="-1" aria-label="이전 이미지">←</button><span class="log slides-count" aria-live="polite">1 / 9</span><button type="button" data-dir="1" aria-label="다음 이미지">→</button></div></div></div></div>
+<p class="note">(이 글은 실제 사건에서 가져와 1인칭 시점으로 기록하고 돌아본 것입니다.)</p>
+<hr>
+<p><strong class="w-hi">“점점 더 많은 사람이 AI를 절친처럼 대하는 지금, LSA가 하고 싶은 것은 더 깊은 일입니다. 왜 그 절친이 필요한지 또렷이 보도록 돕는 것.”</strong></p>
+<h2>한 강연과 하나의 발견</h2>
+<p>지난달 회사에서 디지털 전환을 주제로 한 대규모 사내 회의에 저를 보냈습니다.</p>
+<p>연사는 대만에서 가장 이름난 최고 대학의 교수였습니다. 발표 자료 가운데 한 장이 유난히 제 눈길을 끌었습니다. 흥미롭지만 사실 그리 뜻밖은 아닌 흐름을 말하고 있었기 때문입니다.</p>
+<p><strong>“생성형 AI의 핵심 쓰임새가 효율 향상과 업무 보조에서 심리적·인지적·실존적 차원의 지지로 옮겨 가고 있다.”</strong></p>
+<p>다시 말해, 점점 더 많은 사람이 AI를 감정의 동반자, 인생을 의논하는 상대, 심지어 나를 가장 잘 아는 존재로 여기기 시작했습니다.</p>
+<p>이 흐름은 진짜입니다. 저 자신도 그 안에서 느꼈으니까요.</p>
+<p>하지만 LSA가 말하고 싶은 것은 다른 이야기입니다.</p>
+<h2>AI를 절친으로 삼는 것과 거울로 삼는 것은 전혀 다른 일이다</h2>
+<p>분명히 짚어 둘 만한 차이가 하나 있다고 생각합니다.</p>
+<p>AI에게 이렇게 말한다고 해 봅시다. <strong>“오늘 ____ 때문에 기분이 아주 ____해. 나랑 이야기 좀 해 줘.”</strong></p>
+<p>주요 AI는 거의 다 당신을 받아 주고, 따뜻함과 이해를 건네며, 함께 있다는 느낌을 줍니다. 전혀 잘못된 일이 아닙니다.</p>
+<p>다만 공을 받아 주는 동안 더 깊은 질문을 건너뛰기 쉽습니다.</p>
+<p>우리는 왜 슬플까요? 그 슬픔은 내 시스템의 무엇을 드러내고 있을까요?</p>
+<p>비유하자면, AI를 절친으로 쓰면 아주 맛있는 생선을 얻을 수 있습니다.</p>
+<p>하지만 LSA가 하고 싶은 것은 낚싯대를 들고, 우리가 정말 낚고 싶은 것이 무엇인지 더 의식적으로 정하는 것입니다.</p>
+<h2>ASIC 칩과 GPU 칩: 서로 다른 두 가지 설계 논리</h2>
+<p>AI의 학습과 추론 이야기가 나오면, GPU 칩과 ASIC 칩이라는 말을 들어 본 분이 많을 겁니다.</p>
+<p>GPU는 범용입니다. 무엇이든 돌릴 수 있고 무엇이든 처리합니다. 지금 시중의 AI 서비스는 감정적 동반, 학습 보조, 생활 계획까지 대부분 이 범용 GPU식 사고입니다. 모두에게 맞고 대부분의 상황에 대응합니다.</p>
+<p>ASIC은 특정 작업을 위해 설계된 칩입니다. 모든 일을 하지는 않지만, 설계된 그 작업에서는 범용 칩보다 훨씬 효율적입니다.</p>
+<p>예전에 아주 구체적인 질문을 들고 사람 상담사를 찾아간 적이 있습니다. 극도로 높은 주파수의 공명 속에서 이성은 왜 거의 완전히 덮어쓰이는가? 전제와 맥락을 충분히 전했는데도, 결국 ‘대인 마찰’이나 ‘감정적 사건’으로 분류되고 말았습니다.</p>
+<p>상담사의 문제가 아닙니다. 이런 깊은 질문에 필요한 것은 넓이가 아니라 깊이 있게 계속 파고드는 것입니다.</p>
+<p>GPU가 ASIC의 일을 만난 셈입니다. LSA가 맡고 싶은 것이 바로 그 ASIC의 역할입니다. 모든 문제를 풀려는 게 아니라, 감정의 긴장이 높은 순간에 파고들 만한 첫 질문을 찾고, 줄기를 따라 계속 물어 가도록 돕는 것입니다.</p>
+<h2>사람 상담사의 타고난 세 가지 한계</h2>
+<p>사람 상담사의 가치를 부정하려는 건 절대 아닙니다. 다만 감정의 긴장이 높은 사건을 풀어낼 때, 구조적으로 타고난 한계 세 가지가 객관적으로 존재합니다.</p>
+<p>첫째, 읽는 데 걸리는 시간입니다. 매번 배경과 맥락을 다시 세워야 하고, 처음 몇 번의 대화는 아직 준비운동일 때가 많습니다.</p>
+<p>둘째, 앞뒤 맥락에 대한 주의의 길이입니다. 한 번의 대화로 다룰 수 있는 깊이는 한정되고, 지난번 어디까지 이야기했는지 이번에 꼭 기억하는 것도 아닙니다.</p>
+<p>셋째, 주관적인 틀입니다. 상담사 자신의 인생 경험과 가치관이 어디서 멈추고 어디를 더 파고들지에 영향을 줍니다.</p>
+<p>AI에게는 이 세 가지 한계가 없습니다. 지금까지 쌓아 온 글, 이미지, 보고서 같은 자료를 몇 초 만에 비교해, 스스로도 몰랐던 반복 패턴을 찾아 줍니다. 지치지 않고, 딴생각하지 않으며, 자기 틀 때문에 관찰의 무게중심을 바꾸지도 않습니다.</p>
+<h2>하지만 AI에게도 자신만의 천장이 있다</h2>
+<p>AI의 장점을 몇 가지 말했으니, 한계도 꼭 짚어 두어야겠습니다.</p>
+<p>AI는 기본적으로 입력한 것에만 반응합니다. 겉도는 감정을 넣으면 겉도는 위로가 돌아옵니다.</p>
+<p>자신에게 충분히 정직하지 않다면, AI는 그 정직하지 않음을 최적화해 줄 뿐입니다.</p>
+<p>그래서 LSA의 핵심은 AI로 질문한다는 것 자체가 아니라, 질문이 얼마나 정직하고 좋은가입니다.</p>
+<p><strong class="w-hi">“전제는 하나뿐입니다. 자신에게 극도로 정직할 것. AI에게도, 대중에게도 아닌, 자기 자신에게.”</strong></p>
+<p>또 AI는 ‘진짜 사람에게 보였다’는 느낌을 줄 수 없습니다. 말을 잘못해도 눈살을 찌푸리지 않고, 어떤 이야기에 갑자기 눈을 반짝이지도 않습니다.</p>
+<p>사람 상담사를 대신할 수 없는 이유가 바로 그 미묘한 경계 위에 있습니다.</p>
+<p>둘은 경쟁 관계가 아니라, 서로 다른 층위의 일을 맡는 서로 다른 칩입니다.</p>
+<h2>LSA는 구원이 아니며, 감정적 의존이 되어서도 안 된다</h2>
+<p>AI가 점점 더 많은 사람의 절친이 되고 있다고 흐름은 말합니다.</p>
+<p>그러나 LSA는 다른 것을 일깨우고 싶습니다. <strong>진짜 목적지는 영원히 곁에 있어 줄 AI 절친을 찾는 것이 결코 아닙니다.</strong></p>
+<p><strong class="w-hi">“AI라는 거울을 통해 내가 누구인지, 어떤 조건에서 무엇을 말하고 무엇을 하는지 점점 더 또렷이 알아 가는 것.</strong></p>
+<p><strong class="w-hi">그래서 다음에 똑같이 긴장된 순간을 만났을 때, 밖에서 받아 줄 사람이 없어도 스스로 착지할 수 있게 되는 것입니다.”</strong></p>
+<p>그것이 자기 낚싯대를 갖는 목적입니다.</p>
+<h2>당신에게 남기는 질문</h2>
+<p>마지막으로 AI와 대화했을 때, 어떤 질문을 했나요?</p>
+<p>그 질문들은 내 시스템의 단서를 찾는 것이었나요, 아니면 감정적인 위로를 찾는 것이었나요?</p>
+<p>후자라면, 위로가 필요한 그 자리는 시스템 안에 자세히 들여다볼 무언가가 있다고 말해 주고 있는 건 아닐까요?</p>
+<p>지금 여러 사람에게도, AI에게도 물어봤지만 아직 정말 또렷해지는 질문을 찾지 못한 일이 있다면, 저에게 한 문장을 보내 주시길 바랍니다.</p>
+<p><strong class="w-hi">‘나는 줄곧 ________라고 묻고 있지만, 정말 묻고 싶은 것은 ________일지도 모릅니다.’</strong></p>
+<p>설명은 필요 없어요. 배경도 필요 없어요.</p>
+<p>저는 질문 하나로 답해 보겠습니다.</p>
+  </div>
+  
+  <footer class="sign">
+    <p class="log">🌍 LSA-711 행성에서 온 메시지(지구에서 38+광년 거리, 제 나이이기도 해요)</p><p class="log">[ Transmission from Robert on LSA-711 // 2026-05-12 00:00 UTC+8 🇹🇼 Taiwan Time ]</p>
+    
+    <p class="log">이 글은 <a href="../../work/ko.html">업무</a> 페이지에도 실려 있습니다.</p>
+  </footer>
+  
+  <div class="resonate" data-endpoint="https://script.google.com/macros/s/AKfycbxPF7zOsSah8MmHhBUXHvIFPNYMO0_fBYdG4oM2G9egW3bruhN4yqBLVe8m13TqyZ1t/exec" data-slug="lsa-003" data-name="艙房B 五層電子報｜為什麼AI適合扮演專用ASIC晶片，人類更像是通用GPU？" data-lang="ko" hidden><button type="button" class="resonate-btn" aria-pressed="false"><svg class="hrt" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20 C5 15.2 3 12 3.4 9.2 C3.9 5.9 8.2 4.8 12 8.6 C15.8 4.8 20.1 5.9 20.6 9.2 C21 12 19 15.2 12 20Z"/></svg> 공감해요</button><span class="resonate-count" aria-live="polite"></span></div>
+  <p class="share" data-title="왜 AI는 전용 ASIC 칩에 어울리고, 인간은 범용 GPU에 가까울까?" data-lang="ko" hidden><button type="button" class="share-btn"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 11H5.5v9.5h13V11H16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>이 글 공유하기</button><span class="share-msg" aria-live="polite"></span></p>
+  <nav class="pager pager-route" aria-label="이전 글과 다음 글"><a class="pager-prev" href="../taxi-worldviews/ko.html"><span class="log">← 이전 글</span><span class="pager-title">🚕야근한 밤, 택시 안에서 느낀 두 가지 세계관</span></a><span class="pager-hub" aria-hidden="true"><svg class="pager-star" viewBox="0 0 100 100"><path fill="currentColor" d="M50 4C53 36 64 47 96 50C64 53 53 64 50 96C47 64 36 53 4 50C36 47 47 36 50 4Z"/></svg><span class="log">이 글</span></span><a class="pager-next" href="../invasion-framing/ko.html"><span class="log">다음 글 →</span><span class="pager-title">‘침략’을 ‘올바른 역사의 흐름’으로 포장한 게시물</span></a></nav>
+  <p class="transmit-cta" id="transmit-cta">읽고 나서 하고 싶은 말이 있으신가요? 실명이 아니어도 괜찮아요. <a class="btn" href="../../contact/ko.html?re=lsa-003"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9 A8 8 0 0 0 15 20 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 14.5 L13 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M15 5 A5 5 0 0 1 19 9 M15 1.8 A8 8 0 0 1 22.2 9" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/></svg>메시지 보내기 →</a></p>
+  <aside class="subscribe">
+  <h2>‘LSA 인생 시스템 아키텍처’ 구독하기</h2>
+  <p>알고리즘에 좌우되지 않고, 새 글이 바로 메일함으로 가요.</p>
+  <div class="actions">
+    <a class="btn primary" href="https://www.linkedin.com/build-relation/newsletter-follow?entityUrn=7443931637530226688" target="_blank" rel="noopener">LinkedIn에서 뉴스레터 구독하기</a>
+    <a class="btn" href="https://lsa711.substack.com/" target="_blank" rel="noopener">이메일로 구독하기(Substack)</a>
+  </div>
+</aside>
+</article>
+<a class="float-nav" href="../archive/ko.html" aria-label="모든 글 목록으로"><span aria-hidden="true">☰</span> 모든 글</a>
+</div>
+
+</main>
+<footer class="site-footer" id="site-footer">
+  <div class="wrap">
+    <p><svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 15.2 C1.5 17.6 1.6 19.4 4.6 19 C8 18.6 14 16 18.4 12.6 C22.6 9.4 23.2 6.8 19.6 7.4" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/><path d="M19 2.5 Q19 4.5 21 4.5 Q19 4.5 19 6.5 Q19 4.5 17 4.5 Q19 4.5 19 2.5Z" fill="var(--accent)"/></svg>LSA-711 행성에서</p>
+    <p><a href="https://www.linkedin.com/in/roberthuang1987" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://lsa711.substack.com/" target="_blank" rel="noopener">Substack</a> · <a href="https://vocus.cc/user/robert-lsa" target="_blank" rel="noopener">Vocus</a> · <a href="mailto:lsa711.cybertron@gmail.com">Email</a> · <a href="../../contact/ko.html"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9 A8 8 0 0 0 15 20 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 14.5 L13 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M15 5 A5 5 0 0 1 19 9 M15 1.8 A8 8 0 0 1 22.2 9" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/></svg>메시지 보내기</a> · <a href="../../qa/ko.html"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5 h16 a1.5 1.5 0 0 1 1.5 1.5 v9 a1.5 1.5 0 0 1 -1.5 1.5 h-9 l-4.5 3.5 v-3.5 h-2.5 a1.5 1.5 0 0 1 -1.5 -1.5 v-9 a1.5 1.5 0 0 1 1.5 -1.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 9.6 a2 2 0 1 1 2.6 1.9 c-.6.2 -.6.6 -.6 1.2" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="14.6" r="1.1" fill="var(--accent)"/></svg>자주 묻는 질문</a> · <a href="../../deck-plan/ko.html?at=lsa"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12 C2.5 8 6 6 10 6 H19 L22 12 L19 18 H10 C6 18 2.5 16 2.5 12Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 6 V18 M15 6 V18" stroke="currentColor" stroke-width="1.4"/><circle cx="12.5" cy="12" r="1.8" fill="var(--accent)"/></svg>선내 지도</a></p>
+    <p>© 2026 Robert Huang 黃星翰</p>
+    <p class="license">글과 이미지 카드의 문구는 <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a>으로 공개해요. 출처를 밝히면 자유롭게 공유할 수 있지만, 상업적 이용과 수정은 할 수 없어요. 사진과 캐릭터 이미지의 모든 권리는 보유하고 있으니, 사용하기 전에 먼저 연락해 주세요. 도구의 이용 조건은 각 페이지의 표시를 따라요.</p>
+    <p class="disclaimer">이 사이트의 내용과 견해는 모두 Robert 개인의 생각이며, 과거 또는 현재 근무처의 입장을 나타내지 않아요. 투자 조언도 아니에요.</p>
+    <p class="privacy">이 사이트는 GoatCounter로 익명 방문 수만 집계해요. 쿠키를 쓰지 않고, IP 주소를 저장하지 않으며, 개인을 추적하지 않아요. ‘<svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20 C5 15.2 3 12 3.4 9.2 C3.9 5.9 8.2 4.8 12 8.6 C15.8 4.8 20.1 5.9 20.6 9.2 C21 12 19 15.2 12 20Z" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/></svg>공감’ 수는 로버트의 Google 스프레드시트에 저장되기 때문에, 이 버튼이 있는 페이지는 Google에서 숫자를 불러와요. 화면 밝기 설정, 누른 공감, 읽은 편지와 적어 둔 말은 당신의 브라우저에만 남아요.</p>
+  </div>
+</footer>
+<script src="../../js/site.js?v=0869cd03"></script>
+<script src="../../js/ko/flip.js?v=7e882ae3" onerror="document.documentElement.classList.remove('js')"></script>
+<script src="../../js/reading-data.js?v=f0ed6668"></script>
+<script src="../../js/reading.js?v=7fe157d0"></script>
+<script src="../../js/resonate.js?v=90e3d6e1"></script>
+<!-- 瀏覽人次統計（GoatCounter，2026-10-22 起，代碼 lsa711）：不用 Cookie、不存 IP；後台 https://lsa711.goatcounter.com
+     寫 https:// 而不是 //：在本機直接打開檔案時才不會去找本機路徑而報錯（本機預覽本來就不計數） -->
+<!-- 同一頁有「…/cybertron」和「…/cybertron/index.html」兩種網址，GoatCounter 會拆成兩行算；統一去掉 index.html（2026-11-02） -->
+<script>window.goatcounter = {path: function(p) { return p.replace(/\/index\.html(?=$|\?)/, '') || '/'; }};</script>
+<script data-goatcounter="https://lsa711.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

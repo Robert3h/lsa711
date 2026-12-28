@@ -18,7 +18,7 @@
   function say(b) { sayT.textContent = b ? b.dataset.say : HELLO; }
   // 滑走後回到已選的那條航線；選的是空投就回到落地台詞
   function back() { if (picked && picked.classList.contains('set-drop')) sayT.textContent = landText; else say(picked); }
-  function find(slug) { var a = document.querySelector('.archive a[href="../' + slug + '/index.html"]'); return a && a.closest('.arc-item'); }
+  function find(slug) { var a = document.querySelector('.archive a[href^="../' + slug + '/"]'); return a && a.closest('.arc-item'); }
   function open(b) {
     picked = b;
     btns.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });

@@ -129,7 +129,8 @@
       document.documentElement.classList.toggle('is-again', !!last);
       again.hidden = !last;
       if (!last) return;
-      var url = function (s) { return 'lsa/' + s + '/index.html'; }, map = _('lsa/archive/index.html') + '#starmap';
+      // 外語首頁連同一種語言的文章；還沒翻的（D.zh）連中文
+      var url = function (s) { return 'lsa/' + s + '/' + (window.LSA_T && D.zh.indexOf(s) < 0 ? document.documentElement.lang : 'index') + '.html'; }, map = _('lsa/archive/index.html') + '#starmap';
       var say, go, n = count();
       if (!last.done) { say = _('歡迎回來。〈{t}〉你讀到一半，我幫你夾了書籤。', { t: _(last.t) }); go = link(url(last.s) + '?resume=1', 'btn', _('接著讀 →')); }
       else if (n && n >= TOTAL) { say = _('歡迎回來。{n} 顆星，你全部點亮了。這張星海圖，現在是你的。', { n: TOTAL }); go = link(map, 'btn', _('看你的星海圖 →')); }
@@ -159,7 +160,7 @@
   if (map && mine && window.STARS) {
     var stars = {}, undo = null, first = true, msg = mine.querySelector('.sm-mine-t'), btn = mine.querySelector('button'), fin = mine.querySelector('.sm-end'), keep = mine.querySelector('.sm-keep'), NS = 'http://www.w3.org/2000/svg';
     map.querySelectorAll('.star.on').forEach(function (g) {
-      var m = (STARS[g.dataset.code].h || '').match(/([\w-]+)\/index\.html/);
+      var m = (STARS[g.dataset.code].h || '').match(/([\w-]+)\/(?:index|en|ja|ko)\.html/);
       if (m) stars[m[1]] = g;
     });
     var svg = function (tag, at) { var x = document.createElementNS(NS, tag); Object.keys(at).forEach(function (k) { x.setAttribute(k, at[k]); }); return x; };

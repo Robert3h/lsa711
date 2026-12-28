@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why AI fits the role of a specialized ASIC, while humans are more like general-purpose GPUs | Robert Huang</title>
+<meta name="description" content="2026-05-12 · Room B · Five-layer newsletter | LSA, Robert Huang’s creative system">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="canonical" href="https://robert3h.github.io/lsa711/lsa/lsa-003/en.html">
+<link rel="alternate" hreflang="zh-Hant-TW" href="https://robert3h.github.io/lsa711/lsa/lsa-003/">
+<link rel="alternate" hreflang="en" href="https://robert3h.github.io/lsa711/lsa/lsa-003/en.html">
+<link rel="alternate" hreflang="ja" href="https://robert3h.github.io/lsa711/lsa/lsa-003/ja.html">
+<link rel="alternate" hreflang="ko" href="https://robert3h.github.io/lsa711/lsa/lsa-003/ko.html">
+<link rel="alternate" hreflang="x-default" href="https://robert3h.github.io/lsa711/lsa/lsa-003/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Robert Huang 黃星翰 × LSA-711">
+<meta property="og:title" content="Why AI fits the role of a specialized ASIC, while humans are more like general-purpose GPUs | Robert Huang">
+<meta property="og:description" content="2026-05-12 · Room B · Five-layer newsletter | LSA, Robert Huang’s creative system">
+<meta property="og:url" content="https://robert3h.github.io/lsa711/lsa/lsa-003/en.html">
+<meta property="og:image" content="https://robert3h.github.io/lsa711/assets/decks/lsa-003/01-fb314b91.jpg">
+<meta property="og:image:width" content="1920">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="Slide 1 of 10 (the text on the slide is in Traditional Chinese)">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<script>/* js：有 JS 才先收起翻頁書後面的頁（style.css）；接著在畫面出現前套用讀者上次選的主題，避免閃一下 */document.documentElement.classList.add('js');try{var t=localStorage.getItem('theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
+<link rel="stylesheet" href="../../css/style.css?v=f2d622cf">
+</head>
+<body>
+<script src="../../js/lang-en.js?v=8ec663cc"></script>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="site-name" href="../../en/index.html"><img class="site-mark mark-dark" src="../../assets/star-mark.png" width="20" height="20" alt="" aria-hidden="true"><img class="site-mark mark-light" src="../../assets/star-mark-light.png" width="20" height="20" alt="" aria-hidden="true">Robert Huang 黃星翰</a>
+    <nav class="site-nav" aria-label="Main menu">
+      <ul>
+        <li><a href="../../en/work/index.html">Work</a><span class="nav-sep" aria-hidden="true">｜</span></li>
+        <li><a href="../../en/lsa/index.html" aria-current="page">Creations<span class="nav-ext"> (LSA)</span></a><span class="nav-sep" aria-hidden="true">｜</span></li>
+        <li><a href="../../en/about/index.html">My passport</a><span class="nav-sep" aria-hidden="true">｜</span></li>
+        <li class="nav-wide"><a href="../../qa/en.html">FAQ</a></li>
+      </ul>
+    </nav>
+    <div class="lang-flags" role="group" aria-label="Language"><a class="flag" href="index.html" hreflang="zh-Hant-TW" lang="zh-Hant-TW" title="繁體中文"><img src="../../assets/flags/flag-tw.svg" width="30" height="20" alt="繁體中文"></a><span class="flag is-on" lang="en" title="English" aria-current="true"><img src="../../assets/flags/flag-us.svg" width="30" height="20" alt="English"></span><a class="flag" href="ja.html" hreflang="ja" lang="ja" title="日本語"><img src="../../assets/flags/flag-jp.svg" width="30" height="20" alt="日本語"></a><a class="flag" href="ko.html" hreflang="ko" lang="ko" title="한국어"><img src="../../assets/flags/flag-kr.svg" width="30" height="20" alt="한국어"></a></div><details class="lang-pick"><summary aria-label="Language：English"><img src="../../assets/flags/flag-us.svg" width="30" height="20" alt=""><span aria-hidden="true">▾</span></summary><div class="lang-flags"><a class="flag" href="index.html" hreflang="zh-Hant-TW" lang="zh-Hant-TW" title="繁體中文"><img src="../../assets/flags/flag-tw.svg" width="30" height="20" alt="繁體中文"></a><span class="flag is-on" lang="en" title="English" aria-current="true"><img src="../../assets/flags/flag-us.svg" width="30" height="20" alt="English"></span><a class="flag" href="ja.html" hreflang="ja" lang="ja" title="日本語"><img src="../../assets/flags/flag-jp.svg" width="30" height="20" alt="日本語"></a><a class="flag" href="ko.html" hreflang="ko" lang="ko" title="한국어"><img src="../../assets/flags/flag-kr.svg" width="30" height="20" alt="한국어"></a></div></details>
+    <button type="button" class="theme-toggle" aria-pressed="false">Light mode</button>
+  </div>
+</header>
+<main id="main">
+
+<p class="mt-note" lang="en">Translated with AI (Claude) from the original in Traditional Chinese (Taiwan). It may be inaccurate. <a href="en.html">Read the original</a></p>
+<div class="wrap">
+<article class="article">
+  <header class="article-head">
+    <nav class="crumbs log" aria-label="You are here"><ol><li class="crumb-menu"><a href="../../en/lsa/index.html">LSA</a><button type="button" class="crumb-toggle" aria-expanded="false" aria-label="Other pages in Creations (LSA)">▾</button><ul class="crumb-list" hidden><li><a href="../../en/lsa/index.html">Creations (LSA) home</a></li><li><a href="../archive/en.html">All transmissions</a></li><li><a href="../cybertron/en.html">Cybertron Space artbook</a></li><li><a href="../lab/en.html">Mini games</a></li><li><a href="../../en/lsa/toolkit/index.html">Take the five-layer questions with you</a></li></ul></li><li><a href="../archive/en.html">All transmissions</a></li><li><a href="../archive/en.html#B">Room B · Five-layer newsletter</a></li><li><span class="crumb-here" aria-current="page">This one</span></li></ol></nav>
+    <p class="log">LSA_003 · Room B · Five-layer newsletter · 2026-05-12 00:00 UTC+8</p>
+    <h1>Why AI fits the role of a specialized ASIC, while humans are more like general-purpose GPUs</h1>
+  </header>
+  <div class="prose">
+<div class="deck-pair"><div class="deck-pick" role="group" aria-label="Choose a version" hidden><button type="button" class="ver-wide" data-pick="wide" aria-pressed="true"><span class="ver-tag">Suggested</span>Desktop 16:9 · 10 images</button><button type="button" class="ver-tall" data-pick="tall" aria-pressed="false"><span class="ver-tag">Suggested</span>Phone 4:5 · 9 images</button></div><div data-ratio="wide"><div class="slides is-wide is-book" role="region" aria-roledescription="幻燈片" aria-label="A guided read with Captain Julian and Cabin Manager Ginni · 10 images (text in Chinese)"><p class="slides-hint">A guided read with Captain Julian and Cabin Manager Ginni · 10 images (text in Chinese)</p><div class="slides-track" tabindex="0"><figure><img src="../../assets/decks/lsa-003/01-fb314b91.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="Slide 1 of 10 (the text on the slide is in Traditional Chinese)"></figure><figure><img src="../../assets/decks/lsa-003/02-27a3ae84.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="Slide 2 of 10 (the text on the slide is in Traditional Chinese)"></figure><figure><img src="../../assets/decks/lsa-003/03-84124e7b.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="Slide 3 of 10 (the text on the slide is in Traditional Chinese)"></figure><figure><img src="../../assets/decks/lsa-003/04-18d5e619.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="Slide 4 of 10 (the text on the slide is in Traditional Chinese)"></figure><figure><img src="../../assets/decks/lsa-003/05-e4cf431e.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="Slide 5 of 10 (the text on the slide is in Traditional Chinese)"></figure><figure><img src="../../assets/decks/lsa-003/06-7fc8a00d.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="Slide 6 of 10 (the text on the slide is in Traditional Chinese)"></figure><figure><img src="../../assets/decks/lsa-003/07-0d692c31.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="Slide 7 of 10 (the text on the slide is in Traditional Chinese)"></figure><figure><img src="../../assets/decks/lsa-003/08-c3903813.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="Slide 8 of 10 (the text on the slide is in Traditional Chinese)"></figure><figure><img src="../../assets/decks/lsa-003/09-d5a15028.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="Slide 9 of 10 (the text on the slide is in Traditional Chinese)"></figure><figure><img src="../../assets/decks/lsa-003/10-82fb25d2.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="Slide 10 of 10 (the text on the slide is in Traditional Chinese)"></figure></div><div class="slides-bar"><button type="button" data-dir="-1" aria-label="Previous page">←</button><span class="log slides-count" aria-live="polite">1 / 10</span><button type="button" data-dir="1" aria-label="Next page">→</button></div></div></div><div data-ratio="tall" hidden><div class="slides is-book" role="region" aria-roledescription="幻燈片" aria-label="A guided read with Captain Julian and Cabin Manager Ginni · 9 images (text in Chinese)"><p class="slides-hint">A guided read with Captain Julian and Cabin Manager Ginni · 9 images (text in Chinese)</p><div class="slides-track" tabindex="0"><figure><img src="../../assets/decks/lsa-003-tall/01-1e15ea38.jpg" width="1920" height="2400" loading="lazy" draggable="false" alt="Slide 1 of 9 (the text on the slide is in Traditional Chinese)"></figure><figure><img src="../../assets/decks/lsa-003-tall/02-28285e00.jpg" width="1920" height="2400" loading="lazy" draggable="false" alt="Slide 2 of 9 (the text on the slide is in Traditional Chinese)"></figure><figure><img src="../../assets/decks/lsa-003-tall/03-55f2ce21.jpg" width="1920" height="2400" loading="lazy" draggable="false" alt="Slide 3 of 9 (the text on the slide is in Traditional Chinese)"></figure><figure><img src="../../assets/decks/lsa-003-tall/04-d937dcf3.jpg" width="1920" height="2400" loading="lazy" draggable="false" alt="Slide 4 of 9 (the text on the slide is in Traditional Chinese)"></figure><figure><img src="../../assets/decks/lsa-003-tall/05-aac2aedb.jpg" width="1920" height="2400" loading="lazy" draggable="false" alt="Slide 5 of 9 (the text on the slide is in Traditional Chinese)"></figure><figure><img src="../../assets/decks/lsa-003-tall/06-b9a6ce8e.jpg" width="1920" height="2400" loading="lazy" draggable="false" alt="Slide 6 of 9 (the text on the slide is in Traditional Chinese)"></figure><figure><img src="../../assets/decks/lsa-003-tall/07-51deb4f2.jpg" width="1920" height="2400" loading="lazy" draggable="false" alt="Slide 7 of 9 (the text on the slide is in Traditional Chinese)"></figure><figure><img src="../../assets/decks/lsa-003-tall/08-ff7a4583.jpg" width="1920" height="2400" loading="lazy" draggable="false" alt="Slide 8 of 9 (the text on the slide is in Traditional Chinese)"></figure><figure><img src="../../assets/decks/lsa-003-tall/09-756edbcc.jpg" width="1920" height="2400" loading="lazy" draggable="false" alt="Slide 9 of 9 (the text on the slide is in Traditional Chinese)"></figure></div><div class="slides-bar"><button type="button" data-dir="-1" aria-label="Previous image">←</button><span class="log slides-count" aria-live="polite">1 / 9</span><button type="button" data-dir="1" aria-label="Next image">→</button></div></div></div></div>
+<p class="note">(Drawn from real events, recorded and reflected on in the first person.)</p>
+<hr>
+<p><strong class="w-hi">“As more and more people treat AI as a close friend, LSA wants to go a layer deeper: to help us see why we need that friend in the first place.”</strong></p>
+<h2>A talk and a discovery</h2>
+<p>Last month my company sent me to a large internal conference on digital transformation.</p>
+<p>The speaker was a professor from one of Taiwan’s best-known top universities. One slide caught my attention, because it described a trend I found interesting but not really surprising:</p>
+<p><strong>“The core use of generative AI is shifting from efficiency and work assistance to psychological, cognitive and existential support.”</strong></p>
+<p>In other words, more and more people are turning to AI for emotional company, for conversations about life, even as the one who understands them best.</p>
+<p>The trend is real. I’ve felt it in myself.</p>
+<p>But what LSA wants to talk about is something else.</p>
+<h2>Using AI as a close friend and using AI as a mirror are two completely different things</h2>
+<p>There’s a distinction I think is worth spelling out.</p>
+<p>Say you tell AI: <strong>“Because of ____ today, I feel very ____. Please talk with me.”</strong></p>
+<p>Almost every mainstream AI will catch you, offer warmth and understanding, and make you feel accompanied. There’s nothing wrong with that.</p>
+<p>But while catching the ball, it easily skips over the deeper questions:</p>
+<p>Why do we feel sad? What is that sadness revealing about our own system?</p>
+<p>To put it another way: use AI as a close friend, and you’ll get some very tasty fish.</p>
+<p>What LSA wants is to pick up the fishing rod and decide, more consciously, what we really want to catch.</p>
+<h2>ASIC chips vs. GPU chips: two different design logics</h2>
+<p>When it comes to training and running AI, many people have heard of GPU chips and ASIC chips.</p>
+<p>A GPU is general-purpose. It can run anything and process anything. Most AI applications today, including emotional company, study help and life planning, follow this general GPU thinking: they suit everyone and cover most situations.</p>
+<p>An ASIC is a chip designed for a specific task. It doesn’t do everything, but on the task it was built for, it is far more efficient than a general-purpose chip.</p>
+<p>I once took a very specific question to a human counselor: in an extremely high-frequency exchange of resonance, why does reason get almost completely overwritten? Even after I gave plenty of premises and context, it ended up filed under “friction between people” or “an emotional incident.”</p>
+<p>The counselor wasn’t the problem. Deep questions of this kind need not breadth, but sustained digging.</p>
+<p>It’s like a GPU meeting an ASIC’s task. LSA wants to play the ASIC: not to solve every problem, but in moments of high emotional tension, to help you find the first question worth digging into, and then follow the vine to the next.</p>
+<h2>Three built-in limits of a human counselor</h2>
+<p>I’m absolutely not dismissing the value of human counselors. But when it comes to taking apart events full of emotional tension, three structural limits do exist:</p>
+<p>First, reading time. The background and context have to be rebuilt each time, and the first few sessions are often still warm-up.</p>
+<p>Second, context length. One session can only go so deep, and where you left off last time may not be remembered.</p>
+<p>Third, a subjective frame. The counselor’s own life and values affect where they stop and where they keep digging.</p>
+<p>AI doesn’t have these three limits. In seconds it can compare all the text, images and reports you’ve built up, and find repeating patterns even you hadn’t noticed. It doesn’t get tired or distracted, and it doesn’t shift its focus because of its own frame.</p>
+<h2>But AI has a ceiling of its own</h2>
+<p>Having named some of AI’s strengths, I should also point out its limits.</p>
+<p>AI basically only responds to what you put in. If you give it surface emotions, it gives you surface company.</p>
+<p>If you’re not honest enough with yourself, it will only help you optimize that dishonesty.</p>
+<p>That’s why the core of LSA isn’t the act of asking AI. It’s how honest, and how good, the questions are.</p>
+<p><strong class="w-hi">“There is only one premise: be extremely honest with yourself. Not with AI, not with the public. With yourself.”</strong></p>
+<p>AI also can’t give us the feeling of being seen by a real person. It won’t frown when you say the wrong thing, and its eyes won’t suddenly light up when you mention something.</p>
+<p>What makes a human counselor irreplaceable sits right on that subtle border.</p>
+<p>The two aren’t competitors. They’re different chips, handling tasks at different levels.</p>
+<h2>LSA isn’t salvation, and it shouldn’t become emotional dependence</h2>
+<p>The trend tells us AI is becoming a close friend to more and more people.</p>
+<p>But LSA wants to offer a reminder: <strong>the real destination is not to find an AI friend who will be with you forever.</strong></p>
+<p><strong class="w-hi">“It’s to use AI as a mirror and see more and more clearly who you are, and what you say and do under what conditions,</strong></p>
+<p><strong class="w-hi">so that the next time you meet a moment of such tension, you no longer need someone outside to catch you before you can land.”</strong></p>
+<p>That is the point of having your own fishing rod.</p>
+<h2>Questions for you</h2>
+<p>The last time you talked with AI, what did you ask?</p>
+<p>Were those questions looking for clues about your own system, or for emotional company?</p>
+<p>If it was the latter, is the place that needs company also telling you that something in your system deserves a careful look?</p>
+<p>If there’s something you’ve asked many people about, and AI too, and you still haven’t found the question that makes it feel clear, I’d like to invite you to send me one line:</p>
+<p><strong class="w-hi">‘I keep asking ________, but what I really want to ask might be ________.’</strong></p>
+<p>No explanation needed. No background needed.</p>
+<p>I’ll try to answer with one question.</p>
+  </div>
+  
+  <footer class="sign">
+    <p class="log">🌍 Message from Planet LSA-711 (38+ light years from Earth, which is also my age)</p><p class="log">[ Transmission from Robert on LSA-711 // 2026-05-12 00:00 UTC+8 🇹🇼 Taiwan Time ]</p>
+    
+    <p class="log">This piece is also listed under <a href="../../en/work/index.html">Work</a>.</p>
+  </footer>
+  
+  <div class="resonate" data-endpoint="https://script.google.com/macros/s/AKfycbxPF7zOsSah8MmHhBUXHvIFPNYMO0_fBYdG4oM2G9egW3bruhN4yqBLVe8m13TqyZ1t/exec" data-slug="lsa-003" data-name="艙房B 五層電子報｜為什麼AI適合扮演專用ASIC晶片，人類更像是通用GPU？" data-lang="en" hidden><button type="button" class="resonate-btn" aria-pressed="false"><svg class="hrt" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20 C5 15.2 3 12 3.4 9.2 C3.9 5.9 8.2 4.8 12 8.6 C15.8 4.8 20.1 5.9 20.6 9.2 C21 12 19 15.2 12 20Z"/></svg> Resonates</button><span class="resonate-count" aria-live="polite"></span></div>
+  <p class="share" data-title="Why AI fits the role of a specialized ASIC, while humans are more like general-purpose GPUs" data-lang="en" hidden><button type="button" class="share-btn"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 11H5.5v9.5h13V11H16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Share this</button><span class="share-msg" aria-live="polite"></span></p>
+  <nav class="pager pager-route" aria-label="Previous and next"><a class="pager-prev" href="../taxi-worldviews/en.html"><span class="log">← Previous</span><span class="pager-title">🚕 A night after overtime, in a taxi: feeling two views of the world</span></a><span class="pager-hub" aria-hidden="true"><svg class="pager-star" viewBox="0 0 100 100"><path fill="currentColor" d="M50 4C53 36 64 47 96 50C64 53 53 64 50 96C47 64 36 53 4 50C36 47 47 36 50 4Z"/></svg><span class="log">This one</span></span><a class="pager-next" href="../invasion-framing/en.html"><span class="log">Next →</span><span class="pager-title">A post that dressed up “invasion” as “the correct course of history”</span></a></nav>
+  <p class="transmit-cta" id="transmit-cta">Anything you’d like to say after reading? You don’t have to use your real name. <a class="btn" href="../../en/contact/index.html?re=lsa-003"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9 A8 8 0 0 0 15 20 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 14.5 L13 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M15 5 A5 5 0 0 1 19 9 M15 1.8 A8 8 0 0 1 22.2 9" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/></svg>Send me a message →</a></p>
+  <aside class="subscribe">
+  <h2>Subscribe to LSA (Life System Architecture)</h2>
+  <p>No algorithm in the way: new pieces go straight to your inbox.</p>
+  <div class="actions">
+    <a class="btn primary" href="https://www.linkedin.com/build-relation/newsletter-follow?entityUrn=7443931637530226688" target="_blank" rel="noopener">Subscribe on LinkedIn</a>
+    <a class="btn" href="https://lsa711.substack.com/" target="_blank" rel="noopener">Subscribe by email (Substack)</a>
+  </div>
+</aside>
+</article>
+<a class="float-nav" href="../archive/en.html" aria-label="Go to the list of all transmissions"><span aria-hidden="true">☰</span> All transmissions</a>
+</div>
+
+</main>
+<footer class="site-footer" id="site-footer">
+  <div class="wrap">
+    <p><svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 15.2 C1.5 17.6 1.6 19.4 4.6 19 C8 18.6 14 16 18.4 12.6 C22.6 9.4 23.2 6.8 19.6 7.4" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/><path d="M19 2.5 Q19 4.5 21 4.5 Q19 4.5 19 6.5 Q19 4.5 17 4.5 Q19 4.5 19 2.5Z" fill="var(--accent)"/></svg>Transmitted from planet LSA-711</p>
+    <p><a href="https://www.linkedin.com/in/roberthuang1987" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://lsa711.substack.com/" target="_blank" rel="noopener">Substack</a> · <a href="https://vocus.cc/user/robert-lsa" target="_blank" rel="noopener">Vocus</a> · <a href="mailto:lsa711.cybertron@gmail.com">Email</a> · <a href="../../en/contact/index.html"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9 A8 8 0 0 0 15 20 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 14.5 L13 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M15 5 A5 5 0 0 1 19 9 M15 1.8 A8 8 0 0 1 22.2 9" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/></svg>Send me a message</a> · <a href="../../qa/en.html"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5 h16 a1.5 1.5 0 0 1 1.5 1.5 v9 a1.5 1.5 0 0 1 -1.5 1.5 h-9 l-4.5 3.5 v-3.5 h-2.5 a1.5 1.5 0 0 1 -1.5 -1.5 v-9 a1.5 1.5 0 0 1 1.5 -1.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 9.6 a2 2 0 1 1 2.6 1.9 c-.6.2 -.6.6 -.6 1.2" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="14.6" r="1.1" fill="var(--accent)"/></svg>FAQ</a> · <a href="../../en/deck-plan/index.html?at=lsa"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12 C2.5 8 6 6 10 6 H19 L22 12 L19 18 H10 C6 18 2.5 16 2.5 12Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 6 V18 M15 6 V18" stroke="currentColor" stroke-width="1.4"/><circle cx="12.5" cy="12" r="1.8" fill="var(--accent)"/></svg>Deck plan (site map)</a></p>
+    <p>© 2026 Robert Huang 黃星翰</p>
+    <p class="license">Articles and card text are licensed under <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.en" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a>: feel free to share with credit; no commercial use, no modifications. Photos and character art: all rights reserved, so please ask before using them. Tools follow the license shown on their own page.</p>
+    <p class="disclaimer">All content and views on this site are Robert’s own independent observations and do not represent the position of any current or former employer. Nothing here is investment advice.</p>
+    <p class="privacy">This site counts anonymous visits with GoatCounter: no cookies, no stored IP addresses, no personal tracking. “<svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20 C5 15.2 3 12 3.4 9.2 C3.9 5.9 8.2 4.8 12 8.6 C15.8 4.8 20.1 5.9 20.6 9.2 C21 12 19 15.2 12 20Z" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/></svg>Resonates” counts are kept in Robert’s Google Sheet, so pages with that button fetch the count from Google. Your theme and music choice, the hearts you’ve given, the fragments you’ve collected, the articles you’ve read, and the stamps, stickers, name and photo in your passport and suitcase stay in your own browser.</p>
+  </div>
+</footer>
+<script src="../../js/site.js?v=0869cd03"></script>
+<script src="../../js/flip.js?v=475d6338" onerror="document.documentElement.classList.remove('js')"></script>
+<script src="../../js/reading-data.js?v=f0ed6668"></script>
+<script src="../../js/reading.js?v=7fe157d0"></script>
+<script src="../../js/resonate.js?v=90e3d6e1"></script>
+<!-- 瀏覽人次統計（GoatCounter，2026-10-22 起，代碼 lsa711）：不用 Cookie、不存 IP；後台 https://lsa711.goatcounter.com
+     寫 https:// 而不是 //：在本機直接打開檔案時才不會去找本機路徑而報錯（本機預覽本來就不計數） -->
+<!-- 同一頁有「…/cybertron」和「…/cybertron/index.html」兩種網址，GoatCounter 會拆成兩行算；統一去掉 index.html（2026-11-02） -->
+<script>window.goatcounter = {path: function(p) { return p.replace(/\/index\.html(?=$|\?)/, '') || '/'; }};</script>
+<script data-goatcounter="https://lsa711.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

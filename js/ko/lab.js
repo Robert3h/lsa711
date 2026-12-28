@@ -152,7 +152,7 @@
         card.appendChild(el('p', 'sub', 'LSA는 어느 쪽이 더 낫다고 평가하지 않아요. 내가 평소 어느 쪽에 서는지 보여 줄 뿐이에요.'));
         var row = el('div', 'actions');
         row.appendChild(btn('처음부터 다시', 'primary', start));
-        row.appendChild(link('이 이스터 에그의 글 LSA_012 읽기(중국어)', '../../lsa-012/index.html'));
+        row.appendChild(link('이 이스터 에그의 글 LSA_012 읽기(중국어)', '../../lsa-012/ko.html'));
         card.appendChild(row);
         log.appendChild(card);
         focusFirst(card);   // 最後一個選項按下後就消失了，焦點移到結果卡，鍵盤使用者不用從頁首重來（健檢 C4）
