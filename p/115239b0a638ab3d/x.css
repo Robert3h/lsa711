@@ -13,10 +13,15 @@ main { overflow-x: clip; }
 .l15-hall-b { color: var(--screen-muted); }
 .l15-hall-b p { margin-bottom: 1em; }
 .l15-film-pic { position: relative; display: block; }
-.l15-cc { display: block; padding: 10px 20px 0; font-size: .9rem; line-height: 1.6; color: var(--screen-muted); }   
+.l15-hall .l15-cc { margin: 0; padding: 10px 20px 0; font-size: .9rem; line-height: 1.6; color: var(--screen-muted); }   
 .article .l15-ai { color: var(--muted); font-size: .85rem; margin: 6px 0 0; }
-.l15-film { display: block; color: inherit; text-decoration: none; }
-.l15-film::after { content: none !important; }
+a.l15-film-pic { color: inherit; text-decoration: none; }
+a.l15-film-pic::after { content: none !important; }
+.l15-film-pic[hidden] { display: none; }
+.l15-film iframe { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 0; background: #000; }   
+.l15-hall .l15-yt { margin: 0; padding: 0 20px; font-size: .9rem; }
+.l15-yt a { display: inline-flex; align-items: center; min-height: 44px; color: #d97757; }
+.l15-film-play.l15-film-wait { background: #1b222d; color: #d5dbe4; }   
 .l15-film img { width: 100%; }
 .l15-film-play {
   position: absolute; left: 6.4%; top: 63%; display: inline-flex; align-items: center; gap: 10px;
@@ -24,7 +29,7 @@ main { overflow-x: clip; }
 }
 .l15-film-play svg { width: 15px; height: 17px; flex: none; }
 .l15-film-play .t { font-family: var(--font-log); font-weight: 400; font-size: .9em; }
-.l15-film:hover .l15-film-play, .l15-film:focus-visible .l15-film-play { background: #eb9474; }
+a.l15-film-pic:hover .l15-film-play, a.l15-film-pic:focus-visible .l15-film-play { background: #eb9474; }
 .l15-open-letter { margin-top: 6px; }
 .l15-hall .btn { --accent: #d97757; --on-accent: #0f1113; --accent-strong: #eb9474; --surface: #101a28; min-height: 48px; }
 html:not(.l15-sealed) .l15-open-letter { display: none; }
@@ -36,6 +41,7 @@ html:not(.l15-sealed) .l15-open-letter { display: none; }
     column-gap: clamp(28px, 3.5vw, 64px); row-gap: 1em; min-height: calc(100vh - var(--header-h)); padding: 16px 0 16px clamp(24px, 4vw, 72px);
   }
   .l15-hall-a, .l15-hall-b { padding: 0; }
+  .l15-hall .l15-yt, .l15-hall .l15-cc { padding-left: 0; }
   .l15-film { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
   .l15-hall-a { align-self: end; } .l15-hall-b { align-self: start; font-size: .95rem; }
   .l15-hall p { margin-bottom: .45em; line-height: 1.7; }
