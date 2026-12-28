@@ -9,7 +9,8 @@
   var track = box.querySelector('.pp-track'), nav = box.querySelector('.pp-nav');
   var prev = nav.querySelector('.pp-prev'), next = nav.querySelector('.pp-next'), count = nav.querySelector('.pp-count');
   var phone = window.matchMedia('(max-width: 759px)'), header = document.querySelector('.site-header');
-  var en = document.documentElement.lang === 'en', nextLabel = next.getAttribute('aria-label'), atEnd = false;
+  var lg = document.documentElement.lang.slice(0, 2), nextLabel = next.getAttribute('aria-label'), atEnd = false;
+  var CONT = { en: ' · CONT.', ja: '（続き）', ko: ' · 계속' }[lg] || ' · 續', COVER = { en: 'Back to the cover', ja: '表紙に戻る', ko: '표지로 돌아가기' }[lg] || '回到封面';   // 四種語言（2026-12-28）
   function units() { return track.querySelectorAll(phone.matches ? '.pp-page' : '.pp-spread'); }
   function index() { return Math.round(track.scrollLeft / track.clientWidth); }
   // 蓋章動畫（2026-12-10 Robert：只放紀念版）：第一次翻到的那一頁（電腦是那一組攤開頁），章一枚一枚蓋下去；系統設定減少動態時不播
@@ -54,7 +55,7 @@
     prev.disabled = i <= 0;
     atEnd = i >= n - 1;
     next.textContent = atEnd ? '↺' : '→';
-    next.setAttribute('aria-label', atEnd ? (en ? 'Back to the cover' : '回到封面') : nextLabel);
+    next.setAttribute('aria-label', atEnd ? COVER : nextLabel);
     var cur = units()[i];
     // 子琦提示：翻到封底前的最後一頁內容（自動分頁後可能是「續」頁）就出現
     if (atEnd || (cur && (cur.classList.contains('pp-final') || cur.querySelector('.pp-final')))) hint();
@@ -290,7 +291,7 @@
     c.className = 'pp-page pp-paper pp-cont' + (from.classList.contains('pp-last') ? ' pp-last' : '') + (from.classList.contains('pp-yours') ? ' pp-yours' : '');   // 蓋章頁拆成兩頁時，章的樣式要跟著走
     c.ppFrom = from;
     var ph = from.querySelector('.pp-ph');
-    if (ph) { ph = ph.cloneNode(true); ph.lastElementChild.textContent += en ? ' · CONT.' : ' · 續'; c.appendChild(ph); }
+    if (ph) { ph = ph.cloneNode(true); ph.lastElementChild.textContent += CONT; c.appendChild(ph); }
     return c;
   }
   function layout(force) {

@@ -4,6 +4,7 @@
 // 檔案和畫面都不提示可以改（同一天 Robert：「不就等於暗示大家可以修改，就少了蒐集的樂趣」）；懂的人自己會發現。
 // 改過數字的檔案照樣收；但只認下面列出來的紀錄、格式也要對，壞掉的欄位跳過，不會把網站弄壞。
 (function () {
+  var _ = window.LSA_SAY || function (s) { return s; };                // 外語頁的字；軌道計時器是獨立的一頁，沒有 site.js，就原樣顯示
   var DAY = /^\d{4}-\d\d-\d\d$/, SLUG = /^[\w-]{1,80}$/;
   function day(v) { return typeof v === 'string' && DAY.test(v) ? v : null; }
   function text(v, n) { return typeof v === 'string' ? v.slice(0, n) : ''; }
@@ -58,8 +59,8 @@
     // 這份紀錄裡有哪些私人的東西：下載之前先問要不要一起放進去
     own: function (keys) {
       var has = function (k) { return keys.indexOf(k) >= 0 && get(k); }, o = [];
-      if (has('voy-name')) o.push('名字'); if (has('voy-photo')) o.push('照片');
-      if (list(has('lsa711-orbit-log')).some(function (x) { return x && x.name; })) o.push('計時器的任務名稱');
+      if (has('voy-name')) o.push(_('名字')); if (has('voy-photo')) o.push(_('照片'));
+      if (list(has('lsa711-orbit-log')).some(function (x) { return x && x.name; })) o.push(_('計時器的任務名稱'));
       return o;
     },
     // 下載：回傳裡面有幾種紀錄，0 就是還沒有東西可以存。bare：不放名字、照片和任務名稱

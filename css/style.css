@@ -123,6 +123,40 @@ a[target="_blank"]::after { content: " ↗"; font-size: 0.85em; }
 .lang-cur { color: var(--accent); font-weight: 600; }
 .lang-switch .l-short { display: none; }
 .zh-tag { color: var(--muted); }
+/* 國旗切換（2026-12-28，Robert：「國旗等於語言」；目前的語言加橘框，和計時器的國旗按鈕同一套）。
+   電腦一排；1023px 以下頁首放不下，先放目前這一面，點開才出現全部 */
+.site-header .lang-flags, .site-header .lang-pick { order: 3; }
+.lang-flags { display: flex; gap: 2px; }
+.flag { width: 44px; height: 40px; display: grid; place-items: center; box-sizing: border-box; border: 2px solid transparent; border-radius: 8px; }
+a.flag:hover { background: var(--surface); border-color: var(--rule); }
+.flag.is-on { border-color: var(--accent); }
+.flag img, .lang-pick summary img { width: 30px; height: 20px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(128, 128, 128, .55); }   /* 細框：日本國旗的白底放在淺色頁面上，沒有框會看不到邊 */
+.site-header .wrap > .lang-pick { display: none; position: relative; }
+.lang-pick summary { list-style: none; cursor: pointer; min-height: 44px; margin: -4px 0; padding: 0 4px; display: flex; align-items: center; gap: 6px; color: var(--accent); }
+.lang-pick summary::-webkit-details-marker { display: none; }
+.lang-pick .lang-flags { position: absolute; right: 0; top: 46px; z-index: 5; padding: 4px; background: var(--bg); border: 1px solid var(--rule); border-radius: 10px; }
+.lang-pick .flag { height: 44px; }
+@media (max-width: 1023px) {
+  .site-header .wrap > .lang-flags { display: none; }
+  .site-header .wrap > .lang-pick { display: block; order: 2; }
+}
+@media (max-width: 374px) {
+  .site-header .wrap:has(> .lang-pick) { column-gap: 8px; }
+  .lang-pick summary { padding: 0; gap: 3px; }
+  .lang-pick .lang-flags { right: -44px; }
+}
+/* 日文頁：漢字用日文字型的寫法；換行照詞，不把一個詞切成兩半（瀏覽器不支援時照原本的方式斷行） */
+:root[lang="ja"] {
+  --font-body: -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", Meiryo, "Yu Gothic UI", sans-serif;   /* 不放 system-ui：中文版 Windows 會拿到微軟正黑體，標點跑到字的正中間 */
+  --font-log: "Cascadia Mono", Consolas, "SFMono-Regular", Menlo, "Noto Sans Mono", "Hiragino Sans", "Noto Sans JP", Meiryo, "Yu Gothic UI", monospace;
+}
+:root[lang="ja"] :is(h1, h2, h3, label, .btn, .lead, .qa-bubble, .pp-hint, .ps-top p) { word-break: normal; word-break: auto-phrase; }
+/* 韓文頁：韓文字型放前面；只在空格換行，不把一個詞切成兩半 */
+:root[lang="ko"] {
+  --font-body: -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  --font-log: "Cascadia Mono", Consolas, "SFMono-Regular", Menlo, "Noto Sans Mono", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", monospace;
+}
+:root[lang="ko"] body { word-break: keep-all; overflow-wrap: break-word; }
 .entries .abstract { display: block; margin-top: 6px; color: var(--muted); font-size: 0.95rem; line-height: 1.65; }
 
 .theme-toggle {

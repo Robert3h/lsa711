@@ -5,11 +5,16 @@
   var root = document.documentElement;
   // 英文頁面的按鈕與提示文字改用英文
   var EN = (root.getAttribute('lang') || '').indexOf('en') === 0;
+  var JA = root.getAttribute('lang') === 'ja';                  // 日文頁（2026-12-28）
+  var KO = root.getAttribute('lang') === 'ko';                  // 韓文頁（2026-12-28）
+  function tr(zh, en, ja, ko) { return EN ? en : JA ? ja : KO ? ko : zh; }
+  // 護照、行李箱等程式裡的字（2026-12-28）：中文寫在各支 js 裡，外語頁多載入 js/lang-xx.js（工具/site_lang.py 產生），找不到就顯示中文。{n} 這種記號換成數字
+  window.LSA_SAY = function (s, v) { s = (window.LSA_T || {})[s] || s; return v ? s.replace(/\{(\w+)\}/g, function (m, k) { return k in v ? v[k] : m; }) : s; };
   var toggle = document.querySelector('.theme-toggle');
   function paint() {
     var dark = root.getAttribute('data-theme') !== 'light';
     if (toggle) {
-      toggle.textContent = EN ? (dark ? 'Light mode' : 'Dark mode') : (dark ? '切換淺色' : '切換深色');
+      toggle.textContent = dark ? tr('切換淺色', 'Light mode', 'ライト表示', '라이트 모드') : tr('切換深色', 'Dark mode', 'ダーク表示', '다크 모드');
       toggle.setAttribute('aria-pressed', String(!dark));
     }
   }
@@ -36,7 +41,7 @@
   // ---------- 1c. 標題照詞換行（2026-12-25，網站檢查第 2 項）----------
   // 中文每個字中間都能換行，標題常把一個詞切成兩半（「經營分析／師」）。用瀏覽器內建的斷詞，在詞和詞之間放 <wbr>，
   // 配合 style.css 的 .by-word 只在那些地方換行。瀏覽器不支援時照原本的方式斷行，不影響閱讀。
-  if (!EN && window.Intl && Intl.Segmenter) {
+  if (!EN && !JA && window.Intl && Intl.Segmenter) {
     var words = new Intl.Segmenter('zh-Hant', { granularity: 'word' });
     var WHOLE = /[「『《][^「」『』《》]{1,6}[」』》]|經營分析師|星海圖|陳雙宇|永瀨子琦|雙宇|子琦|黃星翰|[白金星綠橙墨銀]羽|星羽號|賽博創界|設定集|去過|讀過/g;   // 整組不拆：六個字以內的引號、名字、斷詞常拆錯的詞
     var CJK = /[\u3400-\u9fff]/, OPEN = /[「『《（(〈【\s]/, SHUT = /[」』》）)〉】，。、：；？！…—～·\s]/, TAIL = /[的了嗎呢吧著們地得]/;
@@ -128,14 +133,15 @@
   // 電腦：Windows 的分享面板很少人用，直接複製連結、跳一句「已複製」。分享的是正式網址（canonical），不帶 ?、# 這些參數。
   document.querySelectorAll('.share').forEach(function (box) {
     var btn = box.querySelector('.share-btn'), msg = box.querySelector('.share-msg');
-    var en = box.getAttribute('data-lang') === 'en', title = box.getAttribute('data-title') || document.title;
+    var title = box.getAttribute('data-title') || document.title;
     var can = document.querySelector('link[rel="canonical"]');
     var url = can ? can.href : location.href.split(/[?#]/)[0];
     var touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    function say3(zh, en, ja, ko) { return { en: en, ja: ja, ko: ko }[box.getAttribute('data-lang')] || zh; }
     function tell(t) { msg.textContent = t; clearTimeout(box._t); box._t = setTimeout(function () { msg.textContent = ''; }, 4000); }
     function copy() {
-      var ok = en ? 'Link copied. Paste it anywhere.' : '已複製連結，貼到任何地方都可以。';
-      var fail = function () { tell(fallbackCopy(url) ? ok : (en ? 'Please copy this link: ' : '請手動複製這個連結：') + url); };
+      var ok = say3('已複製連結，貼到任何地方都可以。', 'Link copied. Paste it anywhere.', 'リンクをコピーしました。好きな場所に貼り付けてください。', '링크를 복사했어요. 원하는 곳에 붙여 넣으세요.');
+      var fail = function () { tell(fallbackCopy(url) ? ok : say3('請手動複製這個連結：', 'Please copy this link: ', 'このリンクをコピーしてください：', '이 링크를 복사해 주세요: ') + url); };
       if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(url).then(function () { tell(ok); }, fail);
       else fail();
     }
@@ -214,8 +220,8 @@
     var up = document.createElement('button');
     up.type = 'button';
     up.className = 'to-top is-hidden';
-    up.setAttribute('aria-label', EN ? 'Back to top' : '回到最頂端');
-    up.title = EN ? 'Back to top' : '回到最頂端';
+    up.title = tr('回到最頂端', 'Back to top', 'ページの先頭へ', '맨 위로');
+    up.setAttribute('aria-label', up.title);
     up.innerHTML = '<span aria-hidden="true">↑</span>';
     dock.insertBefore(up, dock.firstChild);
     var REDUCE_TOP = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -446,8 +452,7 @@
     var SITE_ROOT = me ? me.getAttribute('src').replace(/js\/site\.js.*$/, '') : '';
     var title = main.querySelector('h1');
     if (title && title.closest('.visually-hidden')) title = null;    // 只給報讀軟體的隱藏標題，看不到位置，改用第一段
-    var T = EN ? { top: 'Top', list: 'Sections on this page', open: 'Jump to a section' }
-               : { top: '開頭', list: '這一頁的段落', open: '跳到其他段落' };
+    var T = { top: tr('開頭', 'Top', '冒頭', '처음'), list: tr('這一頁的段落', 'Sections on this page', 'このページの見出し', '이 페이지의 단락'), open: tr('跳到其他段落', 'Jump to a section', 'ほかの見出しへ', '다른 단락으로') };
 
     var bar = document.createElement('div');
     bar.className = 'toc-bar';
@@ -500,7 +505,8 @@
       // 跳到段落時，標題停在位置條下方，不會被蓋住。頁首的高度已經由 html 的 scroll-padding-top 讓出來了，
       // 這裡只補位置條的高度（兩個都算頁首會重複，標題停太低、橘色停在前一段）
       root.style.setProperty('--toc-offset', Math.round(bar.offsetHeight + 8) + 'px');
-      var show = (title || heads[0]).getBoundingClientRect().bottom < hb;
+      var mark = title || heads[0];
+      var show = mark.offsetParent !== null && mark.getBoundingClientRect().bottom < hb;   // 段落還藏著時不出現
       bar.classList.toggle('show', show);
       if (!show) set(false);
       var cur = -1;

@@ -4,6 +4,7 @@
 (function () {
   var box = document.getElementById('suitcase');
   if (!box) return;
+  var _ = window.LSA_SAY, gap = /^(en|ko)/.test(document.documentElement.lang) ? ' ' : '';      // 外語頁的字（js/site.js、js/lang-xx.js）；英文、韓文兩句話之間要空一格
   var stage = box.querySelector('.cs-stage'), demo = +(location.search.match(/[?&]demo=([12])/) || [])[1] || 0;
   function load(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
   function got() {
@@ -22,22 +23,23 @@
     var g = got(), list = [].slice.call(stage.querySelectorAll('.stk:not(.is-lock)')), have = 0, behind = 0, todo = box.querySelector('.cs-todo'), wait = { front: 0, back: 0 };
     var fill = function (k, v) { [].forEach.call(stage.querySelectorAll('[data-fill="' + k + '"]'), function (x) { x.textContent = v; }); };
     fill('stamps', g.stamps + '/' + g.all); fill('stars', g.n + '/' + g.total); fill('frags', Math.min(3, g.frags) + '/3');
-    if (g.k.ticket) { fill('class', g.ticket.zh); fill('seat', String(g.ticket.seat || '').split('-').pop())   /* S+-D4-12 太長，票根只放最後一段 */; fill('date', 'SW711 · ' + g.ticket.date); stage.querySelector('[data-k="ticket"]').dataset.tier = g.ticket.t; }
+    if (g.k.ticket) { fill('class', _(g.ticket.zh)); fill('seat', String(g.ticket.seat || '').split('-').pop())   /* S+-D4-12 太長，票根只放最後一段 */; fill('date', 'SW711 · ' + g.ticket.date); stage.querySelector('[data-k="ticket"]').dataset.tier = g.ticket.t; }
     stage.querySelector('[data-k="passport"]').classList.toggle('is-gold', !!g.all && g.stamps === g.all); stage.querySelector('[data-k="map"]').classList.toggle('is-gold', !!g.full);
     todo.textContent = '';
     list.forEach(function (li) {
       var a = li.firstElementChild, on = !!g.k[li.dataset.k];
-      if (on) { have++; if (li.closest('.cs-face').dataset.side === 'back') behind++; if (!li.classList.contains('is-on')) { li.style.animationDelay = (.25 + wait[li.closest('.cs-face').dataset.side]++ * .16) + 's'; li.classList.add('is-on'); } a.setAttribute('aria-label', a.dataset.name + '：已經貼上'); return; }
+      if (on) { have++; if (li.closest('.cs-face').dataset.side === 'back') behind++; if (!li.classList.contains('is-on')) { li.style.animationDelay = (.25 + wait[li.closest('.cs-face').dataset.side]++ * .16) + 's'; li.classList.add('is-on'); } a.setAttribute('aria-label', _('{k}：已經貼上', { k: a.dataset.name })); return; }
       li.classList.remove('is-on');
-      a.setAttribute('aria-label', a.dataset.name + '：還沒拿到，' + a.dataset.how);
-      var row = document.createElement('li'), l = document.createElement('a'); l.href = a.getAttribute('href'); l.textContent = a.dataset.how + ' →'; row.appendChild(document.createTextNode(a.dataset.name + '：')); row.appendChild(l); todo.appendChild(row);
+      a.setAttribute('aria-label', _('{k}：還沒拿到，{how}', { k: a.dataset.name, how: a.dataset.how }));
+      var row = document.createElement('li'), l = document.createElement('a'); l.href = a.getAttribute('href'); l.textContent = a.dataset.how + ' →'; row.appendChild(document.createTextNode(_('{k}：', { k: a.dataset.name }))); row.appendChild(l); todo.appendChild(row);
     });
     box.querySelector('.cs-num b').textContent = have; keep.hidden = !have; now = { n: have, all: list.length };
     // 貼滿一次就把五種顏色打開並記住：之後網站加了新貼紙，已經拿到的顏色不收回
     if (have === list.length && !demo) try { localStorage.setItem('lsa-colors', '1'); } catch (e) {}
     [].forEach.call(box.querySelectorAll('.cs-gift'), function (b) { b.hidden = !(have === list.length || (!demo && load('lsa-colors', 0))); });
     box.querySelector('.cs-h').hidden = todo.hidden = have === list.length;
-    box.querySelector('.cs-say').textContent = !have ? '行李箱還是新的，一張貼紙都沒有。先去哪一站好呢？' : have === list.length ? '全部貼滿了。海關一看就知道你是常客，所以我多留了幾種顏色給你挑。' : '已經貼了 ' + have + ' 張' + (behind && !turned ? (behind === have ? '，貼在背面' : '，其中 ' + behind + ' 張在背面') + '。翻過來看看呀。' : '。點貼紙可以回到那個地方，虛線是還沒去過的。');
+    box.querySelector('.cs-say').textContent = !have ? _('行李箱還是新的，一張貼紙都沒有。先去哪一站好呢？') : have === list.length ? _('全部貼滿了。海關一看就知道你是常客，所以我多留了幾種顏色給你挑。') :
+      !behind || turned ? _('已經貼了 {n} 張。點貼紙可以回到那個地方，虛線是還沒去過的。', { n: have }) : behind === have ? _('已經貼了 {n} 張，貼在背面。翻過來看看呀。', { n: have }) : _('已經貼了 {n} 張，其中 {m} 張在背面。翻過來看看呀。', { n: have, m: behind });
   }
   // 轉身：箱子側過去再轉回來，中途換面。貼紙第一次看到時才播貼上去的動畫，之後翻面不重播
   var turn = stage.querySelector('.cs-turn'), flip = stage.querySelector('.cs-flip'), say = box.querySelector('.cs-say'), still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, busy = false;
@@ -47,13 +49,13 @@
     if (!still) turn.classList.add('is-out');
     setTimeout(function () {
       [].forEach.call(here.querySelectorAll('.stk.is-on'), function (x) { x.classList.add('is-set'); });
-      here.hidden = true; then.hidden = false; flip.textContent = back ? '翻回正面 ↻' : '翻到背面 ↻';
-      if (back) say.textContent = '背面是艙房的窗戶，去過哪一間，就有哪一扇。'; else draw();
+      here.hidden = true; then.hidden = false; flip.textContent = back ? _('翻回正面 ↻') : _('翻到背面 ↻');
+      if (back) say.textContent = _('背面是艙房的窗戶，去過哪一間，就有哪一扇。'); else draw();
       if (!still) { turn.classList.remove('is-out'); turn.classList.add('is-in'); void turn.offsetWidth; turn.classList.remove('is-in'); }
       setTimeout(function () { busy = false; }, still ? 0 : 260);
     }, still ? 0 : 240);
   });
-  stage.querySelector('.is-lock button').addEventListener('click', function () { say.textContent = '這間艙房還鎖著。我知道裡面是什麼，但我不說。'; say.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' }); });
+  stage.querySelector('.is-lock button').addEventListener('click', function () { say.textContent = _('這間艙房還鎖著。我知道裡面是什麼，但我不說。'); say.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' }); });
   function color(c) { var b = c && /^\w+$/.test(c) && box.querySelector('.cs-pick [data-c="' + c + '"]:not([hidden])'); c = b ? c : 'silver'; stage.dataset.case = c; [].forEach.call(box.querySelectorAll('.cs-pick button'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.c === c)); }); }
   box.querySelector('.cs-pick').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
@@ -68,14 +70,14 @@
   });
   // 紀錄檔（js/backup.js）：下載帶走，換裝置再上傳。上傳是併進來，只會變多；下載前先問要不要放名字、照片和任務名稱（2026-12-27）
   var up = box.querySelector('.cs-load'), pick = box.querySelector('.cs-file input'), tell = function (t) { say.textContent = t; say.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' }); };
-  var OOPS = { json: '這個檔案我讀不懂，可能是少了一個逗號或引號。你原本的紀錄沒有動到。', other: '這不是 LSA-711 的紀錄檔。你原本的紀錄沒有動到。', empty: '這個檔案裡沒有我認得的紀錄。你原本的紀錄沒有動到。', big: '這個檔案太大了，不像是紀錄檔。你原本的紀錄沒有動到。' };
+  var OOPS = { json: _('這個檔案我讀不懂，可能是少了一個逗號或引號。你原本的紀錄沒有動到。'), other: _('這不是 LSA-711 的紀錄檔。你原本的紀錄沒有動到。'), empty: _('這個檔案裡沒有我認得的紀錄。你原本的紀錄沒有動到。'), big: _('這個檔案太大了，不像是紀錄檔。你原本的紀錄沒有動到。') };
   box.querySelector('.cs-save').addEventListener('click', function () {
-    var own = LSA_BACKUP.own(LSA_BACKUP.keys).join('、'), go = function (bare) {
-      var n = LSA_BACKUP.save(LSA_BACKUP.keys, 'LSA-711_我的紀錄', bare);
-      tell(!n ? '行李箱還是空的，沒有東西可以打包。先去走走吧。' : '紀錄檔開始下載了。' + (!own ? '' : bare ? '裡面只有旅程紀錄。' : '裡面有你的' + own + '，傳給別人之前先想一下。'));
+    var own = LSA_BACKUP.own(LSA_BACKUP.keys).join(_('、')), go = function (bare) {
+      var n = LSA_BACKUP.save(LSA_BACKUP.keys, _('LSA-711_我的紀錄'), bare);
+      tell(!n ? _('行李箱還是空的，沒有東西可以打包。先去走走吧。') : !own ? _('紀錄檔開始下載了。') : bare ? _('紀錄檔開始下載了。裡面只有旅程紀錄。') : _('紀錄檔開始下載了。裡面有你的{what}，傳給別人之前先想一下。', { what: own }));
     };
     if (!own) return go(false);
-    LSA_ASK(this, { say: '要把你的' + own + '也一起裝箱嗎？檔案如果會傳給別人，只帶旅程紀錄比較安心。', what: '旅程紀錄：讀過的文章、護照的章、登機證、貼紙和計時器的時間。', no: '只帶旅程紀錄', other: function () { go(true); }, yes: '全部都帶' }, function () { go(false); });
+    LSA_ASK(this, { say: _('要把你的{what}也一起裝箱嗎？檔案如果會傳給別人，只帶旅程紀錄比較安心。', { what: own }), what: _('旅程紀錄：讀過的文章、護照的章、登機證、貼紙和計時器的時間。'), no: _('只帶旅程紀錄'), other: function () { go(true); }, yes: _('全部都帶') }, function () { go(false); });
   });
   up.addEventListener('click', function () { pick.click(); });
   pick.addEventListener('change', function () {
@@ -84,13 +86,13 @@
       if (err) return tell(OOPS[err]);
       var d = r.data, has = [], go = function () {
         var was = LSA_ME().n, more = r.put(), n;
-        if (more === null) return tell('這台裝置存不下，可能是照片太大。你原本的紀錄沒有動到。');
+        if (more === null) return tell(_('這台裝置存不下，可能是照片太大。你原本的紀錄沒有動到。'));
         draw(); mine(); n = LSA_ME().n;
-        tell((more ? '歡迎回來，行李都到齊了，我一件一件幫你貼回去。' : '這個檔案裡的，這台裝置都已經有了，不用再搬。') + (was && n > was ? '星星從 ' + was + ' 顆變成 ' + n + ' 顆。' : '') + (r.bad ? '有 ' + r.bad + ' 項我認不得，先跳過了。' : ''));
+        tell([more ? _('歡迎回來，行李都到齊了，我一件一件幫你貼回去。') : _('這個檔案裡的，這台裝置都已經有了，不用再搬。'), was && n > was ? _('星星從 {a} 顆變成 {b} 顆。', { a: was, b: n }) : '', r.bad ? _('有 {n} 項我認不得，先跳過了。', { n: r.bad }) : ''].filter(Boolean).join(gap));
       };
-      if (d['lsa-read']) has.push(Object.keys(d['lsa-read']).length + ' 顆星'); if (d['lsa-ticket']) has.push('登機證'); if (d['lsa-fragments']) has.push(d['lsa-fragments'].length + ' 段傳訊碎片'); if (d['lsa711-orbit-log']) has.push('計時器日誌 ' + d['lsa711-orbit-log'].length + ' 筆'); if (d['voy-name'] || d['voy-photo']) has.push('名字或照片');
+      if (d['lsa-read']) has.push(_('{n} 顆星', { n: Object.keys(d['lsa-read']).length })); if (d['lsa-ticket']) has.push(_('登機證')); if (d['lsa-fragments']) has.push(_('{n} 段傳訊碎片', { n: d['lsa-fragments'].length })); if (d['lsa711-orbit-log']) has.push(_('計時器日誌 {n} 筆', { n: d['lsa711-orbit-log'].length })); if (d['voy-name'] || d['voy-photo']) has.push(_('名字或照片'));
       if (!LSA_BACKUP.keys.some(function (k) { return k !== 'lsa-case' && localStorage.getItem(k) !== null; })) return go();   // 新裝置，直接放進來，不用問
-      LSA_ASK(up, { say: '要把這個檔案裡的行李搬進來嗎？這台裝置上已經有的都會留著，只會變多。', what: '檔案裡有：' + (has.join('、') || '一些小紀錄') + (r.saved ? '（' + r.saved + ' 下載的）' : '') + '。', no: '先不要', yes: '搬進來' }, go);
+      LSA_ASK(up, { say: _('要把這個檔案裡的行李搬進來嗎？這台裝置上已經有的都會留著，只會變多。'), what: (function (v) { return r.saved ? _('檔案裡有：{what}（{d} 下載的）。', v) : _('檔案裡有：{what}。', v); })({ what: has.join(_('、')) || _('一些小紀錄'), d: r.saved }), no: _('先不要'), yes: _('搬進來') }, go);
     });
   });
   window.addEventListener('pageshow', function (e) { if (e.persisted) draw(); });

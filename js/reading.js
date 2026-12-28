@@ -4,6 +4,7 @@
 (function () {
   var D = window.LSA_LOG;
   if (!D) return;
+  var _ = window.LSA_SAY;                                      // 外語頁的字（js/site.js、js/lang-xx.js）；中文頁原樣顯示
   var READ = 'lsa-read', LAST = 'lsa-last', DONE = 'lsa-done', SEEN = 'lsa-stamped', TICKET = 'lsa-ticket', ENTRY = 'lsa-entry';   // SEEN：護照上已經蓋過的章；ENTRY：第一次打開護照的日期
   var TOTAL = D.total;
   function load(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
@@ -33,10 +34,10 @@
     var roomB = D.b, roomA = all.filter(function (s) { return D.b.indexOf(s) < 0 && D.eggs.indexOf(s) < 0; });
     function one(k, name, list) { var ds = list.filter(function (s) { return r[s]; }).map(function (s) { return r[s]; }).sort(); return { k: k, n: name, have: Math.min(1, ds.length), need: 1, d: ds[0] }; }
     function whole(k, name, list, need) { var ds = list.filter(function (s) { return r[s]; }).map(function (s) { return r[s]; }).sort(); return { k: k, n: name, have: Math.min(need, ds.length), need: need, d: ds[Math.min(need, ds.length) - 1] }; }
-    var entry = one('entry', '入境', all);
+    var entry = one('entry', _('入境'), all);
     if (typeof came === 'string') { entry.have = 1; if (!entry.d || came < entry.d) entry.d = came; }
-    return [entry, whole('a', '生活隨筆', roomA, 3), whole('b', '五層電子報', roomB, 3), one('crew', '宇琦對話', D.eggs), { k: 'lab', n: '創作實驗室', have: flew, need: 1, d: flew ? t.first || t.date : '' }]
-      .concat(D.routes.map(function (x) { return whole(x.k, x.n, x.s, x.s.length); }), [whole('all', '星海全亮', all, TOTAL)])
+    return [entry, whole('a', _('生活隨筆'), roomA, 3), whole('b', _('五層電子報'), roomB, 3), one('crew', _('宇琦對話'), D.eggs), { k: 'lab', n: _('創作實驗室'), have: flew, need: 1, d: flew ? t.first || t.date : '' }]
+      .concat(D.routes.map(function (x) { return whole(x.k, _(x.n), x.s, x.s.length); }), [whole('all', _('星海全亮'), all, TOTAL)])
       .map(function (s) {
         s.on = s.have >= s.need || had.indexOf(s.k) >= 0;      // 蓋過的章不會收回（航線之後可能加新文章）
         if (s.k === 'all' && end) { s.on = true; s.d = end.d; }
@@ -51,7 +52,8 @@
   // ---------- 文章頁：讀到簽名檔才算讀完 ----------
   // 直接拉到底不算：要在這一頁待滿 8 秒（分頁在背景時不計時）。2026-12-26 從 20 秒改短，而且一捲到簽名檔就馬上出現（Robert：子琦要等好幾秒才出來）
   var art = document.querySelector('.article'), sign = art && art.querySelector('.sign');
-  var here = (location.pathname.match(/\/lsa\/([\w-]+)\/(?:index\.html)?$/) || [])[1];
+  // 有外語版的文章，讀哪一種語言都算讀過同一篇
+  var here = (location.pathname.match(window.LSA_T ? /\/lsa\/([\w-]+)\/(?:en|ja|ko)\.html$/ : /\/lsa\/([\w-]+)\/(?:index\.html)?$/) || [])[1];
   if (sign && here) {
     var secs = 0, h1 = art.querySelector('h1'), title = h1 ? h1.textContent.trim() : '';
     var top = function (e) { return e.getBoundingClientRect().top + window.scrollY; };
@@ -61,16 +63,16 @@
     var lit = function (fresh, got) {
       if (art.querySelector('.lit')) return;
       var p = el('aside', 'lit' + (fresh ? ' is-new' : '')), img = el('img'), box = el('div', 'lit-in'), n = count();
-      p.setAttribute('aria-label', '你的星海圖');
+      p.setAttribute('aria-label', _('你的星海圖'));
       img.src = '../../assets/lab/avatar-ginni.jpg'; img.width = img.height = 56; img.alt = '';
-      box.appendChild(el('p', 'log', '座艙長 永瀨子琦'));
+      box.appendChild(el('p', 'log', _('座艙長 永瀨子琦')));
       var say = el('p', 'lit-say');
       say.appendChild(el('span', 'lit-star', '✦'));
-      say.appendChild(document.createTextNode(fresh ? (n === 1 ? '你點亮了第一顆星。星海圖上有一顆，現在是你的，我帶你去看。' : n >= TOTAL ? '最後一顆也亮了。整張星海圖都是你的，我帶你去看。' : '又亮了一顆，這是你的第 ' + n + ' 顆星。來看它在哪裡。') : '這一篇你讀過了，它在星海圖上亮著。'));
+      say.appendChild(document.createTextNode(fresh ? (n === 1 ? _('你點亮了第一顆星。星海圖上有一顆，現在是你的，我帶你去看。') : n >= TOTAL ? _('最後一顆也亮了。整張星海圖都是你的，我帶你去看。') : _('又亮了一顆，這是你的第 {n} 顆星。來看它在哪裡。', { n: n })) : _('這一篇你讀過了，它在星海圖上亮著。')));
       box.appendChild(say);
       var row = el('p', 'lit-go');
-      row.appendChild(link('../archive/index.html#starmap', 'btn' + (fresh ? ' primary' : ''), '看我的星海圖 ' + n + '／' + TOTAL + ' →'));
-      if (got && got.length) row.appendChild(link('../../about/index.html#stamps', 'btn', '護照多了「 ' + got.map(function (s) { return s.n; }).join('、') + ' 」章 →'));
+      row.appendChild(link('../archive/index.html#starmap', 'btn' + (fresh ? ' primary' : ''), _('看我的星海圖 {n}／{all} →', { n: n, all: TOTAL })));
+      if (got && got.length) row.appendChild(link('../../' + _('about/index.html') + '#stamps', 'btn', _('護照多了「 {k} 」章 →', { k: got.map(function (s) { return s.n; }).join(_('、')) })));
       box.appendChild(row); p.appendChild(img); p.appendChild(box);
       p.addEventListener('click', function (e) { if (e.target.closest('a')) p.classList.remove('is-new'); });
       sign.parentNode.insertBefore(p, sign.nextSibling);
@@ -113,7 +115,8 @@
         if (p > 0.08 && p < 1) save(LAST, { s: here, t: title, p: Math.round(p * 1000) / 1000 });
       }
     };
-    setInterval(function () { if (!document.hidden) { secs++; check(); } }, 1000);
+    // offsetParent：內文還收著的文章，簽名檔是藏起來的，不計時也不能算讀完（2026-12-28）
+    setInterval(function () { if (!document.hidden && sign.offsetParent !== null) { secs++; check(); } }, 1000);
     // 不等下一秒：簽名檔一進畫面就檢查
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { if (es[es.length - 1].isIntersecting) check(); }).observe(sign);
   }
@@ -262,14 +265,14 @@
         var show = s.on && open.indexOf(a.closest('.ps-grid')) >= 0;
         if (s.on) got++;
         a.classList.toggle('is-on', show);
-        a.querySelector('.ps-d').textContent = show ? s.d : s.on ? '' : s.need > 1 ? s.have + '／' + s.need : a.dataset.how;
-        a.setAttribute('aria-label', s.n + (s.on ? '：已蓋章' + (s.d ? '，' + s.d : '') : s.need > 1 ? '：讀了 ' + s.have + '／' + s.need + ' 篇' : '：' + a.dataset.how));
+        a.querySelector('.ps-d').textContent = show ? s.d : s.on ? '' : s.need > 1 ? s.have + _('／') + s.need : a.dataset.how;
+        a.setAttribute('aria-label', s.on ? s.d ? _('{k}：已蓋章，{d}', { k: s.n, d: s.d }) : _('{k}：已蓋章', { k: s.n }) : s.need > 1 ? _('{k}：讀了 {n}／{all} 篇', { k: s.n, n: s.have, all: s.need }) : _('{k}：{how}', { k: s.n, how: a.dataset.how }));
         if (show && !pressed[s.k]) { pressed[s.k] = 1; a.style.animationDelay = (0.35 + wait++ * 0.32).toFixed(2) + 's'; a.classList.add('ps-press'); if (seen.indexOf(s.k) < 0) seen.push(s.k); }
         else if (!show) a.classList.remove('ps-press');
       });
-      num.textContent = got + '／' + list.length; keep.hidden = !got;
+      num.textContent = got + _('／') + list.length; keep.hidden = !got;
       var hello = document.querySelector('.pp-wel-g');             // 開場：蓋過章的人，子琦說目前幾枚
-      if (hello && got && !fresh) hello.textContent = got === list.length ? '歡迎回來。' + got + '\u00a0枚章，你全部集滿了。蓋章頁可以下載紀念版，記得帶走。' : '歡迎回來。這本護照上，已經有你的 ' + got + '\u00a0枚章，還有 ' + (list.length - got) + '\u00a0枚等你去蓋。';
+      if (hello && got && !fresh) hello.textContent = got === list.length ? _('歡迎回來。{n}\u00a0枚章，你全部集滿了。蓋章頁可以下載紀念版，記得帶走。', { n: got }) : _('歡迎回來。這本護照上，已經有你的 {n}\u00a0枚章，還有 {m}\u00a0枚等你去蓋。', { n: got, m: list.length - got });
       hint.hidden = got > 1;
       if (open.length && !demo) save(SEEN, seen);
     };

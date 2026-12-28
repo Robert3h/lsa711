@@ -13,8 +13,8 @@
   function remember(k) { try { localStorage.setItem('lsa-resonate-' + k, '1'); } catch (e) {} }
   function show(b) {
     var n = counts[key(b)] || 0;
-    var en = b.getAttribute('data-lang') === 'en';
-    b.querySelector('.resonate-count').textContent = n > 0 ? (en ? n + ' resonated' : n + ' 人有共鳴') : '';
+    var lg = b.getAttribute('data-lang');
+    b.querySelector('.resonate-count').textContent = n > 0 ? (lg === 'en' ? n + ' resonated' : lg === 'ja' ? n + '人が共感' : lg === 'ko' ? n + '명이 공감' : n + ' 人有共鳴') : '';
   }
   function mark(b) {
     var btn = b.querySelector('.resonate-btn');
