@@ -8,10 +8,10 @@
   var MIN = 60;          // 分數太低＝只是剛好撞到一兩個常見詞，當作沒找到（2026-11-07 用 10 句測試句調出來的）
 
   function tokens(s) {
-    var runs = s.toLowerCase().match(/[一-鿿]+|[a-z0-9]+/g) || [];
+    var runs = s.toLowerCase().match(/[一-鿿぀-ヿ가-힣]+|[a-z0-9]+/g) || [];
     var t = [];
     runs.forEach(function (r) {
-      if (r[0] < '一') { if (r.length > 1) t.push(r); }
+      if (r[0] < '\u3040') { if (r.length > 1) t.push(r); }
       else if (r.length === 1) t.push(r);
       else for (var k = 0; k < r.length - 1; k++) t.push(r.slice(k, k + 2));
     });
@@ -68,8 +68,8 @@
     var m = {}, out = [];
     hits.forEach(function (h) { m[h[0]] = 1; });
     // 用讀者原本的大小寫顯示（打 AI 就顯示 AI），比對時才轉小寫
-    (q.match(/[一-鿿]+|[a-z0-9]+/gi) || []).forEach(function (r) {
-      if (r[0] < '一') { if (m[r.toLowerCase()]) out.push(r); return; }
+    (q.match(/[一-鿿぀-ヿ가-힣]+|[a-z0-9]+/gi) || []).forEach(function (r) {
+      if (r[0] < '\u3040') { if (m[r.toLowerCase()]) out.push(r); return; }
       if (r.length === 1) { if (m[r]) out.push(r); return; }
       var cov = [];
       for (var k = 0; k < r.length - 1; k++) if (m[r.slice(k, k + 2)]) { cov[k] = cov[k + 1] = 1; }

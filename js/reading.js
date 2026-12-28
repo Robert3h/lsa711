@@ -71,7 +71,7 @@
       say.appendChild(document.createTextNode(fresh ? (n === 1 ? _('你點亮了第一顆星。星海圖上有一顆，現在是你的，我帶你去看。') : n >= TOTAL ? _('最後一顆也亮了。整張星海圖都是你的，我帶你去看。') : _('又亮了一顆，這是你的第 {n} 顆星。來看它在哪裡。', { n: n })) : _('這一篇你讀過了，它在星海圖上亮著。')));
       box.appendChild(say);
       var row = el('p', 'lit-go');
-      row.appendChild(link('../archive/index.html#starmap', 'btn' + (fresh ? ' primary' : ''), _('看我的星海圖 {n}／{all} →', { n: n, all: TOTAL })));
+      row.appendChild(link(_('../archive/index.html') + '#starmap', 'btn' + (fresh ? ' primary' : ''), _('看我的星海圖 {n}／{all} →', { n: n, all: TOTAL })));
       if (got && got.length) row.appendChild(link('../../' + _('about/index.html') + '#stamps', 'btn', _('護照多了「 {k} 」章 →', { k: got.map(function (s) { return s.n; }).join(_('、')) })));
       box.appendChild(row); p.appendChild(img); p.appendChild(box);
       p.addEventListener('click', function (e) { if (e.target.closest('a')) p.classList.remove('is-new'); });
@@ -129,7 +129,7 @@
       document.documentElement.classList.toggle('is-again', !!last);
       again.hidden = !last;
       if (!last) return;
-      var url = function (s) { return 'lsa/' + s + '/index.html'; }, map = 'lsa/archive/index.html#starmap';
+      var url = function (s) { return 'lsa/' + s + '/index.html'; }, map = _('lsa/archive/index.html') + '#starmap';
       var say, go, n = count();
       if (!last.done) { say = _('歡迎回來。〈{t}〉你讀到一半，我幫你夾了書籤。', { t: _(last.t) }); go = link(url(last.s) + '?resume=1', 'btn', _('接著讀 →')); }
       else if (n && n >= TOTAL) { say = _('歡迎回來。{n} 顆星，你全部點亮了。這張星海圖，現在是你的。', { n: TOTAL }); go = link(map, 'btn', _('看你的星海圖 →')); }
@@ -184,11 +184,11 @@
       });
       map.classList.toggle('has-read', n > 0);
       var end = done();
-      fin.hidden = !end || !n; keep.hidden = !n; keep.textContent = end ? '下載紀念版星海圖' : '下載我的星海圖';
-      if (n) { undo = null; msg.textContent = n >= all.length ? '✦ ' + n + ' 顆星，你全部點亮了。' : end ? '✦ 整片星海你在 ' + end.d + ' 點亮過，之後又來了 ' + (all.length - n) + ' 顆新的星。' : '✦ 發亮的 ' + n + ' 顆是你讀過的，還有 ' + (all.length - n) + ' 顆等你點亮。'; btn.textContent = '清掉我的紀錄'; }
+      fin.hidden = !end || !n; keep.hidden = !n; keep.textContent = end ? _('下載紀念版星海圖') : _('下載我的星海圖');
+      if (n) { undo = null; msg.textContent = n >= all.length ? _('✦ {n} 顆星，你全部點亮了。', { n: n }) : end ? _('✦ 整片星海你在 {d} 點亮過，之後又來了 {n} 顆新的星。', { d: end.d, n: all.length - n }) : _('✦ 發亮的 {n} 顆是你讀過的，還有 {m} 顆等你點亮。', { n: n, m: all.length - n }); btn.textContent = _('清掉我的紀錄'); }
       mine.hidden = !n && !undo;
       var who = document.querySelector('.sm-card .sm-g');
-      if (who && map.querySelector('.lit-last') && (first ? /^#starmap/.test(location.hash) || !map.closest('.sm-embed') : true)) who.textContent = '一明一暗的那顆，是你最近讀完的〈' + last.t + '〉。想去哪一站，點一顆星就好。';
+      if (who && map.querySelector('.lit-last') && (first ? /^#starmap/.test(location.hash) || !map.closest('.sm-embed') : true)) who.textContent = _('一明一暗的那顆，是你最近讀完的〈{t}〉。想去哪一站，點一顆星就好。', { t: stars[last.s] ? STARS[stars[last.s].dataset.code].t : last.t });      // 標題用星海圖上的（各語言都有），讀的時候記下來的是中文
       first = false;
       ending();
     };
@@ -228,12 +228,12 @@
       var wipe = function () {
         undo = [reads(), load(LAST, null), load(SEEN, null), load(DONE, null), load(TICKET, null), load(ENTRY, null)];
         drop(READ); drop(LAST); drop(SEEN); drop(DONE); drop(TICKET); drop(ENTRY);
-        paint(); msg.textContent = '已經清掉，星海圖和護照回到第一次來的樣子。'; btn.textContent = '復原'; btn.focus();
+        paint(); msg.textContent = _('已經清掉，星海圖和護照回到第一次來的樣子。'); btn.textContent = _('復原'); btn.focus();
       };
       // 先由子琦再問一次（js/ask.js，2026-12-26 Robert：不可逆的動作要再確認）
-      var on = stamps().filter(function (s) { return s.on; }).length, lost = [Object.keys(reads()).length + ' 顆星'];
-      if (on) lost.push(on + ' 枚章'); if (load(TICKET, null)) lost.push('登機證');
-      LSA_ASK(btn, { say: '真的要清掉嗎？星星會一顆一顆暗下來，護照上的章也會一起不見。離開這一頁之後，連我都救不回來喔。', what: '會清掉：' + lost.join('、') + '。', keep: '名字、照片和傳訊碎片會留著。', yes: '清掉，重新開始' }, wipe);
+      var on = stamps().filter(function (s) { return s.on; }).length, lost = [_('{n} 顆星', { n: Object.keys(reads()).length })];
+      if (on) lost.push(_('{n} 枚章', { n: on })); if (load(TICKET, null)) lost.push(_('登機證'));
+      LSA_ASK(btn, { say: _('真的要清掉嗎？星星會一顆一顆暗下來，護照上的章也會一起不見。離開這一頁之後，連我都救不回來喔。'), what: _('會清掉：{x}。', { x: lost.join(_('、')) }), keep: _('名字、照片和傳訊碎片會留著。'), yes: _('清掉，重新開始') }, wipe);
     });
     paint();
     // 星星在新分頁打開：讀完關掉回到這裡，那顆星當場亮起來

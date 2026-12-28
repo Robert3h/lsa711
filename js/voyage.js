@@ -1257,7 +1257,7 @@
     var T = { t: t, n: n, to: first && first.c ? first.c : 'LSA-711', seat: seatOf(t), date: today(), name: '', card: pickCard(t) };
     // 護照的「 創作實驗室 」章（js/reading.js，用 first 第一次飛完的日期）和行李箱的登機證貼紙（js/suitcase.js）：留接到最多訊號的那一張，一樣多就留最新的
     var firstFly = false;
-    try { var old = JSON.parse(localStorage.getItem('lsa-ticket') || 'null'); firstFly = !old; if (!old || !(old.n > n)) localStorage.setItem('lsa-ticket', JSON.stringify({ t: t, zh: CLS[t].zh, n: n, seat: T.seat, date: T.date, first: old && (old.first || old.date) || T.date })); } catch (e) {}
+    try { var old = JSON.parse(localStorage.getItem('lsa-ticket') || 'null'); firstFly = !old; if (!old || !(old.n > n)) localStorage.setItem('lsa-ticket', JSON.stringify({ t: t, zh: { W: /*zh*/'白羽艙', G: /*zh*/'金羽艙', 'S+': /*zh*/'銀羽豪華艙', S: /*zh*/'銀羽艙' }[t], n: n, seat: T.seat, date: T.date, first: old && (old.first || old.date) || T.date })); } catch (e) {}
     // 第一次飛完就解鎖戰艦模式（記在這台裝置）；解鎖那一次由雙宇宣布，之後抵達畫面和起飛畫面都有入口
     var unlockNow = !battleOpen();
     try { localStorage.setItem(BATTLE_KEY, '1'); } catch (e) {}

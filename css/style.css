@@ -231,7 +231,7 @@ a.flag:hover { background: var(--surface); border-color: var(--rule); }
 .home-intro strong { color: var(--ink); }
 .home-intro h1 { font-size: clamp(1.5rem, 5vw, 2.2rem); line-height: 1.35; margin: 0 0 14px; }   /* 開場主標（2026-11-06）：先說明是誰、有什麼，再接入口 */
 .home-intro .home-paths { margin-top: 14px; font-size: 0.95rem; }
-.home-paths a { color: var(--accent); display: inline-block; padding: 10px 2px; margin: -6px 0; }
+.home-paths a { color: var(--accent); display: inline-block; padding: 10px 2px; margin: -6px 0; min-width: 28px; text-align: center; }
 .first-read { padding-top: 32px; }
 .first-read > h2 { padding-top: 0; border-top: 0; }   /* 入口區已有底線，這裡不再疊一條線和留白 */
 

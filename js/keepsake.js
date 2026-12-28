@@ -2,7 +2,7 @@
 // 由 js/reading.js、js/ending.js 呼叫 LSA_KEEP.map(…)、LSA_KEEP.stamps(…)，js/suitcase.js 呼叫 LSA_KEEP.suitcase(…)。圖在讀者自己的裝置上畫，不送出任何資料。
 // 直式 4:5，1080×1350 畫兩倍大（2160×2700）。存檔方式和登機證（js/voyage.js）一樣：iPhone 走分享面板、其他直接下載。
 (function () {
-  var _ = window.LSA_SAY;                                                   // 外語頁的字（js/site.js、js/lang-xx.js）；星海圖只有中文頁，沒有包
+  var _ = window.LSA_SAY;                                                   // 外語頁的字（js/site.js、js/lang-xx.js）
   var W = 1080, H = 1350, Z = 2, SITE = 'robert3h.github.io/lsa711';
   var COL = { A: '#ececea', B: '#6fd3e3', C: '#eb9474' }, STAR = 'M0-44C3-12 12-3 44 0 12 3 3 12 0 44-3 12-12 3-44 0-12-3-3-12 0-44z';
   function el(tag, cls, text) { var x = document.createElement(tag); if (cls) x.className = cls; if (text) x.textContent = text; return x; }
@@ -66,8 +66,8 @@
     frame(g, gold ? F : '#3b4046', gold);
     put(g, 'LSA-711 STAR CHART', 80, 108, 24, gold ? F : COL.B, { log: 1 });
     put(g, gold ? o.gold : today(), W - 80, 108, 24, gold ? F : '#a2a6aa', { log: 1, align: 'right' });
-    put(g, gold ? '星海全亮' : '我的星海圖', 78, 182, 62, gold ? F : '#ececea', { bold: 1 });
-    if (gold) put(g, '紀念版', W - 80, 178, 32, F, { bold: 1, align: 'right' });
+    put(g, gold ? _('星海全亮') : _('我的星海圖'), 78, 182, 62, gold ? F : '#ececea', { bold: 1 });
+    if (gold) put(g, _('紀念版'), W - 80, 178, 32, F, { bold: 1, align: 'right' });
 
     Object.keys(o.gals).forEach(function (k) {
       var q = o.gals[k], x = X({ x: q.cx }), y = Y({ y: q.cy });
@@ -107,10 +107,10 @@
       g.font = font(28, 1); lines(g, s.t, w).forEach(function (l, j) { put(g, l, x - (j ? 0 : 12), y + 40 + j * 38, 28, '#ececea', { bold: 1 }); });
     };
     var w = put(g, String(n), 78, 1160, 118, gold ? F : '#ececea', { bold: 1 });
-    put(g, '／' + (gold ? n : o.total), 78 + w, 1160, 44, gold ? F : '#a2a6aa', { bold: 1 });
-    put(g, '顆星，為我亮著', 82, 1212, 26, '#a2a6aa');
-    if (gold) { row('第一顆', o.stars[0], 1024, 580, 420); row('最後一顆', o.stars[n - 1], 1146, 580, 420); }
-    else row('最近點亮', o.stars[n - 1], 1086, 580, 420);
+    put(g, _('／') + (gold ? n : o.total), 78 + w, 1160, 44, gold ? F : '#a2a6aa', { bold: 1 });
+    put(g, _('顆星，為我亮著'), 82, 1212, 26, '#a2a6aa');
+    if (gold) { row(_('第一顆'), o.stars[0], 1024, 580, 420); row(_('最後一顆'), o.stars[n - 1], 1146, 580, 420); }
+    else row(_('最近點亮'), o.stars[n - 1], 1086, 580, 420);
     foot(g, gold ? '#d9b56a' : '#a2a6aa', gold ? '#8d7440' : '#3b4046', 'LSA-711');
     return Promise.resolve(c);
   }
@@ -328,7 +328,7 @@
   }
   window.LSA_KEEP = {
     suitcase: function (o) { var gold = o.n === o.all; open(gold ? _('行李箱紀念版') : _('我的行李箱'), 'LSA711_suitcase_' + o.id + '_' + o.n + 'of' + o.all + (gold ? '_GOLD' : '') + '_' + today() + '.png', function () { return drawCase(o); }); },
-    map: function (o) { var n = o.stars.length; if (n) open(o.gold ? '星海全亮紀念版' : '我的星海圖', 'LSA711_starmap_' + n + 'of' + (o.gold ? n : o.total) + (o.gold ? '_GOLD' : '') + '_' + today() + '.png', function () { return drawMap(o); }); },
+    map: function (o) { var n = o.stars.length; if (n) open(o.gold ? _('星海全亮紀念版') : _('我的星海圖'), 'LSA711_starmap_' + n + 'of' + (o.gold ? n : o.total) + (o.gold ? '_GOLD' : '') + '_' + today() + '.png', function () { return drawMap(o); }); },
     stamps: function (list) { var n = list.filter(function (s) { return s.on; }).length; mine().then(function (me) { open(n === list.length ? _('入境章紀念版') : _('我的入境章'), 'LSA711_stamps_' + n + 'of' + list.length + (n === list.length ? '_GOLD' : '') + '_' + today() + '.png', function (me) { return drawStamps(list, me); }, me); }); }
   };
 })();

@@ -105,9 +105,9 @@
     a.addEventListener('click', function (ev) {
       ev.preventDefault();
       var email = a.getAttribute('href').replace('mailto:', '');
-      var ok = EN ? 'Email copied: ' : '已複製 Email：';
+      var ok = tr('已複製 Email：', 'Email copied: ', 'メールアドレスをコピーしました：', '이메일 주소를 복사했어요: ');
       var done = function () { say(ok + email); };
-      var fail = function () { say(fallbackCopy(email) ? ok + email : (EN ? 'Please copy manually: ' : '請手動複製：') + email); };
+      var fail = function () { say(fallbackCopy(email) ? ok + email : tr('請手動複製：', 'Please copy manually: ', '手動でコピーしてください：', '직접 복사해 주세요: ') + email); };
       if (navigator.clipboard && window.isSecureContext) {
         navigator.clipboard.writeText(email).then(done, fail);
       } else { fail(); }
@@ -120,9 +120,9 @@
       var src = document.querySelector(b.getAttribute('data-copy'));
       if (!src) return;
       var text = src.textContent;
-      var msg = b.getAttribute('data-copied') || (EN ? 'Copied' : '已複製');
+      var msg = b.getAttribute('data-copied') || tr('已複製', 'Copied', 'コピーしました', '복사했어요');
       var done = function () { say(msg); };
-      var fail = function () { say(fallbackCopy(text) ? msg : (EN ? 'Copy failed — please open the full prompt below and copy it manually.' : '複製失敗，請展開下方的完整提示詞手動複製。')); };
+      var fail = function () { say(fallbackCopy(text) ? msg : tr('複製失敗，請展開下方的完整提示詞手動複製。', 'Copy failed — please open the full prompt below and copy it manually.', 'コピーできませんでした。下の全文を開いて、手動でコピーしてください。', '복사하지 못했어요. 아래 전문을 펼쳐 직접 복사해 주세요.')); };
       if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fail);
       else fail();
     });
@@ -270,8 +270,8 @@
       // 第一頁的 ← 仍然停用，因為導讀有開頭有結尾，從封面跳到最後一頁會打亂順序
       var last = current === items.length - 1;
       next.textContent = last ? '↺' : '→';
-      next.setAttribute('aria-label', last ? '回第一頁' : '下一頁');
-      next.title = last ? '回第一頁' : '';
+      next.setAttribute('aria-label', last ? tr('回第一頁', 'Back to the first page', '最初のページに戻る', '첫 쪽으로') : tr('下一頁', 'Next page', '次のページ', '다음 쪽'));
+      next.title = last ? tr('回第一頁', 'Back to the first page', '最初のページに戻る', '첫 쪽으로') : '';
     }
     function step() {
       return items.length > 1 ? items[1].offsetLeft - items[0].offsetLeft : track.clientWidth;
@@ -308,8 +308,8 @@
     bar.appendChild(full);
     function isFull() { return box.classList.contains('is-full'); }
     function label(on) {
-      full.innerHTML = on ? '✕<span class="fs-t"> 關閉</span>' : '⛶<span class="fs-t"> 全螢幕</span>';
-      full.setAttribute('aria-label', on ? '關閉全螢幕' : '全螢幕看幻燈片');
+      full.innerHTML = (on ? '✕' : '⛶') + '<span class="fs-t"> ' + (on ? tr('關閉', 'Close', '閉じる', '닫기') : tr('全螢幕', 'Full screen', '全画面', '전체 화면')) + '</span>';
+      full.setAttribute('aria-label', on ? tr('關閉全螢幕', 'Exit full screen', '全画面を終了', '전체 화면 끝내기') : tr('全螢幕看幻燈片', 'View slides full screen', 'スライドを全画面で見る', '슬라이드를 전체 화면으로 보기'));
       full.setAttribute('aria-pressed', String(on));
     }
     var place = null;
@@ -747,7 +747,7 @@
   tag.textContent = deck.getAttribute('data-here');
   el.insertBefore(tag, el.firstChild);
   var say = document.getElementById('dp-say');
-  if (say) say.textContent = deck.getAttribute('data-now').replace('{name}', el.getAttribute('data-name'));
+  if (say) say.textContent = deck.getAttribute('data-now').replace('{name}', el.getAttribute('data-room'));
 })();
 
 // ---------- 3f. 連到維修日誌的投影片（2026-11-17）----------

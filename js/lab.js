@@ -48,8 +48,8 @@
   // 一則對話泡泡：子琦在左、雙宇在右（和合照的位置一樣）
   function bubble(turn) {
     var b = el('div', 'turn turn-' + turn.who);
-    b.appendChild(el('p', 'turn-who', NAME[turn.who].replace(/（.*）/, '') + (turn.action ? '（' + turn.action + '）' : '')));
-    turn.lines.forEach(function (l) { b.appendChild(el('p', /^（.*）$/.test(l) ? 'turn-act' : '', l)); });
+    b.appendChild(el('p', 'turn-who', NAME[turn.who].replace(/\s*[（(].*[）)]/, '') + (turn.action ? '（' + turn.action + '）' : '')));
+    turn.lines.forEach(function (l) { b.appendChild(el('p', /^[（(].*[）)]$/.test(l) ? 'turn-act' : '', l)); });
     return b;
   }
 
