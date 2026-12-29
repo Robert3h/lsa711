@@ -1,0 +1,1006 @@
+<!doctype html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>싱위호 정비 일지: 이 사이트는 어떻게 설계됐을까 | Robert Huang × LSA-711</title>
+<meta name="description" content="읽기 쉽고, 찾기 쉽고, 조금은 재미있게. 하지만 쌓아 두지도 몰아붙이지도 않기. 이 사이트를 고칠 때마다 독자를 위해 내린 판단과 선택의 기록이에요.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="canonical" href="https://robert3h.github.io/lsa711/logbook/ko.html">
+<link rel="alternate" hreflang="zh-Hant-TW" href="https://robert3h.github.io/lsa711/logbook/">
+<link rel="alternate" hreflang="en" href="https://robert3h.github.io/lsa711/logbook/en.html">
+<link rel="alternate" hreflang="ja" href="https://robert3h.github.io/lsa711/logbook/ja.html">
+<link rel="alternate" hreflang="ko" href="https://robert3h.github.io/lsa711/logbook/ko.html">
+<link rel="alternate" hreflang="x-default" href="https://robert3h.github.io/lsa711/logbook/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Robert Huang 黃星翰 × LSA-711">
+<meta property="og:title" content="싱위호 정비 일지: 이 사이트는 어떻게 설계됐을까 | Robert Huang × LSA-711">
+<meta property="og:description" content="읽기 쉽고, 찾기 쉽고, 조금은 재미있게. 하지만 쌓아 두지도 몰아붙이지도 않기. 이 사이트를 고칠 때마다 독자를 위해 내린 판단과 선택의 기록이에요.">
+<meta property="og:url" content="https://robert3h.github.io/lsa711/logbook/ko.html">
+<meta property="og:image" content="https://robert3h.github.io/lsa711/assets/og/og-home.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Robert Huang 黃星翰：工作系統與創作系統 LSA-711">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<script>/* js：有 JS 才先收起翻頁書後面的頁（style.css）；接著在畫面出現前套用讀者上次選的主題，避免閃一下 */document.documentElement.classList.add('js');try{var t=localStorage.getItem('theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
+<link rel="stylesheet" href="../css/style.css?v=1087f22a">
+</head>
+<body>
+<script src="../js/lang-ko.js?v=52887a6b"></script>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="site-name" href="../ko.html"><img class="site-mark mark-dark" src="../assets/star-mark.png" width="20" height="20" alt="" aria-hidden="true"><img class="site-mark mark-light" src="../assets/star-mark-light.png" width="20" height="20" alt="" aria-hidden="true">Robert Huang 黃星翰</a>
+    <nav class="site-nav" aria-label="메인 메뉴">
+      <ul>
+        <li><a href="../work/ko.html">업무</a><span class="nav-sep" aria-hidden="true">｜</span></li>
+        <li><a href="../lsa/ko.html">창작<span class="nav-ext"> LSA-711</span></a><span class="nav-sep" aria-hidden="true">｜</span></li>
+        <li><a href="../about/ko.html">여권</a><span class="nav-sep" aria-hidden="true">｜</span></li>
+        <li class="nav-wide"><a href="../qa/ko.html">자주 묻는 질문</a></li>
+      </ul>
+    </nav>
+    <div class="lang-flags" role="group" aria-label="언어"><a class="flag" href="index.html" hreflang="zh-Hant-TW" lang="zh-Hant-TW" title="繁體中文"><img src="../assets/flags/flag-tw.svg" width="30" height="20" alt="繁體中文"></a><a class="flag" href="en.html" hreflang="en" lang="en" title="English"><img src="../assets/flags/flag-us.svg" width="30" height="20" alt="English"></a><a class="flag" href="ja.html" hreflang="ja" lang="ja" title="日本語"><img src="../assets/flags/flag-jp.svg" width="30" height="20" alt="日本語"></a><span class="flag is-on" lang="ko" title="한국어" aria-current="true"><img src="../assets/flags/flag-kr.svg" width="30" height="20" alt="한국어"></span></div><details class="lang-pick"><summary aria-label="언어：한국어"><img src="../assets/flags/flag-kr.svg" width="30" height="20" alt=""><span aria-hidden="true">▾</span></summary><div class="lang-flags"><a class="flag" href="index.html" hreflang="zh-Hant-TW" lang="zh-Hant-TW" title="繁體中文"><img src="../assets/flags/flag-tw.svg" width="30" height="20" alt="繁體中文"></a><a class="flag" href="en.html" hreflang="en" lang="en" title="English"><img src="../assets/flags/flag-us.svg" width="30" height="20" alt="English"></a><a class="flag" href="ja.html" hreflang="ja" lang="ja" title="日本語"><img src="../assets/flags/flag-jp.svg" width="30" height="20" alt="日本語"></a><span class="flag is-on" lang="ko" title="한국어" aria-current="true"><img src="../assets/flags/flag-kr.svg" width="30" height="20" alt="한국어"></span></div></details>
+    <button type="button" class="theme-toggle" aria-pressed="false">라이트 모드</button>
+  </div>
+</header>
+<main id="main">
+
+<div class="wrap">
+  <header class="page-head lb-head">
+    <div class="lb-text">
+      <p class="log">SW711 TECH LOG // 싱위호 정비 일지</p>
+      <h1>이 사이트는 어떻게 설계됐을까</h1>
+      <p class="lead lb-lead"><span>첫 비행 이후, 이 배는 여러 번 격납고에 들어가 개조를 거쳤어요.</span><span>그때마다 답하려던 질문은 늘 같은 세 가지예요.</span></p>
+      <div class="arc-card arc-pass lb-quick">
+        <span class="pass-main"><span class="pass-brand"><svg class="pass-star" viewBox="0 0 100 100" aria-hidden="true"><path fill="#d97757" transform="rotate(45 50 50)" d="M50 14C54 38 62 46 86 50C62 54 54 62 50 86C46 62 38 54 14 50C38 46 46 38 50 14Z"/><path fill="currentColor" d="M50 4C53 36 64 47 96 50C64 53 53 64 50 96C47 64 36 53 4 50C36 47 47 36 50 4Z"/></svg>STARWING</span>
+          <span class="log">QUICK BOARDING · 빠른 탑승</span>
+          <span class="lb-quick-say"><img src="../assets/lab/avatar-ginni.jpg" width="40" height="40" alt="">글자가 너무 많나요? 기장님과 저랑 슬라이드로 한 바퀴 날아 봐요~ (슬라이드는 중국어지만 사진이 가득해요)</span>
+          <span class="lb-quick-go"><a class="ver-wide" href="#h-deck" data-open="wide"><span class="ver-tag">추천</span>PC판 16:9 · 19쪽</a><a class="ver-tall" href="#h-deck" data-open="tall"><span class="ver-tag">추천</span>모바일판 4:5 · 10장</a></span></span>
+        <span class="pass-stub"><img src="../assets/lab/avatar-julian.jpg" width="44" height="44" alt=""><span class="log">CAPT.<br>JULIAN</span></span>
+      </div>
+      <ol class="lb-stack"><li><a href="#read"><span class="log">초심 01</span><b>읽기 쉽게</b><span>힘들이지 않고 읽혀요</span></a></li><li><a href="#find"><span class="log">초심 02</span><b>찾기 쉽게</b><span>읽고 싶은 글을 찾을 수 있어요</span></a></li><li><a href="#fun"><span class="log">초심 03</span><b>재미는 있되, 쌓아 두지도 몰아붙이지도 않기</b><span>재미는 덤일 뿐, 방해가 되면 안 돼요</span></a></li></ol>
+    </div>
+    <figure class="lb-cover">
+      <img src="../assets/logbook/cover-6db1afa4.jpg" width="1280" height="720" alt="AI로 만든 등장인물 이미지. 짙은 회색 제복을 입은 기장 솽위가 빛나는 별자리 지도를 손에 들고 있고, 흰 제복을 입은 사무장 지니가 곁에 서 있다. 뒤로는 싱위호 객실의 큰 창과 별하늘이 보인다.">
+      <figcaption>기장 솽위와 사무장 지니. 가상의 인물이며, 이미지는 AI로 만들었어요.</figcaption>
+    </figure>
+  </header>
+
+  <div class="arc-card arc-browse lb-browse" hidden>
+    <div class="arc-filters" role="group" aria-label="주제별로 보기"><button type="button" class="arc-filter" data-t="" aria-pressed="true"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="5" width="9" height="9" rx="2"/><rect x="18" y="5" width="9" height="9" rx="2" fill="var(--accent)" stroke="var(--accent)"/><rect x="5" y="18" width="9" height="9" rx="2"/><rect x="18" y="18" width="9" height="9" rx="2"/></svg>전체 <span class="log">69</span></button><button type="button" class="arc-filter" data-t="ux" aria-pressed="false"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8c4-2 8-2 12 1v17c-4-3-8-3-12-1z"/><path d="M28 8c-4-2-8-2-12 1v17c4-3 8-3 12-1z"/><path d="M19.5 13h5" stroke="var(--accent)" stroke-width="2.4"/></svg>읽는 경험 <span class="log">10</span><i class="lb-sw" style="--tc:var(--t-ux)" aria-hidden="true"></i></button><button type="button" class="arc-filter" data-t="media" aria-pressed="false"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="8" width="18" height="14" rx="2"/><path d="M8 4h18a2 2 0 0 1 2 2v12"/><path d="M11 12l6 3-6 3z" fill="var(--accent)" stroke="var(--accent)"/></svg>카드와 영상 <span class="log">11</span><i class="lb-sw" style="--tc:var(--t-media)" aria-hidden="true"></i></button><button type="button" class="arc-filter" data-t="search" aria-pressed="false"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/><circle cx="14" cy="14" r="3" fill="var(--accent)" stroke="var(--accent)"/></svg>글 찾기 <span class="log">13</span><i class="lb-sw" style="--tc:var(--t-search)" aria-hidden="true"></i></button><button type="button" class="arc-filter" data-t="nav" aria-pressed="false"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12"/><path d="M20.5 11.5l-3 6-6 3 3-6z" fill="var(--accent)" stroke="var(--accent)"/></svg>길 안내와 입구 <span class="log">13</span><i class="lb-sw" style="--tc:var(--t-nav)" aria-hidden="true"></i></button><button type="button" class="arc-filter" data-t="game" aria-pressed="false"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 11h14a5 5 0 0 1 5 5v2a4 4 0 0 1-7.2 2.4L19 18h-6l-1.8 2.4A4 4 0 0 1 4 18v-2a5 5 0 0 1 5-5z"/><path d="M10 14v4M8 16h4"/><circle cx="22" cy="16" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg>미니 게임과 3D <span class="log">12</span><i class="lb-sw" style="--tc:var(--t-game)" aria-hidden="true"></i></button><button type="button" class="arc-filter" data-t="talk" aria-pressed="false"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 7h22v14H14l-6 5v-5H5z"/><circle cx="11" cy="14" r="1.3" fill="currentColor"/><circle cx="16" cy="14" r="1.3" fill="currentColor"/><circle cx="21" cy="14" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg>독자와 주고받기 <span class="log">9</span><i class="lb-sw" style="--tc:var(--t-talk)" aria-hidden="true"></i></button></div>
+    <div class="arc-view" role="group" aria-label="보기 바꾸기"><button type="button" data-view="list" aria-pressed="true">목록</button><button type="button" data-view="cal" aria-pressed="false">달력</button><button type="button" data-view="stats" aria-pressed="false">비율</button></div>
+  </div>
+  <div class="arc-cal lb-cal" hidden>
+    <div class="cal-year"><p class="log">2026</p><div class="cal-mos"><span class="cal-mo out" aria-hidden="true"><span class="cal-m">1월</span></span><span class="cal-mo out" aria-hidden="true"><span class="cal-m">2월</span></span><span class="cal-mo out" aria-hidden="true"><span class="cal-m">3월</span></span><span class="cal-mo out" aria-hidden="true"><span class="cal-m">4월</span></span><span class="cal-mo out" aria-hidden="true"><span class="cal-m">5월</span></span><span class="cal-mo out" aria-hidden="true"><span class="cal-m">6월</span></span><span class="cal-mo out" aria-hidden="true"><span class="cal-m">7월</span></span><span class="cal-mo out" aria-hidden="true"><span class="cal-m">8월</span></span><span class="cal-mo out" aria-hidden="true"><span class="cal-m">9월</span></span><button type="button" class="cal-mo" data-ym="2026-10" aria-pressed="false"><span class="cal-m">10월</span><span class="log cal-n">3</span><span class="cal-bar" aria-hidden="true"><i></i></span></button><button type="button" class="cal-mo" data-ym="2026-11" aria-pressed="false"><span class="cal-m">11월</span><span class="log cal-n">33</span><span class="cal-bar" aria-hidden="true"><i></i></span></button><button type="button" class="cal-mo" data-ym="2026-12" aria-pressed="false"><span class="cal-m">12월</span><span class="log cal-n">33</span><span class="cal-bar" aria-hidden="true"><i></i></span></button></div></div>
+    <div class="cal-body">
+      <div class="cal-months">
+      <section class="cal-month" data-ym="2026-12" hidden><h3 class="log">2026년 12월</h3>
+      <div class="cal-week" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+      <div class="cal-grid"><span class="cal-day blank"></span><span class="cal-day blank"></span><button type="button" class="cal-day has" data-date="2026-12-01"><span>1</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><span class="cal-day" data-date="2026-12-02">2</span><button type="button" class="cal-day has" data-date="2026-12-03"><span>3</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-12-04"><span>4</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><span class="cal-day" data-date="2026-12-05">5</span><span class="cal-day" data-date="2026-12-06">6</span><button type="button" class="cal-day has" data-date="2026-12-07"><span>7</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-12-08"><span>8</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><span class="cal-day" data-date="2026-12-09">9</span><button type="button" class="cal-day has" data-date="2026-12-10"><span>10</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-12-11"><span>11</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-12-12"><span>12</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-12-13"><span>13</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><span class="cal-day" data-date="2026-12-14">14</span><span class="cal-day" data-date="2026-12-15">15</span><span class="cal-day" data-date="2026-12-16">16</span><span class="cal-day" data-date="2026-12-17">17</span><span class="cal-day" data-date="2026-12-18">18</span><button type="button" class="cal-day has" data-date="2026-12-19"><span>19</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><span class="cal-day" data-date="2026-12-20">20</span><span class="cal-day" data-date="2026-12-21">21</span><button type="button" class="cal-day has" data-date="2026-12-22"><span>22</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><span class="cal-day" data-date="2026-12-23">23</span><span class="cal-day" data-date="2026-12-24">24</span><button type="button" class="cal-day has" data-date="2026-12-25"><span>25</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-12-26"><span>26</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-12-27"><span>27</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><span class="cal-day" data-date="2026-12-28">28</span><span class="cal-day" data-date="2026-12-29">29</span><span class="cal-day" data-date="2026-12-30">30</span><span class="cal-day" data-date="2026-12-31">31</span></div></section>
+      <section class="cal-month" data-ym="2026-11" hidden><h3 class="log">2026년 11월</h3>
+      <div class="cal-week" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+      <div class="cal-grid"><span class="cal-day" data-date="2026-11-01">1</span><button type="button" class="cal-day has" data-date="2026-11-02"><span>2</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><span class="cal-day" data-date="2026-11-03">3</span><span class="cal-day" data-date="2026-11-04">4</span><span class="cal-day" data-date="2026-11-05">5</span><button type="button" class="cal-day has" data-date="2026-11-06"><span>6</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-11-07"><span>7</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><span class="cal-day" data-date="2026-11-08">8</span><span class="cal-day" data-date="2026-11-09">9</span><span class="cal-day" data-date="2026-11-10">10</span><span class="cal-day" data-date="2026-11-11">11</span><button type="button" class="cal-day has" data-date="2026-11-12"><span>12</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-11-13"><span>13</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-11-14"><span>14</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-11-15"><span>15</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-11-16"><span>16</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-11-17"><span>17</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-11-18"><span>18</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-11-19"><span>19</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-11-20"><span>20</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><span class="cal-day" data-date="2026-11-21">21</span><button type="button" class="cal-day has" data-date="2026-11-22"><span>22</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><span class="cal-day" data-date="2026-11-23">23</span><button type="button" class="cal-day has" data-date="2026-11-24"><span>24</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><span class="cal-day" data-date="2026-11-25">25</span><span class="cal-day" data-date="2026-11-26">26</span><button type="button" class="cal-day has" data-date="2026-11-27"><span>27</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><span class="cal-day" data-date="2026-11-28">28</span><button type="button" class="cal-day has" data-date="2026-11-29"><span>29</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-11-30"><span>30</span><span class="cal-dots" aria-hidden="true"><i></i></span></button></div></section>
+      <section class="cal-month" data-ym="2026-10" hidden><h3 class="log">2026년 10월</h3>
+      <div class="cal-week" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+      <div class="cal-grid"><span class="cal-day blank"></span><span class="cal-day blank"></span><span class="cal-day blank"></span><span class="cal-day blank"></span><span class="cal-day" data-date="2026-10-01">1</span><span class="cal-day" data-date="2026-10-02">2</span><span class="cal-day" data-date="2026-10-03">3</span><span class="cal-day" data-date="2026-10-04">4</span><span class="cal-day" data-date="2026-10-05">5</span><span class="cal-day" data-date="2026-10-06">6</span><span class="cal-day" data-date="2026-10-07">7</span><span class="cal-day" data-date="2026-10-08">8</span><span class="cal-day" data-date="2026-10-09">9</span><span class="cal-day" data-date="2026-10-10">10</span><span class="cal-day" data-date="2026-10-11">11</span><span class="cal-day" data-date="2026-10-12">12</span><span class="cal-day" data-date="2026-10-13">13</span><span class="cal-day" data-date="2026-10-14">14</span><span class="cal-day" data-date="2026-10-15">15</span><span class="cal-day" data-date="2026-10-16">16</span><span class="cal-day" data-date="2026-10-17">17</span><span class="cal-day" data-date="2026-10-18">18</span><span class="cal-day" data-date="2026-10-19">19</span><span class="cal-day" data-date="2026-10-20">20</span><span class="cal-day" data-date="2026-10-21">21</span><button type="button" class="cal-day has" data-date="2026-10-22"><span>22</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-10-23"><span>23</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><span class="cal-day" data-date="2026-10-24">24</span><span class="cal-day" data-date="2026-10-25">25</span><span class="cal-day" data-date="2026-10-26">26</span><span class="cal-day" data-date="2026-10-27">27</span><span class="cal-day" data-date="2026-10-28">28</span><span class="cal-day" data-date="2026-10-29">29</span><button type="button" class="cal-day has" data-date="2026-10-30"><span>30</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><span class="cal-day" data-date="2026-10-31">31</span></div></section>
+      </div>
+      <div class="cal-picked" aria-live="polite"><p class="log cal-pick-h"></p><ul class="mx-list mx-single"></ul></div>
+    </div>
+  </div>
+  <div class="lb-stats" hidden>
+    <figure class="lb-donut">
+      <svg viewBox="0 0 200 200" role="img" aria-label="주제별 개조 횟수: 읽는 경험 10회, 카드와 영상 11회, 글 찾기 13회, 길 안내와 입구 13회, 미니 게임과 3D 12회, 독자와 주고받기 9회, 주제 없음(글 속의 사람들을 위해) 1회, 모두 69회"><path d="M100.00 4.00A96 96 0 0 1 175.83 41.13L148.97 61.98A62 62 0 0 0 100.00 38.00Z" data-t="ux" data-tip="읽는 경험 · 10회 · 14%" style="fill:var(--t-ux)"/><path d="M175.83 41.13A96 96 0 0 1 190.46 132.15L158.42 120.76A62 62 0 0 0 148.97 61.98Z" data-t="media" data-tip="카드와 영상 · 11회 · 16%" style="fill:var(--t-media)"/><path d="M190.46 132.15A96 96 0 0 1 104.37 195.90L102.82 161.94A62 62 0 0 0 158.42 120.76Z" data-t="search" data-tip="글 찾기 · 13회 · 19%" style="fill:var(--t-search)"/><path d="M104.37 195.90A96 96 0 0 1 12.84 140.24L43.71 125.99A62 62 0 0 0 102.82 161.94Z" data-t="nav" data-tip="길 안내와 입구 · 13회 · 19%" style="fill:var(--t-nav)"/><path d="M12.84 140.24A96 96 0 0 1 24.17 41.13L51.03 61.98A62 62 0 0 0 43.71 125.99Z" data-t="game" data-tip="미니 게임과 3D · 12회 · 17%" style="fill:var(--t-game)"/><path d="M24.17 41.13A96 96 0 0 1 91.27 4.40L94.36 38.26A62 62 0 0 0 51.03 61.98Z" data-t="talk" data-tip="독자와 주고받기 · 9회 · 13%" style="fill:var(--t-talk)"/><path d="M91.27 4.40A96 96 0 0 1 100.00 4.00L100.00 38.00A62 62 0 0 0 94.36 38.26Z" data-t="care" data-tip="주제 없음(글 속의 사람들을 위해) · 1회 · 1%" style="fill:var(--t-care)"/>
+        <text x="100" y="98" class="lb-donut-n">69</text><text x="100" y="122" class="lb-donut-u">회 개조</text></svg>
+      <figcaption class="log">2026-12-27 기준</figcaption>
+    </figure>
+    <ul class="lb-legend"><li><button type="button" class="lb-lg" data-t="ux" aria-pressed="false"><i class="lb-sw" style="--tc:var(--t-ux)"></i><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8c4-2 8-2 12 1v17c-4-3-8-3-12-1z"/><path d="M28 8c-4-2-8-2-12 1v17c4-3 8-3 12-1z"/><path d="M19.5 13h5" stroke="var(--accent)" stroke-width="2.4"/></svg><span class="lb-lg-n">읽는 경험</span><span class="log">10회 · 14%</span></button></li><li><button type="button" class="lb-lg" data-t="media" aria-pressed="false"><i class="lb-sw" style="--tc:var(--t-media)"></i><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="8" width="18" height="14" rx="2"/><path d="M8 4h18a2 2 0 0 1 2 2v12"/><path d="M11 12l6 3-6 3z" fill="var(--accent)" stroke="var(--accent)"/></svg><span class="lb-lg-n">카드와 영상</span><span class="log">11회 · 16%</span></button></li><li><button type="button" class="lb-lg" data-t="search" aria-pressed="false"><i class="lb-sw" style="--tc:var(--t-search)"></i><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/><circle cx="14" cy="14" r="3" fill="var(--accent)" stroke="var(--accent)"/></svg><span class="lb-lg-n">글 찾기</span><span class="log">13회 · 19%</span></button></li><li><button type="button" class="lb-lg" data-t="nav" aria-pressed="false"><i class="lb-sw" style="--tc:var(--t-nav)"></i><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12"/><path d="M20.5 11.5l-3 6-6 3 3-6z" fill="var(--accent)" stroke="var(--accent)"/></svg><span class="lb-lg-n">길 안내와 입구</span><span class="log">13회 · 19%</span></button></li><li><button type="button" class="lb-lg" data-t="game" aria-pressed="false"><i class="lb-sw" style="--tc:var(--t-game)"></i><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 11h14a5 5 0 0 1 5 5v2a4 4 0 0 1-7.2 2.4L19 18h-6l-1.8 2.4A4 4 0 0 1 4 18v-2a5 5 0 0 1 5-5z"/><path d="M10 14v4M8 16h4"/><circle cx="22" cy="16" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg><span class="lb-lg-n">미니 게임과 3D</span><span class="log">12회 · 17%</span></button></li><li><button type="button" class="lb-lg" data-t="talk" aria-pressed="false"><i class="lb-sw" style="--tc:var(--t-talk)"></i><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 7h22v14H14l-6 5v-5H5z"/><circle cx="11" cy="14" r="1.3" fill="currentColor"/><circle cx="16" cy="14" r="1.3" fill="currentColor"/><circle cx="21" cy="14" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg><span class="lb-lg-n">독자와 주고받기</span><span class="log">9회 · 13%</span></button></li><li><span class="lb-lg care"><i class="lb-sw" style="--tc:var(--t-care)"></i><span class="lb-lg-n">주제 없음(글 속의 사람들을 위해)</span><span class="log">1회 · 1%</span></span></li></ul>
+    <p class="lb-tip log" role="status" hidden></p>
+    <div class="lb-stats-picked" aria-live="polite"><p class="log lb-pick-h">그래프 조각이나 범례를 누르면, 그 주제의 개조 카드가 아래에 나와요.</p><ul class="mx-list mx-single"></ul></div>
+  </div>
+  <div class="lb-listview">
+  <section aria-labelledby="read">
+    <h2 id="read"><span class="log">초심 01</span> 읽기 쉽게</h2>
+    <p class="sub">힘들이지 않고 읽혀요: 어디까지 읽었는지 알 수 있고, 중요한 곳이 눈에 띄고, 가로 그림은 알아서 돌아가요.</p>
+    <ul class="mx-list">
+      <li data-t="ux" data-date="2026-12-01"><details class="mx-card" id="mx-1201-06">
+        <summary><span class="log"><span class="mx-ico" title="읽는 경험"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8c4-2 8-2 12 1v17c-4-3-8-3-12-1z"/><path d="M28 8c-4-2-8-2-12 1v17c4-3 8-3 12-1z"/><path d="M19.5 13h5" stroke="var(--accent)" stroke-width="2.4"/></svg></span>MX-1201-06 · 2026-12-01</span>
+        <h3>아이콘: 이모지 대신 직접 그린 선으로</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>버튼과 바닥글에 기기의 기본 이모지를 썼어요. 휴대폰마다 모양이 다르고, 알록달록한 색이 사이트보다 먼저 눈에 들어왔어요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>추천 항로, 계기실의 계기, ‘공감해요’, 머리글과 바닥글을 같은 선 아이콘으로 맞췄어요. 선은 글자 색을 따르고, 주황색은 딱 한 군데만 찍어요. 밝은 모드와 어두운 모드도 알아서 바뀌고요. ‘공감해요’를 누르면 비어 있던 모양이 채워져요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>사이트의 이모지를 한꺼번에 다 바꾸지는 않았어요. 자주 보이는 것부터 바꾸고, 놓친 건 천천히 고쳐 가요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“이모지는 편하지만, 보기엔 조금 아쉬워요”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/archive/ko.html?from=mx-1201-06#route-start">추천 항로의 새 아이콘 보기 →</a>
+        </div>
+      </details></li>
+      <li data-t="media" data-date="2026-11-13"><details class="mx-card" id="mx-1113-10">
+        <summary><span class="log"><span class="mx-ico" title="카드와 영상"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="8" width="18" height="14" rx="2"/><path d="M8 4h18a2 2 0 0 1 2 2v12"/><path d="M11 12l6 3-6 3z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1113-10 · 2026-11-13</span>
+        <h3>슬라이드: 다음 장이 살짝 보여요</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>슬라이드마다 ‘휴대폰에서는 좌우로 밀 수 있어요’라는 설명이 붙어 있었어요. 설명을 먼저 읽어야 쓸 수 있었던 거죠.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>화면이 스스로 말하게 했어요. 한 장이 폭을 다 채우지 않게 하고 오른쪽에 다음 장의 끝을 보여 주면, 옆으로 밀 수 있다는 걸 바로 알 수 있어요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>22개 페이지에서 사용 설명을 뺐어요. 설명이 필요하다는 건 화면이 아직 덜 분명하다는 뜻이니까요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“가장 좋은 UI는 설명이 필요 없는 UI”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/gossip-flowchart/ko.html?from=mx-1113-10#slides">슬라이드 한 묶음 보기 →</a>
+        </div>
+      </details></li>
+      <li data-t="ux" data-date="2026-11-02"><details class="mx-card" id="mx-1102-06">
+        <summary><span class="log"><span class="mx-ico" title="읽는 경험"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8c4-2 8-2 12 1v17c-4-3-8-3-12-1z"/><path d="M28 8c-4-2-8-2-12 1v17c4-3 8-3 12-1z"/><path d="M19.5 13h5" stroke="var(--accent)" stroke-width="2.4"/></svg></span>MX-1102-06 · 2026-11-02</span>
+        <h3>긴 페이지의 현재 위치 막대</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>긴 페이지를 읽다 보면 지금 어느 부분인지, 얼마나 남았는지 알 수가 없어요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>머리글 아래 한 줄이면 충분해요. 지금 읽는 부분, 몇 번째인지, 그리고 읽은 만큼 늘어나는 선. ▾를 누르면 다른 부분으로 건너뛸 수 있어요. 선 끝에서는 작은 싱위호가 오른쪽으로 날아가요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>구간이 3개보다 적은 페이지에는 나오지 않아요. 나타나거나 접힐 때 본문이 밀리지도 않고요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“조금 멋을 부려 보자”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/cybertron/ko.html?from=mx-1102-06#toc-demo">설정집을 열고 아래로 내려 보기 →</a>
+        </div>
+      </details></li>
+      <li data-t="ux" data-date="2026-11-13"><details class="mx-card" id="mx-1113-22">
+        <summary><span class="log"><span class="mx-ico" title="읽는 경험"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8c4-2 8-2 12 1v17c-4-3-8-3-12-1z"/><path d="M28 8c-4-2-8-2-12 1v17c4-3 8-3 12-1z"/><path d="M19.5 13h5" stroke="var(--accent)" stroke-width="2.4"/></svg></span>MX-1113-22 · 2026-11-13</span>
+        <h3>글쓴이가 강조한 곳이 독자에게도 보이게</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>Word에서 굵게, 색을 입혀 둔 문장이 사이트에 오면 다른 문장과 똑같아 보였어요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>Word 그대로 사이트에 옮기되, 강조한 말은 청록색으로 바꿨어요. 이 사이트에서 주황색은 ‘누를 수 있다’는 뜻이라, 강조가 링크로 보이면 안 되니까요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>처음부터 끝까지 굵은 글씨였던 3편에는 쓰지 않았어요. 전부 강조하면 강조가 없는 것과 같으니까요.</dd></div>
+        </dl>
+        <a class="mx-go btn btn-s" href="../lsa/gossip-flowchart/ko.html?from=mx-1113-22#w-hi">강조가 있는 글 보기 →</a>
+        </div>
+      </details></li>
+      <li data-t="media" data-date="2026-11-13"><details class="mx-card" id="mx-1113-02">
+        <summary><span class="log"><span class="mx-ico" title="카드와 영상"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="8" width="18" height="14" rx="2"/><path d="M8 4h18a2 2 0 0 1 2 2v12"/><path d="M11 12l6 3-6 3z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1113-02 · 2026-11-13</span>
+        <h3>전체 화면에서는 가로 그림이 저절로 돌아가요</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>휴대폰을 세로로 들고 16:9 그림을 보면 화면 가운데 가느다란 띠로 줄어들어요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>독자 대신 돌려 줘요. 단, 직접 전체 화면을 누른 뒤에만요. 세로 그림으로 넘어가거나 전체 화면을 나오면 원래 설정으로 돌아가요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>‘돌릴까요?’ 하고 묻는 창은 띄우지 않아요. 컴퓨터와 태블릿에서는 돌리지 않고요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“하자. 배려 있는 UI라면 하는 거지”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/cybertron/ko.html?from=mx-1113-02#album-00">휴대폰으로 앨범 열어 보기 →</a>
+        </div>
+      </details></li>
+      <li data-t="ux" data-date="2026-11-14"><details class="mx-card" id="mx-1114-06">
+        <summary><span class="log"><span class="mx-ico" title="읽는 경험"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8c4-2 8-2 12 1v17c-4-3-8-3-12-1z"/><path d="M28 8c-4-2-8-2-12 1v17c4-3 8-3 12-1z"/><path d="M19.5 13h5" stroke="var(--accent)" stroke-width="2.4"/></svg></span>MX-1114-06 · 2026-11-14</span>
+        <h3>어두운 모드에서도 카드 테두리가 보이게</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>어두운 모드에서는 카드와 배경이 거의 똑같이 검었어요. 카드 한 장이 어디서 시작해 어디서 끝나는지 알 수 없었죠.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>어두운 모드의 테두리만 한 단계 밝게 했어요. 경계는 보이지만 내용보다 튀지는 않아요. 밝은 모드는 원래 잘 보여서 그대로 뒀고요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>대비를 끝까지 올리지는 않았어요. 카드마다 굵은 테두리를 두르면 화면이 설계도처럼 되니까요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“검은 카드는 흰 카드만큼 테두리가 또렷하지 않아요”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../work/ko.html?from=mx-1114-06#theme-demo">포트폴리오 카드로 두 모드 비교하기 →</a>
+        </div>
+      </details></li>
+      <li data-t="talk" data-date="2026-11-15"><details class="mx-card" id="mx-1115-07">
+        <summary><span class="log"><span class="mx-ico" title="독자와 주고받기"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 7h22v14H14l-6 5v-5H5z"/><circle cx="11" cy="14" r="1.3" fill="currentColor"/><circle cx="16" cy="14" r="1.3" fill="currentColor"/><circle cx="21" cy="14" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1115-07 · 2026-11-15</span>
+        <h3>One more thing: 댓글의 덧붙임을 글 끝에</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>중요한 덧붙임 중에는 LinkedIn과 Vocus 댓글에 쓴 것도 있어서, 사이트만 읽는 분은 볼 수 없었어요. 그렇다고 전부 글에 펼쳐 놓으면 본문이 묻혀 버리고요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>원고에 ‘개인 사이트에 올려도 됨’이라고 적어 둔 댓글을 서명 아래 ‘One more thing’에 모았어요. 평소에는 접혀 있고, 현재 위치 막대에도 한 칸이 늘어요. 글자 수 제한으로 나뉜 댓글은 다시 하나로 이었고요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>공개해도 된다고 적지 않은 건 올리지 않아요. 올리는 것도 독자가 누구인지 알 수 있는 내용은 먼저 지워요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“스티브 잡스의 그 One more thing 같은 맛이 나요”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/gossip-flowchart/ko.html?from=mx-1115-07#one-more-thing">One more thing 하나 보기 →</a>
+        </div>
+      </details></li>
+      <li data-t="media" data-date="2026-11-15"><details class="mx-card" id="mx-1115-14">
+        <summary><span class="log"><span class="mx-ico" title="카드와 영상"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="8" width="18" height="14" rx="2"/><path d="M8 4h18a2 2 0 0 1 2 2v12"/><path d="M11 12l6 3-6 3z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1115-14 · 2026-11-15</span>
+        <h3>가이드: 컴퓨터는 16:9, 휴대폰은 4:5</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>휴대폰을 세로로 들고 16:9 안내 슬라이드를 보면, 확대해야 읽힐 만큼 글자가 작았어요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>뉴스레터마다 두 가지 비율을 모두 넣었어요. 세로로 든 휴대폰에서는 4:5가, 컴퓨터에서는 16:9가 먼저 나오고 맞는 쪽에 ‘추천’이 붙어요. 원하면 직접 바꿀 수 있고 전체 화면도 돼요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>비율 하나만 두고 참고 보라고 하지 않아요. 어느 쪽을 볼지 창을 띄워 먼저 묻지도 않고요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“정말 보기 좋은데요. 마음에 들어요”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/lsa-013/ko.html?from=mx-1115-14#deck-pick">뉴스레터 안내 하나 보기 →</a>
+        </div>
+      </details></li>
+      <li data-t="media" data-date="2026-11-19"><details class="mx-card" id="mx-1119-06">
+        <summary><span class="log"><span class="mx-ico" title="카드와 영상"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="8" width="18" height="14" rx="2"/><path d="M8 4h18a2 2 0 0 1 2 2v12"/><path d="M11 12l6 3-6 3z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1119-06 · 2026-11-19</span>
+        <h3>두 사람의 대화: 스틸컷도 컴퓨터용과 휴대폰용으로</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>컴퓨터로 두 사람의 대화를 보면 세로 스틸컷 한 장이 화면을 다 차지해서, 다음 대사까지 한참 내려야 했어요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>같은 자리에 두 가지 비율의 스틸컷을 두었고, 대사는 한 줄도 건드리지 않았어요. 글 맨 위 버튼은 세로로 든 휴대폰에서는 4:5, 컴퓨터에서는 16:9로 시작하고, 한 번 누르면 글 전체가 함께 바뀌어요. 나중에 16:9를 같은 폴더에 넣으면 저절로 나타나고요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>16:9만 따로 앨범으로 만들지 않았어요. 스틸컷과 대사가 떨어지게 되니까요. 숨겨진 쪽은 내려받지도 않아요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“정말 최고예요”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/egg-001/ko.html?from=mx-1119-06#deck-pick">두 사람의 대화 한 편 보기 →</a>
+        </div>
+      </details></li>
+      <li data-t="ux" data-date="2026-11-20"><details class="mx-card" id="mx-1120-03">
+        <summary><span class="log"><span class="mx-ico" title="읽는 경험"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8c4-2 8-2 12 1v17c-4-3-8-3-12-1z"/><path d="M28 8c-4-2-8-2-12 1v17c4-3 8-3 12-1z"/><path d="M19.5 13h5" stroke="var(--accent)" stroke-width="2.4"/></svg></span>MX-1120-03 · 2026-11-20</span>
+        <h3>개조 카드: 제목부터 보고, 궁금하면 펼치기</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>정비 일지는 점점 길어져요. 카드가 전부 펼쳐져 있으면 무엇이 바뀌었는지 보는 데 한참을 내려야 했어요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>컴퓨터든 휴대폰이든 평소에는 번호와 날짜, 제목만 보여요. 오른쪽 위의 ＋와, 마우스를 올리면 주황색으로 바뀌는 테두리를 보면 누를 수 있다는 걸 알 수 있어요. 다른 페이지에서 건너온 카드는 도착하면 이미 펼쳐져 있고요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>‘모두 펼치기’ 버튼도, ‘카드를 누르면 더 볼 수 있어요’라는 설명도 넣지 않아요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“이 개조 카드를 접었다 펴는 방식으로 보여 주고 싶어요”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote>
+        </div>
+      </details></li>
+      <li data-t="media" data-date="2026-11-22"><details class="mx-card" id="mx-1122-01">
+        <summary><span class="log"><span class="mx-ico" title="카드와 영상"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="8" width="18" height="14" rx="2"/><path d="M8 4h18a2 2 0 0 1 2 2v12"/><path d="M11 12l6 3-6 3z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1122-01 · 2026-11-22</span>
+        <h3>One more thing: 영상은 표지로 보여 주기</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>댓글의 덧붙임에는 YouTube 영상, 가수의 인스타그램과 채널 이야기가 나와요. 사이트로 옮기니 글자만 남아서 독자가 직접 검색해야 했어요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>영상마다 큰 표지를 하나씩 두고, 누르면 YouTube가 새 탭에서 열려요. 제목은 각 표지 아래에, 설명과 저작권 표시는 맨 끝에 한 번만 적어요. 인스타그램이나 채널처럼 정해진 영상이 없는 건 주황색 링크 한 줄과 ↗로 끝내고요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>재생기를 페이지에 넣지 않아요. 누르기 전에는 YouTube에서 아무것도 불러오지 않고요. 링크마다 그림 카드를 만들지도 않아요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“아주 깔끔하고 전문적이에요”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/kim-lin-taipei/ko.html?from=mx-1122-01#one-more-thing">영상이 있는 One more thing 보기 →</a>
+        </div>
+      </details></li>
+      <li data-t="ux" data-date="2026-11-24"><details class="mx-card" id="mx-1124-10">
+        <summary><span class="log"><span class="mx-ico" title="읽는 경험"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8c4-2 8-2 12 1v17c-4-3-8-3-12-1z"/><path d="M28 8c-4-2-8-2-12 1v17c4-3 8-3 12-1z"/><path d="M19.5 13h5" stroke="var(--accent)" stroke-width="2.4"/></svg></span>MX-1124-10 · 2026-11-24</span>
+        <h3>소제목: 글이 몇 부분인지 한눈에</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>긴 글은 처음부터 끝까지 문단뿐이었어요. 소제목도 본문과 크기가 같아서, 지금 어디를 읽는지 다음엔 무슨 이야기가 나오는지 보이지 않았죠.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>제가 이모지로 시작하는 짧은 문장은 그 부분의 제목이에요. 사이트가 알아서 소제목으로 바꾸고 글자도 약 24px로 키워요. 잘못 짚은 건 한 문장씩 따로 적어 두고요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>Word 파일 수십 편을 다시 고치지는 않아요. 이모지로 시작하지 않는 인상적인 문장을 억지로 소제목으로 만들지도 않고요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“효과가 아주 좋아요. 다른 글과 일상 글도 똑같이 해 주세요”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/handshake-export-control/ko.html?from=mx-1124-10">소제목이 있는 글 보기 →</a>
+        </div>
+      </details></li>
+      <li data-t="media" data-date="2026-12-12"><details class="mx-card" id="mx-1212-23">
+        <summary><span class="log"><span class="mx-ico" title="카드와 영상"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="8" width="18" height="14" rx="2"/><path d="M8 4h18a2 2 0 0 1 2 2v12"/><path d="M11 12l6 3-6 3z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1212-23 · 2026-12-12</span>
+        <h3>One more thing: 댓글에도 사진을 넣을 수 있어요</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>글 뒤에 실은 댓글 대화는 글자뿐이었어요. 가게나 음식 이야기가 나와도 독자는 상상만 해야 했죠.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>사진 목록에 어느 댓글의 어느 문장 뒤에 사진을 둘지 정할 수 있게 했어요. 사진은 그 댓글과 함께 나오고, 대체 텍스트도 똑같이 적어요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>사진은 그 문장에만 붙고, 본문 배치는 움직이지 않아요. 독자의 댓글은 지금까지처럼 다르게 고쳐 쓴 뒤 싣고, 원문을 그대로 옮기지 않아요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“사진도 올릴 수 있나요?”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/admire-not-worship/ko.html?from=mx-1212-23">‘감탄하되 숭배하지 않기’의 One more thing 보기 →</a>
+        </div>
+      </details></li>
+      <li data-t="ux" data-date="2026-12-25"><details class="mx-card" id="mx-1225-02">
+        <summary><span class="log"><span class="mx-ico" title="읽는 경험"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8c4-2 8-2 12 1v17c-4-3-8-3-12-1z"/><path d="M28 8c-4-2-8-2-12 1v17c4-3 8-3 12-1z"/><path d="M19.5 13h5" stroke="var(--accent)" stroke-width="2.4"/></svg></span>MX-1225-02 · 2026-12-25</span>
+        <h3>주황색은 누를 수 있다는 뜻</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>어떤 입구는 버튼이고 어떤 입구는 주황색 글자 한 줄이어서, 어디를 누를 수 있는지 독자가 짐작해야 했어요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>사이트 전체에서 200개 가까운 주황색 글자 링크를 같은 주황 테두리 버튼으로 맞췄어요. 다섯 단계 프레임의 각 줄은 오른쪽을 조금 더 큰 주황색 ‘＋’로 바꿔서, 펼칠 수 있다는 걸 바로 알 수 있어요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>‘여기를 누르세요’ 같은 설명은 넣지 않아요. 문장 안의 링크는 그대로 둬서 읽는 흐름을 끊지 않고요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“제 사이트에서 주황색은 누를 수 있다는 뜻이에요”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/ko.html?from=mx-1225-02#h-layers">다섯 단계 프레임의 ‘＋’ 보기 →</a>
+        </div>
+      </details></li>
+      <li data-t="media" data-date="2026-12-25"><details class="mx-card" id="mx-1225-04">
+        <summary><span class="log"><span class="mx-ico" title="카드와 영상"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="8" width="18" height="14" rx="2"/><path d="M8 4h18a2 2 0 0 1 2 2v12"/><path d="M11 12l6 3-6 3z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1225-04 · 2026-12-25</span>
+        <h3>안내 카드: 책처럼 넘기기</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>카드를 한 장씩 왼쪽으로 밀면 사진 앨범을 보는 것 같아서, ‘책 한 권을 다 읽었다’는 느낌이 없었어요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>같은 카드를 책 한 권으로 묶었어요. 양옆을 누르거나, 끌어서 넘기거나, 키보드로도 돼요. 세로 카드는 컴퓨터에서 두 쪽으로 펼쳐지고 휴대폰에서는 한 쪽씩 나와요. 안내 책자는 목차와 버튼도 바로 누를 수 있고, 통째로 PDF로 내려받을 수도 있어요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>세로와 가로가 섞인 묶음은 억지로 책으로 만들지 않아요. 기기에서 ‘동작 줄이기’를 켜 두었다면 넘기는 움직임 없이 바로 바뀌고요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“종이책을 넘기는 듯한 그 느낌이 정말 좋아요”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/starwing-crew/ko.html?from=mx-1225-04#slides">한 권 넘겨 보기 →</a>
+        </div>
+      </details></li>
+      <li data-t="media" data-date="2026-12-25"><details class="mx-card" id="mx-1225-09">
+        <summary><span class="log"><span class="mx-ico" title="카드와 영상"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="8" width="18" height="14" rx="2"/><path d="M8 4h18a2 2 0 0 1 2 2v12"/><path d="M11 12l6 3-6 3z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1225-09 · 2026-12-25</span>
+        <h3>휴대폰을 가로로 들면 버튼이 양옆으로</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>휴대폰에서 가로 책자를 열면 전체 화면처럼 보여도 사실은 아니어서 화면이 돌아가지 않았어요. 가로로 돌리면 이번엔 위아래 버튼이 높이를 잡아먹었고요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>가로 책을 열면 바로 전체 화면이 되고 저절로 가로로 돌아가요. 목차와 이전은 왼쪽으로, 닫기와 다음은 오른쪽으로 옮겨서 책이 높이를 다 쓰게 했어요. 닫으면 읽던 자리로 돌아오고요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>세로로 든 휴대폰, 태블릿, 컴퓨터는 그대로예요. 페이지가 방향을 바꾸지 못하게 하는 브라우저에서는 설명도 띄우지 않고 억지로 돌리지도 않아요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“전체 화면으로 해도 저절로 돌아가지는 않아요”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/cybertron/ko.html?from=mx-1225-09#album-00">휴대폰으로 사이트 안내 넘겨 보기 →</a>
+        </div>
+      </details></li>
+      <li data-t="ux" data-date="2026-12-26"><details class="mx-card" id="mx-1226-08">
+        <summary><span class="log"><span class="mx-ico" title="읽는 경험"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8c4-2 8-2 12 1v17c-4-3-8-3-12-1z"/><path d="M28 8c-4-2-8-2-12 1v17c4-3 8-3 12-1z"/><path d="M19.5 13h5" stroke="var(--accent)" stroke-width="2.4"/></svg></span>MX-1226-08 · 2026-12-26</span>
+        <h3>지우기 전에 지니가 한 번 더 물어요</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>기록을 지우는 버튼 중에는 누르자마자 사라져서 후회할 틈도 없는 게 있었어요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>지우기 전에 지니가 무엇이 사라지는지 먼저 말해 줘요. 확인 버튼은 반대쪽에 나와서 두 번 연달아 눌러도 잘못 지워지지 않고, 창 바깥을 누르면 ‘그대로 두기’로 쳐요. 기록은 한꺼번에 내려받아 새 휴대폰으로 가져갈 수 있고요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>‘확실합니다’라고 입력하게 하지 않아요. 취소 버튼을 숨기지도 않고요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“한 번 더 말을 걸어 확인하는 단계가 있어야 해요”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/suitcase/ko.html?from=mx-1226-08">여행 가방에서 기록 가져가기 →</a>
+        </div>
+      </details></li>
+      <li data-t="media" data-date="2026-12-26"><details class="mx-card" id="mx-1226-10">
+        <summary><span class="log"><span class="mx-ico" title="카드와 영상"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="8" width="18" height="14" rx="2"/><path d="M8 4h18a2 2 0 0 1 2 2v12"/><path d="M11 12l6 3-6 3z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1226-10 · 2026-12-26</span>
+        <h3>나의 여권: 진짜 여권처럼 넘기기</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>책자도 카드도 책처럼 넘길 수 있는데, 정작 가장 책다운 여권만 한 쪽씩 옆으로 밀렸어요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>여권도 같은 방식으로 넘어가요. 양옆을 누르거나, 끌거나, 화살표 키를 써도 돼요. 컴퓨터에서는 두 쪽씩, 휴대폰에서는 한 쪽씩. 표지는 먼저 한쪽 귀퉁이가 살짝 들려요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>바뀐 건 넘기는 방식뿐이에요. 페이지의 내용도 도장도 그대로예요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“책장을 넘기는 전자책 느낌은 아니에요”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../about/ko.html?from=mx-1226-10">내 여권 넘겨 보기 →</a>
+        </div>
+      </details></li>
+      <li data-t="talk" data-date="2026-12-27"><details class="mx-card" id="mx-1227-05">
+        <summary><span class="log"><span class="mx-ico" title="독자와 주고받기"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 7h22v14H14l-6 5v-5H5z"/><circle cx="11" cy="14" r="1.3" fill="currentColor"/><circle cx="16" cy="14" r="1.3" fill="currentColor"/><circle cx="21" cy="14" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1227-05 · 2026-12-27</span>
+        <h3>휴대폰 바꾸기: 짐을 옮겨도 줄지 않아요</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>예전에 저장한 기록 파일을 다시 넣으면 휴대폰의 기록이 통째로 덮어써졌어요. 파일이 더 오래된 것이면 켜져 있던 별이 오히려 줄었고요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>올리기는 이제 ‘들여오기’가 됐어요. 양쪽의 별과 도장, 스티커가 모두 남고 겹치는 건 한 번만 세요. 내려받기 전에는 이름과 사진도 가져갈지 지니가 먼저 물어요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>파일에 읽을 수 없는 기록이 있으면 건너뛰고 몇 개였는지 알려 줘요. 전부 성공한 척하지 않아요.</dd></div>
+        </dl>
+        <a class="mx-go btn btn-s" href="../lsa/suitcase/ko.html?from=mx-1227-05">여행 가방에서 기록 옮기기 →</a>
+        </div>
+      </details></li>
+    </ul>
+  </section>
+  <section aria-labelledby="find">
+    <h2 id="find"><span class="log">초심 02</span> 찾기 쉽게</h2>
+    <p class="sub">읽고 싶은 글을 찾을 수 있어요: 처음 온 분에게는 출발점이 있고, 한마디만 적으면 추천해 줘요.</p>
+    <ul class="mx-list">
+      <li data-t="search" data-date="2026-11-06"><details class="mx-card" id="mx-1106-01">
+        <summary><span class="log"><span class="mx-ico" title="글 찾기"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/><circle cx="14" cy="14" r="3" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1106-01 · 2026-11-06</span>
+        <h3>처음이라면 이 세 편부터</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>처음 온 분은 수십 편의 글 앞에서 무엇부터 읽어야 할지 몰라요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>첫 페이지에서 바로 세 편을 추천해요. 업무 사례 하나, 글 하나, 두 사람의 대화 하나. 종류마다 한 편씩이에요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>가장 새로운 글이 아니라, 앞 이야기를 몰라도 읽히는 글을 골라요.</dd></div>
+        </dl>
+        <a class="mx-go btn btn-s" href="../ko.html?from=mx-1106-01#h-first">첫 페이지의 세 편 보기 →</a>
+        </div>
+      </details></li>
+      <li data-t="search" data-date="2026-10-22"><details class="mx-card" id="mx-1022-08">
+        <summary><span class="log"><span class="mx-ico" title="글 찾기"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/><circle cx="14" cy="14" r="3" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1022-08 · 2026-10-22</span>
+        <h3>모든 글: 모든 항로를 한 페이지에</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>글이 LinkedIn, Vocus, Substack에 흩어져 있어서 한 편을 찾으려면 여러 곳을 뒤져야 했어요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>공개한 글을 모두 한 페이지에 달마다 늘어놓았어요. 일상 에세이만, 뉴스레터만, 소극장만 볼 수도 있고, 이 사이트에서 읽을 수 있는 건 바로 열려요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>초고와 개인 메모는 싣지 않아요. Word 목록에 날짜가 있는 것만 공개한 글로 쳐요.</dd></div>
+        </dl>
+        <a class="mx-go btn btn-s" href="../lsa/archive/ko.html?from=mx-1022-08">모든 글 보기 →</a>
+        </div>
+      </details></li>
+      <li data-t="search" data-date="2026-11-07"><details class="mx-card" id="mx-1107-08">
+        <summary><span class="log"><span class="mx-ico" title="글 찾기"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/><circle cx="14" cy="14" r="3" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1107-08 · 2026-11-07</span>
+        <h3>3편 찾기: 한마디 하면 세 편을 추천해요</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>어떤 글이 내 이야기인지 알 수 없어서 제목으로 짐작할 수밖에 없었어요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>요즘 막혀 있는 일을 한 문장 적으면, 글자가 비슷한 정도에 따라 3편을 추천해요. 아주 가까운 글이 없으면 글마다 어떤 ‘상황’인지 보여 드리니 직접 고르면 돼요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>적은 말은 보내지도, 기록하지도 않아요. 독자의 브라우저 안에서만 견줘 봐요.</dd></div>
+        </dl>
+        <a class="mx-go btn btn-s" href="../lsa/archive/ko.html?from=mx-1107-08#finder-h">세 편 찾아보기 →</a>
+        </div>
+      </details></li>
+      <li data-t="search" data-date="2026-11-13"><details class="mx-card" id="mx-1113-17">
+        <summary><span class="log"><span class="mx-ico" title="글 찾기"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/><circle cx="14" cy="14" r="3" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1113-17 · 2026-11-13</span>
+        <h3>별바다 지도: 다시 재생하기와 순항</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>목록에는 제목만 보여서, 71편의 글이 서로 어떤 사이인지 알 수 없어요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>그래서 일곱 개의 별자리 무리로 그리고 비슷한 주제를 가까이 모았어요. 재생 버튼은 두 개예요. 하나는 발표한 날짜 순서대로 별이 하나씩 켜지고, 하나는 싱위호가 주 항로를 한 정거장씩 날아요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>동작 줄이기를 켠 독자에게는 움직임 없이 완성된 지도를 바로 보여 줘요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“꽤 마음에 들어요. 정식 페이지에 넣어 주세요”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/archive/ko.html?from=mx-1113-17#starmap">‘모든 글’에서 별바다 지도로 바꿔 보기 →</a>
+        </div>
+      </details></li>
+      <li data-t="nav" data-date="2026-11-14"><details class="mx-card" id="mx-1114-07">
+        <summary><span class="log"><span class="mx-ico" title="길 안내와 입구"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12"/><path d="M20.5 11.5l-3 6-6 3 3-6z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1114-07 · 2026-11-14</span>
+        <h3>일 바깥 이야기: 결론부터, 그다음에 글</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>경력을 보러 온 분은 글 쓰는 쪽이 자신과 무슨 상관인지 몰라서, 일부러 찾아가 보지도 않아요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>업무 페이지 맨 아래에 3편을 골라 두었어요. 날짜 옆에 주제를, 아래에는 왜 읽을 만한지 한 줄을 적었고요. 결론을 먼저 드리고, 열어 볼지는 독자가 정해요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>페이지 위에 큰 배너를 두지 않고, 새 글을 옮겨 오지도 않아요. 업무 페이지의 주인공은 보고서의 성과니까요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“결론 먼저, 그다음에 근거. 일하는 사람들에게 딱 맞아요”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../work/ko.html?from=mx-1114-07#h-read">업무 페이지의 세 편 보기 →</a>
+        </div>
+      </details></li>
+      <li data-t="nav" data-date="2026-11-15"><details class="mx-card" id="mx-1115-01">
+        <summary><span class="log"><span class="mx-ico" title="길 안내와 입구"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12"/><path d="M20.5 11.5l-3 6-6 3 3-6z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1115-01 · 2026-11-15</span>
+        <h3>‘보러 가기’: 바로 도착하고, 다 보면 돌아올 수 있게</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>이 페이지에서 보러 가면 대개 그 페이지의 맨 위에 도착해서, 기능이 어디 있는지 직접 찾아야 했어요. 다 보고 나면 뒤로 가기를 누르는 수밖에 없었고요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>이제는 바로 그 기능 위에 도착하고, 청록색 테두리가 한 바퀴 반짝여요. 글자를 입력해야 하면 입력란과 버튼이 차례로 빛나고, 아래로 내려야 보이는 건 지니가 알려 줘요. 왼쪽 아래의 주황 테두리 ‘← 정비 일지로 돌아가기’를 누르면 아까 그 카드로 돌아오고요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>‘아래로 내려 찾아보세요’라고 쓰지 않아요. 밝은 모드와 어두운 모드를 보여 줄 때도 독자가 고른 설정은 바꾸지 않고요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“독자가 뭘 눌러야 할지 알 수 있을 거예요”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/archive/ko.html?from=mx-1115-01#starmap">한번 해 보기: 별바다 지도로 →</a>
+        </div>
+      </details></li>
+      <li data-t="talk" data-date="2026-11-16"><details class="mx-card" id="mx-1116-04">
+        <summary><span class="log"><span class="mx-ico" title="독자와 주고받기"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 7h22v14H14l-6 5v-5H5z"/><circle cx="11" cy="14" r="1.3" fill="currentColor"/><circle cx="16" cy="14" r="1.3" fill="currentColor"/><circle cx="21" cy="14" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1116-04 · 2026-11-16</span>
+        <h3>메시지 보내기: 어느 글에서 왔는지 함께</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>글 한 편을 읽고 답하고 싶어서 ‘메시지 보내기’를 눌러도, 어느 글을 읽었는지 직접 적어야 했어요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>글 맨 아래에서 넘어가면 메시지 페이지에 ‘이 글에 답하는 중: (제목)’이 바로 나오고, 보낼 때 함께 전해져요. 지정하고 싶지 않으면 ‘✕ 지정하지 않기’를 누르면 되고요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>주소에 적힌 글자를 그대로 보여 주지 않아요. 이 사이트의 글 코드만 알아보기 때문에, 아무렇게나 적은 건 페이지에 나오지 않아요.</dd></div>
+        </dl>
+        <a class="mx-go btn btn-s" href="../lsa/gossip-flowchart/ko.html?from=mx-1116-04#transmit-cta">글의 맨 끝으로 가기 →</a>
+        </div>
+      </details></li>
+      <li data-t="nav" data-date="2026-11-16"><details class="mx-card" id="mx-1116-05">
+        <summary><span class="log"><span class="mx-ico" title="길 안내와 입구"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12"/><path d="M20.5 11.5l-3 6-6 3 3-6z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1116-05 · 2026-11-16</span>
+        <h3>첫 페이지: 탑승권 두 장, 탑승구를 고르세요</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>처음 온 분은 설명 두 단락을 읽고 나서야 일과 글이 서로 다른 길이라는 걸 알 수 있었어요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>두 입구를 따로 떨어진 탑승권 두 장으로 만들었어요. FROM LSA-711 → TO WORK/LSA, 탑승구 번호, 그 위를 날아가는 싱위호 한 대. 아래에는 실제 개수(사례, 글, 이스터 에그)를 프로그램이 그때그때 세어 넣고요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>숫자를 손으로 적지 않고, ‘여기를 눌러 들어가세요’라고 쓰지도 않아요. 탑승권에 이미 어디로 가는지 적혀 있으니까요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“배가 조금 더 멀리 날아야 해요”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../ko.html?from=mx-1116-05#gates">첫 페이지의 탑승권 두 장 보기 →</a>
+        </div>
+      </details></li>
+      <li data-t="nav" data-date="2026-11-17"><details class="mx-card" id="mx-1117-09">
+        <summary><span class="log"><span class="mx-ico" title="길 안내와 입구"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12"/><path d="M20.5 11.5l-3 6-6 3 3-6z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1117-09 · 2026-11-17</span>
+        <h3>선내 지도: 길을 잃으면, 배 전체를 한눈에</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>사이트가 커질수록, 처음 온 분은 어떤 곳들이 있는지, 지금 어디에 있는지 알 수가 없어요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>사이트 전체를 싱위호의 선내 지도로 그렸어요. 터미널은 활주로이고, 뱃머리부터 꼬리까지 모든 객실을 바로 누를 수 있어요. 개수는 프로그램이 세고, 어느 페이지에서 왔는지에 따라 ‘현재 위치’가 표시돼요. 중국어로도 외국어로도 볼 수 있고요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>맨 위 메뉴에는 끼워 넣지 않아요. 메뉴 자체가 이미 지도이고, 휴대폰에서는 자리가 꽉 찼거든요. 입구는 모든 페이지의 맨 아래와 페이지를 찾을 수 없음(404) 화면에 뒀어요. 길을 잃은 분은 그곳을 찾으니까요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“싱위호의 윤곽, 그건 정말 끝내주게 예쁘겠죠?”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../deck-plan/ko.html?from=mx-1117-09">선내 지도 열기 →</a>
+        </div>
+      </details></li>
+      <li data-t="nav" data-date="2026-11-17"><details class="mx-card" id="mx-1117-10">
+        <summary><span class="log"><span class="mx-ico" title="길 안내와 입구"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12"/><path d="M20.5 11.5l-3 6-6 3 3-6z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1117-10 · 2026-11-17</span>
+        <h3>창작 페이지: 두 개의 문, 그림만 봐도 어디로 가는지</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>페이지를 열면 ‘글 읽기’와 ‘이야기와 영상 보기’가 작은 글자 두 줄뿐이었어요. 가장 중요한 두 입구가 오히려 가장 눈에 띄지 않았죠.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>나란한 그림 카드 두 장으로 만들었어요. 글 읽기에는 평상복을 입은 두 사람과 도시의 밤 풍경을, 이야기와 영상에는 제복을 입은 기장과 사무장이 있는 싱위호 라운지를 넣었고요. 하나는 일상, 하나는 이야기 속 세계이고, 카드 어디를 눌러도 돼요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>같은 페이지에 같은 그림을 두 번 쓰지 않아요. 카드에는 그 안에 정말 있는 것만 적고, 들어가도 찾을 수 없는 숫자는 적지 않아요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“눈길을 더 끌어야 해요”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/ko.html?from=mx-1117-10#lsa-doors">창작 페이지의 그림 카드 보기 →</a>
+        </div>
+      </details></li>
+      <li data-t="search" data-date="2026-11-19"><details class="mx-card" id="mx-1119-07">
+        <summary><span class="log"><span class="mx-ico" title="글 찾기"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/><circle cx="14" cy="14" r="3" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1119-07 · 2026-11-19</span>
+        <h3>모든 글: 카드 세 장, 저마다 담당이 있어요</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>페이지 위쪽에 소개, 안내, 글 찾기, 탭, 필터, 개수가 겹겹이 쌓여 있었어요. 모두 똑같이 큰 목소리를 내서 어디부터 봐야 할지 알 수 없었죠.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>카드 세 장으로 정리했어요. 첫 장은 주인공이라 배경색이 있고, 사무장 지니가 요즘 어디서 막혔는지 물어요. 둘째 장은 기장 솽위의 탑승권으로 처음 온 분에게 길을 안내해요. 마지막은 목록과 필터고요. 컴퓨터에서는 앞의 두 장이 나란히, 휴대폰에서는 위아래로 놓여요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>인물을 테두리 장식으로 쓰지 않아요. 목록에 원래 적혀 있던 설명과 겹치는 개수는 뺐고요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“이러니까 훨씬 보기 좋아요”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/archive/ko.html?from=mx-1119-07">‘모든 글’의 카드 세 장 보기 →</a>
+        </div>
+      </details></li>
+      <li data-t="search" data-date="2026-11-27"><details class="mx-card" id="mx-1127-03">
+        <summary><span class="log"><span class="mx-ico" title="글 찾기"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/><circle cx="14" cy="14" r="3" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1127-03 · 2026-11-27</span>
+        <h3>글 달력: 하루를 누르면 그날이 보여요</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>어느 달에 많이 썼는지, 어떤 날에 무엇을 올렸는지 알려면 목록을 끝까지 내려야 했어요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>‘모든 글’에 ‘달력’이 생겼어요. 한 해가 12칸이고 달마다 몇 편인지 보여요. 달을 누르면 날짜가 펼쳐지고, 날짜를 누르면 그날의 글이 나와요. 가장 새로운 날은 파란 고리가 세 번 반짝이고요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>자료를 따로 만들지 않아요. 달력은 목록을 다르게 늘어놓은 것이고, 예약된 글은 여전히 때가 되기 전에는 나오지 않아요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“달마다 글이 몇 편인지 달력처럼 보여 주면 좋겠어요”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/archive/ko.html?from=mx-1127-03#calendar">글 달력 열기 →</a>
+        </div>
+      </details></li>
+      <li data-t="nav" data-date="2026-11-27"><details class="mx-card" id="mx-1127-07">
+        <summary><span class="log"><span class="mx-ico" title="길 안내와 입구"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12"/><path d="M20.5 11.5l-3 6-6 3 3-6z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1127-07 · 2026-11-27</span>
+        <h3>계기실: 작은 도구에게도 방 하나</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>제가 만든 작은 도구들(예를 들면 증시 날씨판)은 다른 사이트에 있어서, 여기서는 들어갈 길이 없었어요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>조종실 뒤에 ‘계기실’을 하나 더 열었어요. 도구 하나하나가 계기판의 계기이고 선 아이콘이 붙어 있어요. 누르면 그 도구의 사이트가 새 탭에서 열려요. 선내 지도의 개수도 함께 바뀌고요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>도구의 프로그램을 이 사이트로 옮기지 않아요. 따로 업데이트되고 서로 영향을 주지 않아요. 투자 조언도 하지 않아요. 계기는 공개된 정보를 정리할 뿐이에요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“market_weather도 일종의 계기 시스템이죠”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../avionics/ko.html?from=mx-1127-07">계기실에 들어가 보기 →</a>
+        </div>
+      </details></li>
+      <li data-t="search" data-date="2026-11-29"><details class="mx-card" id="mx-1129-08">
+        <summary><span class="log"><span class="mx-ico" title="글 찾기"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/><circle cx="14" cy="14" r="3" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1129-08 · 2026-11-29</span>
+        <h3>객실 필터: 세 가지 보기에서 모두 통해요</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>객실 필터는 목록에만 딸려 있어서, 달력이나 별바다 지도로 바꾸면 접혀 버렸어요. ‘뉴스레터만 있는 달력’은 볼 수 없었죠.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>필터를 맨 위로 옮겨 목록과 달력, 별바다 지도가 함께 쓰게 했어요. 달력은 고른 객실만 세고, 별바다 지도에서는 다른 별이 흐려져요. 보기를 바꿀 때마다 지니가 어디를 누르면 되는지 한마디로 알려 줘요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>고르지 않은 별은 흐려질 뿐 사라지지 않아서 별자리의 모양이 그대로예요. 무엇을 골랐는지 주소가 기억하니, 공유한 링크도 똑같이 열려요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“객실 필터가 꼭 목록에만 딸린 옵션일 필요는 없어요”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/archive/ko.html?from=mx-1129-08#calendar-B">뉴스레터만 있는 달력 보기 →</a>
+        </div>
+      </details></li>
+      <li data-t="search" data-date="2026-11-30"><details class="mx-card" id="mx-1130-01">
+        <summary><span class="log"><span class="mx-ico" title="글 찾기"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/><circle cx="14" cy="14" r="3" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1130-01 · 2026-11-30</span>
+        <h3>추천 항로: 고르기 싫다면 항로대로 날기</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>처음 온 분은 수십 편의 글 앞에서 어디부터 봐야 할지 몰라요. ‘세 편 찾기’도 먼저 할 말을 떠올려야 하고요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>지니가 5개의 항로를 추천해요. 마우스를 올리면 무슨 이야기이고 어떤 분에게 맞는지 먼저 알려 주고, 누르면 읽을 순서대로 늘어놓아요. 🪂 공중 투하도 있어요. 누를 때마다 아무 글에나 내려앉아요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>항로는 있는 글을 다른 순서로 이은 것이고, 따로 더 쓰지 않았어요. 공중 투하는 이 사이트의 글에만 내려앉고, 바깥으로 보내지 않아요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“뽑기 기계 같기도 하고, 어릴 때 먹던 킨더 서프라이즈 같기도 해요. 하나하나마다 깜짝 선물이 있어요”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/archive/ko.html?from=mx-1130-01#route-start">추천 항로 보기 →</a>
+        </div>
+      </details></li>
+      <li data-t="search" data-date="2026-12-07"><details class="mx-card" id="mx-1207-03">
+        <summary><span class="log"><span class="mx-ico" title="글 찾기"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/><circle cx="14" cy="14" r="3" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1207-03 · 2026-12-07</span>
+        <h3>정비 일지: 주제별로, 목록과 달력을 한 번에</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>개조 카드가 40장을 넘었고 앞으로도 늘어날 거예요. 한 종류만 찾거나 어느 날 무엇을 고쳤는지 돌아보려면 처음부터 끝까지 내려야 했어요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>위쪽에 필터 카드를 더해 읽는 경험, 카드와 영상, 글 찾기, 길 안내와 입구, 미니 게임과 3D, 독자와 주고받기 이렇게 6가지로 나눴어요. 하나를 고르면 목록에 그 종류만 남아요. 달력으로 바꾸면 달마다 몇 번 고쳤는지, 어느 날 고쳤는지 보이고, 날짜를 누르면 그날의 카드가 나와요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>‘모든 글’의 필터와 누르는 법이 같아요. 새로운 방식을 따로 만들지 않았어요. 어떤 주제를 어떤 보기로 보고 있는지는 주소가 기억해요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“이러니 훨씬 찾기 쉬워졌어요”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="ko.html?from=mx-1207-03#calendar">달력으로 바꿔 보기 →</a>
+        </div>
+      </details></li>
+      <li data-t="search" data-date="2026-12-08"><details class="mx-card" id="mx-1208-04">
+        <summary><span class="log"><span class="mx-ico" title="글 찾기"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/><circle cx="14" cy="14" r="3" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1208-04 · 2026-12-08</span>
+        <h3>정비 일지: 어디를 자주 고치는지 비율로 한눈에</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>카드를 한 장씩 봐서는 이 배가 어디를 가장 자주 고치는지, 어느 달에 무엇으로 바빴는지 알 수 없어요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>필터 카드에 ‘비율’이 하나 더 생겼어요. 도넛 그래프와 범례가 6가지 주제를 각각 몇 번 고쳤고 전체의 몇 퍼센트인지, 언제까지의 숫자인지 알려 줘요. 한 조각을 누르면 그 주제만 보여요. 달력의 가느다란 막대도 같은 색으로 칠했고요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>주황색은 주제 색으로 쓰지 않아요. 주황색은 ‘누를 수 있다’는 뜻으로 남겨 두니까요. 색만으로 구별하게 하지도 않아요. 범례에는 반드시 이름과 숫자를 적어요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“원그래프나, 만지면 바뀌는 알맞은 그래프를 한번 만들어 봐요”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="ko.html?from=mx-1208-04#stats">비율로 바꿔 보기 →</a>
+        </div>
+      </details></li>
+      <li data-t="nav" data-date="2026-12-08"><details class="mx-card" id="mx-1208-05">
+        <summary><span class="log"><span class="mx-ico" title="길 안내와 입구"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12"/><path d="M20.5 11.5l-3 6-6 3 3-6z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1208-05 · 2026-12-08</span>
+        <h3>업무 페이지: 저를 빠르게 알기</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>업무 페이지에 처음 온 분은 경력과 사례를 다 읽고 나서야 이 사람이 무엇을 잘하는지 짜 맞출 수 있었어요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>맨 위 바로 아래에 세 문장과 한 줄 소개로 된 ‘30초 브리핑’을 두었어요. ‘역량 항로도’로 바꾸면 카드 4장이 ‘한 일, 해결한 문제, 쓴 핵심 능력, 말과 숫자로 본 성과’ 순서로 늘어서요. 카드마다 사례나 경력으로 이어지고요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>이미 공개한 경력과 숫자만 쓰고 새로운 주장은 더하지 않아요. 업무 페이지는 동료들도 볼 수 있으니, 일자리를 찾는 듯한 말은 쓰지 않고요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“카드나 전환 버튼으로 보여 줘야 한다면 그렇게 해요”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../work/ko.html?from=mx-1208-05#h-value">30초 브리핑 보기 →</a>
+        </div>
+      </details></li>
+      <li data-t="nav" data-date="2026-12-11"><details class="mx-card" id="mx-1211-05">
+        <summary><span class="log"><span class="mx-ico" title="길 안내와 입구"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12"/><path d="M20.5 11.5l-3 6-6 3 3-6z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1211-05 · 2026-12-11</span>
+        <h3>선내 지도: 객실마다 사진을</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>선내 지도에는 객실 이름과 설명 한 줄뿐이었어요. 열 곳이 넘는 객실이 다 비슷해 보여서 어디부터 들어갈지 알 수 없었죠.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>객실마다 기장과 사무장이 그곳에 있는 사진을 넣었어요. 사진을 폴더에 넣어 두면 사이트를 만들 때 저절로 들어가요. 자를 때는 인물을 중심에 두고, 휴대폰과 컴퓨터의 배치를 따로 했어요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>사진은 칸 한쪽에서 옅어져요. 주인공은 여전히 객실 이름과 설명이고, 열 장이 넘는 사진으로 화면을 가득 채우지 않아요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“되도록 인물을 중심으로”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../deck-plan/ko.html?from=mx-1211-05">선내 지도 보기 →</a>
+        </div>
+      </details></li>
+      <li data-t="talk" data-date="2026-12-13"><details class="mx-card" id="mx-1213-09">
+        <summary><span class="log"><span class="mx-ico" title="독자와 주고받기"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 7h22v14H14l-6 5v-5H5z"/><circle cx="11" cy="14" r="1.3" fill="currentColor"/><circle cx="16" cy="14" r="1.3" fill="currentColor"/><circle cx="21" cy="14" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1213-09 · 2026-12-13</span>
+        <h3>글의 끝에: 이 글 공유하기</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>다 읽고 친구에게 보내고 싶으면 주소를 직접 복사해야 했어요. 휴대폰에서는 브라우저 메뉴부터 찾아야 했고요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>‘공감해요’ 아래에 ‘이 글 공유하기’ 버튼이 있어요. 휴대폰에서는 아이폰과 안드로이드 각각의 공유 창이 열리고 LINE과 메시지도 그 안에 있어요. 컴퓨터에서는 링크를 바로 복사하고요. 공유되는 건 군더더기 없는 정식 주소예요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>소셜 미디어 버튼을 줄줄이 늘어놓지 않고, 그 회사들의 코드도 불러오지 않아요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“안드로이드와 애플은 저마다 익숙한 방식이 있을 거예요”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/admire-not-worship/ko.html?from=mx-1213-09">글 끝에서 공유 눌러 보기 →</a>
+        </div>
+      </details></li>
+      <li data-t="nav" data-date="2026-12-19"><details class="mx-card" id="mx-1219-03">
+        <summary><span class="log"><span class="mx-ico" title="길 안내와 입구"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12"/><path d="M20.5 11.5l-3 6-6 3 3-6z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1219-03 · 2026-12-19</span>
+        <h3>창작: 읽기, 보기, 놀기 세 갈래 길</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>이곳에는 이제 글만 있는 게 아니라 이야기와 영상, 미니 게임도 있어요. ‘글쓰기’라는 이름으로는 글밖에 떠오르지 않았고요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>두 번째 공간의 이름을 ‘창작(LSA-711)’으로 바꿨어요. 입구는 카드 세 장이에요. 글 읽기, 이야기와 영상 보기, 미니 게임과 계기실 도구 즐기기. 하나만 고르면 바로 출발할 수 있어요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>주소 /lsa/는 바꾸지 않아서 예전 링크도 그대로 쓸 수 있어요. 지난 개조 기록에는 그때의 이름을 남겨 두었고요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“‘창작 LSA-711’로 해요”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/ko.html?from=mx-1219-03#lsa-doors">길 하나 고르기 →</a>
+        </div>
+      </details></li>
+      <li data-t="search" data-date="2026-12-22"><details class="mx-card" id="mx-1222-01">
+        <summary><span class="log"><span class="mx-ico" title="글 찾기"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/><circle cx="14" cy="14" r="3" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1222-01 · 2026-12-22</span>
+        <h3>첫 페이지: 요즘 막힌 일을 한마디로</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>‘세 편 찾기’는 ‘모든 글’ 안에 있어서, 처음 온 분은 첫 페이지에서 볼 수 없었어요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>첫 페이지의 ‘처음이신가요’ 아래에 버튼을 하나 두었어요. 누르면 바로 입력란으로 가고, 한마디만 적으면 3편이 나와요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>첫 페이지에 똑같은 입력란을 또 두지는 않아요. 입구는 하나면 충분하니까요.</dd></div>
+        </dl>
+        <a class="mx-go btn btn-s" href="../ko.html?from=mx-1222-01#h-first">첫 페이지에서 세 편 찾기 →</a>
+        </div>
+      </details></li>
+      <li data-t="search" data-date="2026-12-25"><details class="mx-card" id="mx-1225-01">
+        <summary><span class="log"><span class="mx-ico" title="글 찾기"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/><circle cx="14" cy="14" r="3" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1225-01 · 2026-12-25</span>
+        <h3>창작: 항로 탑승권 다섯 장</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>창작 페이지에서는 새 글은 보여도 어느 글부터 읽어야 할지 알 수 없었어요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>추천 항로 다섯 개를 탑승권 다섯 장으로 만들었어요. 어떤 분에게 맞는지, 어디를 들르는지 적혀 있어요. 한 장을 고르면 그 항로가 바로 열려요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>같은 페이지에서 겹치던 입구 두 곳을 뺐어요. 하나를 더하면 하나를 빼요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“추천 항로 탑승권이랑 빼기를 같이 해요”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/ko.html?from=mx-1225-01#h-routes">탑승권 한 장 고르기 →</a>
+        </div>
+      </details></li>
+      <li data-t="nav" data-date="2026-12-25"><details class="mx-card" id="mx-1225-13">
+        <summary><span class="log"><span class="mx-ico" title="길 안내와 입구"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12"/><path d="M20.5 11.5l-3 6-6 3 3-6z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1225-13 · 2026-12-25</span>
+        <h3>별바다 지도: 읽은 별에 불이 켜져요</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>80편이 넘는 글. 며칠 뒤에 다시 오면 무엇을 읽었는지, 어디서 멈췄는지 기억나지 않아요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>한 편을 다 읽으면 별바다 지도에 별이 하나 켜져요. 글 끝에서 지니가 보러 가는 길을 안내하고요. 다음에 첫 페이지로 오면 지난번에 멈춘 곳에서 이어 읽을 수 있어요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>기록은 독자의 브라우저에만 남고 로그인도 필요 없어요. 처음 온 분이 보는 첫 페이지는 예전과 같고요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“별바다 지도가 독자 눈앞에 저절로 나타나야 해요”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/archive/ko.html#starmap">별바다 지도 열기 →</a>
+        </div>
+      </details></li>
+      <li data-t="nav" data-date="2026-12-26"><details class="mx-card" id="mx-1226-13">
+        <summary><span class="log"><span class="mx-ico" title="길 안내와 입구"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12"/><path d="M20.5 11.5l-3 6-6 3 3-6z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1226-13 · 2026-12-26</span>
+        <h3>주황색 플러스: 여기는 펼칠 수 있어요</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>자주 묻는 질문, 업무 사례, 개조 카드 모두 펼칠 수 있는데 기호가 제각각이었어요. 너무 작아서 안 보이는 것도 있었고요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>모두 주황색 동그라미 안의 ‘＋’로 바꿨어요. 펼치면 ‘－’가 돼요. 어느 페이지에서 봐도 뜻이 같아요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>‘설명 보기’ 같은 안내 글은 뺐어요. 기호만 봐도 알 수 있으니까요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“더 눈에 띄고 보기에도 좋은 것 같아요”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../qa/ko.html?from=mx-1226-13">자주 묻는 질문 하나 펼쳐 보기 →</a>
+        </div>
+      </details></li>
+    </ul>
+  </section>
+  <section aria-labelledby="fun">
+    <h2 id="fun"><span class="log">초심 03</span> 재미는 있되, 쌓아 두지도 몰아붙이지도 않기</h2>
+    <p class="sub">재미는 덤일 뿐, 방해가 되면 안 돼요: 게임도 3D도 음악도 독자가 직접 누를 때까지 기다려요.</p>
+    <ul class="mx-list">
+      <li data-t="search" data-date="2026-11-12"><details class="mx-card" id="mx-1112-09">
+        <summary><span class="log"><span class="mx-ico" title="글 찾기"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/><circle cx="14" cy="14" r="3" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1112-09 · 2026-11-12</span>
+        <h3>최신 글: 최근 5일 치만</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>글쓰기 페이지를 열면 75편의 글이 전부 눈앞에 펼쳐져 있었어요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>최근에 발표한 날짜 5일 치만 보여 주고, 같은 날의 글은 함께 나와요. 전부 보고 싶으면 바로 아래 입구 하나로 갈 수 있어요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>첫눈에 모든 것을 밀어 넣지 않아요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“너무 많이 보여 줘요. 최근 날짜 TOP5면 충분해요”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/ko.html?from=mx-1112-09#h-latest">창작 페이지의 최신 글 보기 →</a>
+        </div>
+      </details></li>
+      <li data-t="media" data-date="2026-10-23"><details class="mx-card" id="mx-1023-02">
+        <summary><span class="log"><span class="mx-ico" title="카드와 영상"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="8" width="18" height="14" rx="2"/><path d="M8 4h18a2 2 0 0 1 2 2v12"/><path d="M11 12l6 3-6 3z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1023-02 · 2026-10-23</span>
+        <h3>음악과 영상은 눌러야 시작돼요</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>페이지를 열었더니 갑자기 음악이 나오거나, 휴대폰이 뒤에서 몰래 영상을 내려받아요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>설정집 페이지에서는 오른쪽 아래에 작은 카드가 나와서 [▶ 재생]이나 [■ 괜찮아요]를 직접 골라요. 영상은 재생을 누른 뒤에만 내려받고요. 고른 내용은 독자의 브라우저만 기억해요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>자동으로 재생하지 않아요. 카드에 음악이 있다고 적혀 있으면 정말로 음악이 있고요.</dd></div>
+        </dl>
+        <a class="mx-go btn btn-s" href="../lsa/cybertron/ko.html?from=mx-1023-02#h-videos">설정집에서 들어 보기 →</a>
+        </div>
+      </details></li>
+      <li data-t="game" data-date="2026-11-07"><details class="mx-card" id="mx-1107-09">
+        <summary><span class="log"><span class="mx-ico" title="미니 게임과 3D"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 11h14a5 5 0 0 1 5 5v2a4 4 0 0 1-7.2 2.4L19 18h-6l-1.8 2.4A4 4 0 0 1 4 18v-2a5 5 0 0 1 5-5z"/><path d="M10 14v4M8 16h4"/><circle cx="22" cy="16" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1107-09 · 2026-11-07</span>
+        <h3>미니 게임: 38광년 항해</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>글이 모두 길어서, 먼저 가볍게 여기에 뭐가 있는지 둘러보고 싶은 분도 있어요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>그래서 60초짜리 미니 게임으로 만들었어요. 싱위호를 몰고 LSA-711로 가요. 길에서 받는 신호는 모두 실제 글이고, 도착하면 이번에 받은 글 목록이 나와요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>잡음에 부딪혀도 느려질 뿐 실패는 없어요. 효과음도 없고, 동작 줄이기를 켠 독자는 바로 목록을 봐요.</dd></div>
+        </dl>
+        <a class="mx-go btn btn-s" href="../lsa/lab/voyage/ko.html?from=mx-1107-09#voyage">출발하기 →</a>
+        </div>
+      </details></li>
+      <li data-t="game" data-date="2026-10-30"><details class="mx-card" id="mx-1030-01">
+        <summary><span class="log"><span class="mx-ico" title="미니 게임과 3D"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 11h14a5 5 0 0 1 5 5v2a4 4 0 0 1-7.2 2.4L19 18h-6l-1.8 2.4A4 4 0 0 1 4 18v-2a5 5 0 0 1 5-5z"/><path d="M10 14v4M8 16h4"/><circle cx="22" cy="16" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1030-01 · 2026-10-30</span>
+        <h3>3D 투어: 둘러보고 싶은 분만 안으로</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>설정집에는 평면 이미지뿐이라, 배 안이 어떻게 생겼는지 알 수 없었어요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>설정집 안에 두고 새 탭에서 열리게 해서, 둘러보고 싶은 분만 들어가요. 휴대폰에서도 되지만 컴퓨터가 더 매끄럽다고 알려 드려요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>바깥 사이트에 연결하지 않고 독자의 정보도 저장하지 않아요. 올리기 전에 프로그램을 한 번 다 읽고 확인했어요.</dd></div>
+        </dl>
+        <a class="mx-go btn btn-s" href="../lsa/cybertron/ko.html?from=mx-1030-01#h-tours">설정집에서 3D 투어 찾기 →</a>
+        </div>
+      </details></li>
+      <li data-t="nav" data-date="2026-11-14"><details class="mx-card" id="mx-1114-09">
+        <summary><span class="log"><span class="mx-ico" title="길 안내와 입구"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12"/><path d="M20.5 11.5l-3 6-6 3 3-6z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1114-09 · 2026-11-14</span>
+        <h3>입구 카드 위의 승무원 두 사람</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>업무와 글을 잇는 입구 카드는 글자뿐이라 그냥 지나치기 쉬웠어요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>지니와 솽위를 올렸어요. 컴퓨터에서는 오른쪽에서 왼쪽으로 옅어지고, 휴대폰에서는 카드 위쪽에서 아래로 스며들어요. 글자가 그림을 덮지 않고, 눌러서 들어가면 같은 그림이 있어요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>그림을 글자 뒤에 깔지 않아요. 얼굴이 글자에 가려지고 글자도 읽기 어려워지니까요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“정말 예뻐요”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../work/ko.html?from=mx-1114-09#logbook-entry">업무 페이지의 입구 카드 보기 →</a>
+        </div>
+      </details></li>
+      <li data-t="game" data-date="2026-11-18"><details class="mx-card" id="mx-1118-02">
+        <summary><span class="log"><span class="mx-ico" title="미니 게임과 3D"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 11h14a5 5 0 0 1 5 5v2a4 4 0 0 1-7.2 2.4L19 18h-6l-1.8 2.4A4 4 0 0 1 4 18v-2a5 5 0 0 1 5-5z"/><path d="M10 14v4M8 16h4"/><circle cx="22" cy="16" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1118-02 · 2026-11-18</span>
+        <h3>38광년 항해: 출발하기 전, 나는 누구일까?</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>출발하기 전 화면에는 설명과 ‘출발’ 버튼 하나뿐이었어요. 오른쪽 절반은 비어 있고, 다 날고 나면 무엇을 가져가는지도 알 수 없었죠.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>오른쪽에 색깔만 남은 카드 네 장과 큰 물음표를 놓았어요. 네 장이 서로 다르다는 건 알겠는데 무엇인지는 알 수 없어요. 아무 카드나 누르면 출발하고, 답은 도착할 때 밝혀져요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>등급이 올라가는 규칙은 적지 않아요. ‘탑승권’이라는 말조차 쓰지 않고요. 이미지 파일 자체가 너비 16px뿐이라 따로 열어도 엿볼 수 없어요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“사람 윤곽도 안 보일 만큼 더 흐리게. 그래야 놀라움이 있죠”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/lab/voyage/ko.html?from=mx-1118-02#voyage">맞혀 보러 가기 →</a>
+        </div>
+      </details></li>
+      <li data-t="game" data-date="2026-11-17"><details class="mx-card" id="mx-1117-01">
+        <summary><span class="log"><span class="mx-ico" title="미니 게임과 3D"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 11h14a5 5 0 0 1 5 5v2a4 4 0 0 1-7.2 2.4L19 18h-6l-1.8 2.4A4 4 0 0 1 4 18v-2a5 5 0 0 1 5-5z"/><path d="M10 14v4M8 16h4"/><circle cx="22" cy="16" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1117-01 · 2026-11-17</span>
+        <h3>38광년 항해: 다 날면 탑승권 한 장</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>미니 게임은 끝나면 그걸로 끝이었어요. 가져갈 게 아무것도 없었죠.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>도착하면 지니가 객실 등급을 발표해요. 신호를 많이 받을수록 등급이 높아요. 탑승권에는 이번 목적지와 좌석, 받은 신호 수가 적혀요. 이름을 넣을 수 있고, 세로나 가로 PNG로 내려받을 수 있어요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>게임 페이지에 등급이 올라가는 규칙을 적지 않아요. 이름은 보내지 않고 독자의 브라우저에만 남아요. 탑승권 색은 등급만 따르고, 사이트의 밝기 모드에 따라 바뀌지 않아요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“바이위 객실의 흰색, 정말 예쁘고 바로 와닿아요”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/lab/voyage/ko.html?from=mx-1117-01#voyage">출발해서 탑승권 한 장 받기 →</a>
+        </div>
+      </details></li>
+      <li data-t="game" data-date="2026-12-03"><details class="mx-card" id="mx-1203-01">
+        <summary><span class="log"><span class="mx-ico" title="미니 게임과 3D"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 11h14a5 5 0 0 1 5 5v2a4 4 0 0 1-7.2 2.4L19 18h-6l-1.8 2.4A4 4 0 0 1 4 18v-2a5 5 0 0 1 5-5z"/><path d="M10 14v4M8 16h4"/><circle cx="22" cy="16" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1203-01 · 2026-12-03</span>
+        <h3>LINE에서 열면 저절로 브라우저로</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>LINE에서 링크를 눌러 미니 게임에 들어가면 LINE 안의 브라우저로 열려요. 다 날아도 탑승권을 내려받을 수 없었죠.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>LINE인 걸 알아채면 휴대폰의 원래 브라우저(Safari, Chrome)로 다시 열어요. 도착한 뒤에는 주소에 덧붙은 부분을 스스로 지우고요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>‘오른쪽 위를 눌러 브라우저로 여세요’라고 부탁하지 않아요. 저절로 바꿀 수 있는 일이라면 독자에게 한 단계를 더 시키지 않아요. 공유하는 주소도 깔끔하게 남고요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“저절로 크롬으로 열려요”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/lab/voyage/ko.html?from=mx-1203-01#voyage">LINE으로 나에게 보내서 해 보기 →</a>
+        </div>
+      </details></li>
+      <li data-t="game" data-date="2026-12-03"><details class="mx-card" id="mx-1203-02">
+        <summary><span class="log"><span class="mx-ico" title="미니 게임과 3D"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 11h14a5 5 0 0 1 5 5v2a4 4 0 0 1-7.2 2.4L19 18h-6l-1.8 2.4A4 4 0 0 1 4 18v-2a5 5 0 0 1 5-5z"/><path d="M10 14v4M8 16h4"/><circle cx="22" cy="16" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1203-02 · 2026-12-03</span>
+        <h3>내 사진을 탑승권에</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>탑승권의 사진을 통째로 자기 사진으로 바꾸고 싶어 하는 독자가 있었어요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>사진이 탑승권의 틀을 가득 채우고, 끌거나 키워서 잘라요. 세로와 가로가 같은 중심점을 쓰니 다 자르면 바로 완성된 모습을 볼 수 있어요. 싫어지면 버튼 하나로 원래 그림으로 돌아가고요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>사진은 올리지 않아요. 독자의 기기에만 남아요. 작고 동그란 프로필 사진으로 줄이지도 않고요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“완벽해 보여요~ 기능도 문제없고요”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/lab/voyage/ko.html?from=mx-1203-02#voyage">한 번 날고 내 사진으로 바꾸기 →</a>
+        </div>
+      </details></li>
+      <li data-t="game" data-date="2026-12-03"><details class="mx-card" id="mx-1203-03">
+        <summary><span class="log"><span class="mx-ico" title="미니 게임과 3D"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 11h14a5 5 0 0 1 5 5v2a4 4 0 0 1-7.2 2.4L19 18h-6l-1.8 2.4A4 4 0 0 1 4 18v-2a5 5 0 0 1 5-5z"/><path d="M10 14v4M8 16h4"/><circle cx="22" cy="16" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1203-03 · 2026-12-03</span>
+        <h3>전함 모드: 소모 성운과 맞서기</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>한 번 날고 나면 더 도전적인 놀이를 원하게 돼요. 큰 보스가 있으면 더 좋고요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>첫 비행을 마쳐야 열려요. 싱위호가 전함으로 바뀌어 비교, 불안, 눈치 보기 같은 내면의 소모 파편을 레이저로 없애고, 마지막에 보스인 ‘소모 성운’과 맞서요. 파편에 부딪혀도 체력은 줄지 않고 에너지만 빨려 가요. 레이저도 에너지를 쓰니, 보이는 대로 쏘면 먼저 바닥나고요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>질 수 있는 단계는 만들지 않아요. 30초 안에 흩어 버리지 못하면 기장이 돌아가기로 하고, 실패로 치지 않아요. 악역도 제가 만든 캐릭터이고, 다른 데서 빌려 오지 않았어요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“악역은 소모 성운으로 해요”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/lab/voyage/ko.html?from=mx-1203-03#voyage">먼저 한 번 날고 전함 모드 열기 →</a>
+        </div>
+      </details></li>
+      <li data-t="game" data-date="2026-12-03"><details class="mx-card" id="mx-1203-04">
+        <summary><span class="log"><span class="mx-ico" title="미니 게임과 3D"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 11h14a5 5 0 0 1 5 5v2a4 4 0 0 1-7.2 2.4L19 18h-6l-1.8 2.4A4 4 0 0 1 4 18v-2a5 5 0 0 1 5-5z"/><path d="M10 14v4M8 16h4"/><circle cx="22" cy="16" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1203-04 · 2026-12-03</span>
+        <h3>레일건과 격추 점수표</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>레이저를 계속 누르고 있어도, 에너지를 아껴 써도 결과가 비슷했어요. 참고 쏘지 않는 보람이 없었죠.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>에너지가 가득 차야 레일건을 한 발 쏠 수 있고, 한 줄을 한꺼번에 치워요. 파편은 여섯 가지가 늘었는데, 이름은 모두 글에 썼던 쓸데없는 소모에서 왔어요. 가짜 연약함, 백그라운드 앱, 조금만 더 두고 보기…… 도착하면 격추 점수표를 한 장 드려요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>점수표에는 순위가 없고 남과 비교하지도 않아요. 이번 비행에서 쓸데없는 소모를 몇 번 거절했는지, 나에게만 알려 줘요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“그냥 큼직한 레일건 한 방 가요 ㅋㅋ”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/lab/voyage/ko.html?from=mx-1203-04#voyage">에너지를 채워서 한 발 쏴 보기 →</a>
+        </div>
+      </details></li>
+      <li data-t="game" data-date="2026-12-03"><details class="mx-card" id="mx-1203-12">
+        <summary><span class="log"><span class="mx-ico" title="미니 게임과 3D"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 11h14a5 5 0 0 1 5 5v2a4 4 0 0 1-7.2 2.4L19 18h-6l-1.8 2.4A4 4 0 0 1 4 18v-2a5 5 0 0 1 5-5z"/><path d="M10 14v4M8 16h4"/><circle cx="22" cy="16" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1203-12 · 2026-12-03</span>
+        <h3>소모 성운: 흩어 버려야 도착해요</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>보스는 30초가 지나면 저절로 지나쳤어요. 빛줄기가 파편을 훑은 것 같은데 없어지지 않아서 손맛이 없었죠.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>소모 성운을 흩어 버려야 항해가 이어져요. 가운데 있는 눈이 약점이라 레일건으로 맞히면 피해가 두 배예요. 레일건은 두 발까지 모을 수 있고요. 빛줄기는 보이는 너비 그대로 맞아요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>이기지 못해도 막히지 않아요. 30초가 지나도 흩어지지 않으면 기장이 상대하는 법을 한 번 알려 줘요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“목숨이 좀 질긴 보스”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/lab/voyage/ko.html?from=mx-1203-12#voyage">한 번 날고 나서 소모 성운에 도전하기 →</a>
+        </div>
+      </details></li>
+      <li data-t="game" data-date="2026-12-04"><details class="mx-card" id="mx-1204-06">
+        <summary><span class="log"><span class="mx-ico" title="미니 게임과 3D"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 11h14a5 5 0 0 1 5 5v2a4 4 0 0 1-7.2 2.4L19 18h-6l-1.8 2.4A4 4 0 0 1 4 18v-2a5 5 0 0 1 5-5z"/><path d="M10 14v4M8 16h4"/><circle cx="22" cy="16" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1204-06 · 2026-12-04</span>
+        <h3>레일건: 휴대폰은 위로 밀기, 컴퓨터는 오른쪽 클릭</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>에너지가 가득 차면 손가락을 떼거나 발사를 누르는 순간 레일건부터 나가서, 그냥 날려 버리는 일이 많았어요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>휴대폰에서는 손가락을 떼면 레이저만 나가고, 위로 밀어야 레일건이에요. 컴퓨터에서는 왼쪽 클릭이 레이저, 오른쪽 클릭(또는 R 키)이 레일건이고요. 레이저는 남는 에너지만 쓰니 금색 한 발은 그대로 남아요. 아직 쏴 본 적이 없다면 지니가 어디를 누르는지 한 번 알려 줘요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>큰 기술을 언제 쓸지는 플레이어에게 맡겨요. 찾지 못할 때만 알려 주고, 처음부터 설명을 잔뜩 늘어놓지 않아요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“처음엔 저도 초능력 대포 스위치가 어디 있나 찾고 있었어요 ㅋㅋ”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/lab/voyage/ko.html?from=mx-1204-06#voyage">에너지를 채우고 위로 밀거나 오른쪽 클릭 →</a>
+        </div>
+      </details></li>
+      <li data-t="talk" data-date="2026-11-18"><details class="mx-card" id="mx-1118-03">
+        <summary><span class="log"><span class="mx-ico" title="독자와 주고받기"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 7h22v14H14l-6 5v-5H5z"/><circle cx="11" cy="14" r="1.3" fill="currentColor"/><circle cx="16" cy="14" r="1.3" fill="currentColor"/><circle cx="21" cy="14" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1118-03 · 2026-11-18</span>
+        <h3>메시지 보내기: 듣고 있는 사람이 있어요</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>메시지 페이지에는 입력란 하나뿐이라, 빈 벽에 대고 말하는 것 같았어요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>기장과 사무장이 유선 이어폰을 한쪽씩 나눠 낀 스틸컷을 놓았어요. 컴퓨터에서는 입력란 오른쪽에서, 내려도 계속 곁에 있어요. 휴대폰에서는 제목 아래에 있고요. 사진 설명은 이래요. “신호를 보낸 뒤, 누군가 귀 기울여 듣고 있어요.”</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>사진은 약 120KB로 줄여 페이지가 느려지지 않게 했어요. 두 사람이 좌우로 화면을 가득 채우고 있어서 컴퓨터판은 4:3으로 했어요. 억지로 세로로 잘라 누군가 잘려 나가지 않게요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“정말 귀 기울여 듣고 있는 것 같아요”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../contact/ko.html?from=mx-1118-03">메시지 페이지로 가기 →</a>
+        </div>
+      </details></li>
+      <li data-t="media" data-date="2026-11-22"><details class="mx-card" id="mx-1122-05">
+        <summary><span class="log"><span class="mx-ico" title="카드와 영상"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="8" width="18" height="14" rx="2"/><path d="M8 4h18a2 2 0 0 1 2 2v12"/><path d="M11 12l6 3-6 3z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1122-05 · 2026-11-22</span>
+        <h3>팟캐스트 안내: 2분, 귀로 들어요</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>뉴스레터는 길어서, 먼저 대강 들어 보고 끝까지 읽을지 정하고 싶을 때가 있어요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>지니와 솽위가 2분쯤 그 글에 대해 이야기해요(등장인물과 목소리는 AI로 만들었어요). 영상은 YouTube에 두고, 글 첫머리에는 녹음실 표지 한 장과 늘 보이는 ▶만 있어요. 눌러야 새 탭에서 재생돼요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>영상을 사이트에 넣지도, 재생기를 끼워 넣지도, 저절로 재생하지도 않아요. 사이트는 가볍게 두고 듣고 싶은 분이 직접 눌러요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“영상은 그래도 YouTube에 두는 게 좋겠어요”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/lsa-000/ko.html?from=mx-1122-05#podcast">LSA_000의 팟캐스트 안내 듣기 →</a>
+        </div>
+      </details></li>
+      <li data-t="nav" data-date="2026-12-10"><details class="mx-card" id="mx-1210-01">
+        <summary><span class="log"><span class="mx-ico" title="길 안내와 입구"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12"/><path d="M20.5 11.5l-3 6-6 3 3-6z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1210-01 · 2026-12-10</span>
+        <h3>나의 여권: 소개 페이지가 성간 여권으로</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>‘소개’ 페이지는 업무 페이지와 같은 이야기를 하고 있어서, 겹치는 이력서처럼 읽혔어요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>넘겨 볼 수 있는 LSA-711 성간 여권으로 바꿨어요. 인적 사항 페이지, 업무/글쓰기/AI 협업의 비자 도장 세 개, 마지막 장은 소지인의 말이에요. 컴퓨터에서는 두 쪽을 펼치고 휴대폰에서는 한 쪽씩 넘겨요. 버튼은 모두 아래에 있고, 전체 화면과 밝기 모드 전환도 돼요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>처음에는 일반판이 나오고, 금박과 워터마크는 기념판에 담아 두었어요. 마지막 장까지 읽으면 그제야 지니가 한마디 알려 줘요. 열자마자 쏟아 내지 않아요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“성간 블루, 정말 아름다워요”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../about/ko.html?from=mx-1210-01">내 여권 펼치기 →</a>
+        </div>
+      </details></li>
+      <li data-t="game" data-date="2026-12-11"><details class="mx-card" id="mx-1211-06">
+        <summary><span class="log"><span class="mx-ico" title="미니 게임과 3D"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 11h14a5 5 0 0 1 5 5v2a4 4 0 0 1-7.2 2.4L19 18h-6l-1.8 2.4A4 4 0 0 1 4 18v-2a5 5 0 0 1 5-5z"/><path d="M10 14v4M8 16h4"/><circle cx="22" cy="16" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1211-06 · 2026-12-11</span>
+        <h3>계기실: 궤도 타이머</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>한 가지에 집중하고 싶을 때 휴대폰 타이머는 심심하고, 한 번 보면 알림에 끌려가요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>움직이는 타이머예요. 시간이 줄어드는 동안 싱위호가 지구나 LSA-711 궤도에서 도킹할 정거장 The Loop를 뒤쫓아요. 여객선과 방위함 두 모드가 있고 언어도 바꿀 수 있어요. 버튼 하나로 내려받아 오프라인에서도 쓸 수 있고요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>알림음과 음악은 처음에는 꺼져 있고, 직접 눌러야 소리가 나요. 기록은 내 브라우저에만 남고 올라가지 않아요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“제 LSA 설정에 더 가까운 스타일로 만들어 봐요”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a hreflang="zh-Hant-TW" class="mx-go btn btn-s" href="../avionics/orbit-timer/index.html?from=mx-1211-06">궤도 타이머 열기 →</a>
+        </div>
+      </details></li>
+      <li data-t="ux" data-date="2026-12-12"><details class="mx-card" id="mx-1212-04">
+        <summary><span class="log"><span class="mx-ico" title="읽는 경험"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8c4-2 8-2 12 1v17c-4-3-8-3-12-1z"/><path d="M28 8c-4-2-8-2-12 1v17c4-3 8-3 12-1z"/><path d="M19.5 13h5" stroke="var(--accent)" stroke-width="2.4"/></svg></span>MX-1212-04 · 2026-12-12</span>
+        <h3>타이머: 쓰는 바로 그 순간 ‘羽’ 자매가 한마디</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>타이머에는 궤도 빨리 감기, 카메라 바꾸기, 밝기 모드 등 여러 조작이 있어요. 설명을 써 놓아도 읽는 사람이 없고요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>어떤 조작을 처음 만지면 가장 잘 어울리는 한 사람이 한마디 해요. 궤도 빨리 감기는 싱위, 카메라 바꾸기는 진위, 밝기 모드는 바이위. 도킹할 때는 The Loop의 청위가 상대 속도 0을 알려 줘요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>조작마다 한 번만 말해요. 누가 막 말한 뒤 몇 초 동안은 끼어들지 않아서, 귓가에서 계속 잔소리하지 않아요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“이게 제가 설계한 UI를 알려 주는 방식이에요”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a hreflang="zh-Hant-TW" class="mx-go btn btn-s" href="../avionics/orbit-timer/index.html?from=mx-1212-04">궤도 빨리 감기 움직여 보기 →</a>
+        </div>
+      </details></li>
+      <li data-t="game" data-date="2026-12-12"><details class="mx-card" id="mx-1212-10">
+        <summary><span class="log"><span class="mx-ico" title="미니 게임과 3D"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 11h14a5 5 0 0 1 5 5v2a4 4 0 0 1-7.2 2.4L19 18h-6l-1.8 2.4A4 4 0 0 1 4 18v-2a5 5 0 0 1 5-5z"/><path d="M10 14v4M8 16h4"/><circle cx="22" cy="16" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1212-10 · 2026-12-12</span>
+        <h3>미니 게임 06: 다섯 개의 성문</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>다섯 단계 질문은 글 속에 적혀 있어요. 다 읽어도 자신에게 물어보게 되는 건 아니고, 다음에 어느 글을 읽으면 좋을지도 알 수 없죠.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>싱위호가 다섯 개의 성문을 아래로 통과해요. 문 하나가 질문 한 단계이고, 세 갈래 빛의 길이 세 가지 답이에요. 들어간 길이 곧 고른 답이고요. 단계마다 어울리는 글을 한 편씩 가져가서, 다섯 단계를 마치면 5편의 읽을거리 목록이 돼요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>우선 따로 떨어진 미니 게임으로 두었어요. 원래 있던 ‘신호 받기 → 전투 비행선’ 흐름에 억지로 끼워 넣지 않아요. 마음에 들면 그때 자리를 정하려고요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“전에 만든 다섯 단계 질문 성문, 이제 올려도 돼요”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/lab/gates/ko.html?from=mx-1212-10">다섯 개의 성문 통과하기 →</a>
+        </div>
+      </details></li>
+      <li data-t="ux" data-date="2026-12-13"><details class="mx-card" id="mx-1213-06">
+        <summary><span class="log"><span class="mx-ico" title="읽는 경험"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8c4-2 8-2 12 1v17c-4-3-8-3-12-1z"/><path d="M28 8c-4-2-8-2-12 1v17c4-3 8-3 12-1z"/><path d="M19.5 13h5" stroke="var(--accent)" stroke-width="2.4"/></svg></span>MX-1213-06 · 2026-12-13</span>
+        <h3>타이머: 포모도로 모드</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>한차례 집중하고 나면 쉬는 걸 잊고 지칠 때까지 해요. 아니면 쉬면서 휴대폰을 만지다가 돌아오지 못하고요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>25분 집중 → 도킹한 뒤 The Loop에서 5분 동안 급유하며 쉬어요. 네 번 비행하면 15분짜리 긴 휴식이 한 번 있고요. 쉬는 동안 싱위호 둘레의 급유 고리가 천천히 차오르고, 1분이 남으면 지니가 자리로 돌아오라고 말해 줘요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>휴식이 끝나도 저절로 출발하지 않고 독자가 누를 때까지 기다려요. 시간은 우선 고정해 두고 설정을 잔뜩 만들지 않아요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“휴식은 제가 누를 때까지 기다리고, 시간은 우선 고정으로 해요”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a hreflang="zh-Hant-TW" class="mx-go btn btn-s" href="../avionics/orbit-timer/index.html?from=mx-1213-06">포모도로 시작하기 →</a>
+        </div>
+      </details></li>
+      <li data-t="talk" data-date="2026-12-26"><details class="mx-card" id="mx-1226-07">
+        <summary><span class="log"><span class="mx-ico" title="독자와 주고받기"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 7h22v14H14l-6 5v-5H5z"/><circle cx="11" cy="14" r="1.3" fill="currentColor"/><circle cx="16" cy="14" r="1.3" fill="currentColor"/><circle cx="21" cy="14" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1226-07 · 2026-12-26</span>
+        <h3>여권에 한 장 더: 다녀온 곳의 도장을</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>‘저에 대하여’는 여권 한 권이에요. 그런데 찍힌 도장은 모두 로버트의 것이라, 독자는 보기만 해야 했어요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>독자를 위한 페이지를 한 장 더했어요. 열면 입국 도장이 있고, 읽은 객실과 다 비행한 항로마다 도장이 하나씩 늘어요. 그 페이지로 넘길 때마다 도장이 하나씩 다시 찍히고요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>로그인도 필요 없고 진도를 재촉하지도 않아요. 아직 없는 도장은 점선 동그라미일 뿐이고, 누르면 그곳으로 데려다줘요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“다녀온 곳의 도장이 찍혀요”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../about/ko.html?from=mx-1226-07#stamps">내 도장 보기 →</a>
+        </div>
+      </details></li>
+      <li data-t="talk" data-date="2026-12-26"><details class="mx-card" id="mx-1226-05">
+        <summary><span class="log"><span class="mx-ico" title="독자와 주고받기"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 7h22v14H14l-6 5v-5H5z"/><circle cx="11" cy="14" r="1.3" fill="currentColor"/><circle cx="16" cy="14" r="1.3" fill="currentColor"/><circle cx="21" cy="14" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1226-05 · 2026-12-26</span>
+        <h3>여권 내려받기: 내 이름과 사진을 넣어서</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>도장을 모아도 사이트에서만 볼 수 있어서, 기념으로 남기고 싶어도 가져갈 수 없었어요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>별바다 지도와 입국 도장은 언제든 이미지로 내려받을 수 있어요. 다 모을 때까지 기다리지 않아도 돼요. 여권에는 자기 이름과 사진을 넣을 수 있고, 넣을지 말지는 독자가 정해요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>이미지는 독자의 기기에서 그려지고, 이름과 사진은 올라가지 않아요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“독자가 제 사진을 내려받고 싶어 할 리는 없잖아요”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../about/ko.html?from=mx-1226-05#stamps">나만의 여권 만들기 →</a>
+        </div>
+      </details></li>
+      <li data-t="talk" data-date="2026-12-26"><details class="mx-card" id="mx-1226-06">
+        <summary><span class="log"><span class="mx-ico" title="독자와 주고받기"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 7h22v14H14l-6 5v-5H5z"/><circle cx="11" cy="14" r="1.3" fill="currentColor"/><circle cx="16" cy="14" r="1.3" fill="currentColor"/><circle cx="21" cy="14" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1226-06 · 2026-12-26</span>
+        <h3>내 여행 가방: 다녀온 곳이 스티커로</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>탑승권, 여권, 별바다 지도가 서로 다른 페이지에 흩어져 있어서, 다녀온 곳을 한 번에 볼 수 있는 자리가 없었어요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>금속 여행 가방을 만들고, 무언가를 얻을 때마다 스티커가 하나씩 늘게 했어요. 겉면에는 네 갈래 별무늬를 눌러 새겼고요. 뒤집을 수도, 색을 바꿀 수도, 이미지로 내려받을 수도 있어요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>순위표도 없고, 카운트다운도 없고, 다시 오라고 알림을 보내지도 않아요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“스티커는 독자가 모은 것들이에요”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/suitcase/ko.html?from=mx-1226-06">내 여행 가방 보기 →</a>
+        </div>
+      </details></li>
+      <li data-t="talk" data-date="2026-12-27"><details class="mx-card" id="mx-1227-06">
+        <summary><span class="log"><span class="mx-ico" title="독자와 주고받기"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 7h22v14H14l-6 5v-5H5z"/><circle cx="11" cy="14" r="1.3" fill="currentColor"/><circle cx="16" cy="14" r="1.3" fill="currentColor"/><circle cx="21" cy="14" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1227-06 · 2026-12-27</span>
+        <h3>여행 가방: 무광 금속으로 교체</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>처음 만든 여행 가방은 색이 조금 밝아서 그림 같았고, 손으로 들 수 있는 금속 가방 같지 않았어요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>겉면에 아주 가는 결과 부드러운 빛을 더했고, 네 갈래 별무늬에는 밝은 가장자리와 어두운 가장자리가 생겼어요. 색도 조금 더 가라앉혔고요. 내려받는 이미지도 함께 바꿨어요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>번쩍이는 반사 띠는 넣지 않아요. 무광이면 충분해요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“금속 질감을 좀 더 살려야 할 것 같아요”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/suitcase/ko.html?from=mx-1227-06">새 여행 가방 보기 →</a>
+        </div>
+      </details></li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="care">
+    <h2 id="care"><span class="log">초심 너머</span> 글 속의 사람들을 위해</h2>
+    <ul class="mx-list mx-single">
+      <li data-t="care" data-date="2026-11-12"><details class="mx-card" id="mx-1112-06">
+        <summary><span class="log">MX-1112-06 · 2026-11-12</span>
+        <h3>글 속 실제 인물의 이름은 사이트에 올리지 않아요</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>독자가 겪은 불편</dt><dd>어떤 글에는 실제 주최자와 강연자, 가족이 나와요. 그분들은 사이트에 실리는 데 동의한 적이 없고요.</dd></div>
+          <div class="mx-mine"><dt>○ 이렇게 하기로 했어요</dt><dd>실명은 A군~D군 같은 기호로 바꾸고, 가족은 관계만 적어요. 가려야 할 말을 원고에서 찾지 못하면 프로그램이 멈춰요. 빠뜨린 채 올라가는 일은 없어요.</dd></div>
+          <div class="mx-no"><dt>✕ 하지 않기로 했어요</dt><dd>공개해도 될지 확실하지 않은 건 일단 미뤄요. 먼저 올리고 나서 생각하지 않아요.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“회사 이름은 가리고, 강연자는 A군 같은 기호로. 올려도 되는 것부터 올려요”</p><footer class="log">개조하던 날 로버트가 한 말</footer></blockquote>
+        </div>
+      </details></li>
+    </ul>
+  </section>
+  </div>
+
+  <section aria-labelledby="ground">
+    <h2 id="ground"><span class="log">GROUND CREW</span> 보이지 않는 지상 요원</h2>
+    <p class="sub">독자에게는 보이지 않지만, 제시간에 이륙할 때마다 이들이 있어요.</p>
+    <ul class="lb-ground"><li><p class="log">MX-1026-01</p><h3>Word를 고쳐도 사이트가 헷갈리지 않아요</h3><p>사이트는 ‘몇 번째 줄’이 아니라 글자로 원고의 자리를 찾아요. 대사가 바뀌면 프로그램이 멈추고 어느 문장인지 알려 줘요.</p></li><li><p class="log">MX-1023-01</p><h3>망가뜨려도 언제든 되돌릴 수 있어요</h3><p>고치기 전에 매번 사이트 전체를 백업하고, 그다음 Git에도 저장해요. 두 가지는 서로 독립돼 있어요.</p></li><li><p class="log">MX-1112-02</p><h3>올리기 전 자동 점검</h3><p>휴대폰 화면, 글자 크기, 대체 텍스트, 대비, 회사 이름 등 11가지예요. 하나라도 고칠 게 있으면 올리지 않아요.</p></li><li><p class="log">MX-1113-06</p><h3>고치고 나면 독자는 바로 새 버전을 봐요</h3><p>JS와 CSS 주소에 파일의 지문을 붙여서, 휴대폰이 예전 캐시에 붙잡히지 않아요.</p></li><li><p class="log">MX-1126-06</p><h3>프로그램을 정리해도 사이트는 한 글자도 바뀌지 않아요</h3><p>사이트를 만드는 프로그램을 22개의 작은 모듈로 나눴어요. 하나 옮길 때마다 이전 버전과 파일별로 견줘 보고, 똑같을 때만 다음으로 넘어갔어요.</p></li><li><p class="log">MX-1126-11</p><h3>예약한 글은 제시간에 스스로 나타나요</h3><p>시간이 되기 전에는 숨겨 두었다가, 때가 되면 독자의 브라우저가 열어요. 한밤중에 다시 올릴 필요가 없어요.</p></li></ul>
+  </section>
+
+  <section aria-labelledby="h-deck">
+    <h2 id="h-deck">슬라이드</h2>
+    <details class="lb-deck"><summary class="lb-entry lb-deck-card"><img class="lb-entry-art" src="../assets/decks/logbook/01-6a6b795a.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async">
+      <span class="lb-entry-text"><span class="log">슬라이드 // 컴퓨터용 19쪽 · 휴대폰용 10장</span>
+      <span class="case-card-title">기장 솽위 × 사무장 지니의 점검 기록</span>
+      <span class="case-card-ab">같은 정비 일지를 넘겨 보는 잡지로 만들었어요. 한 쪽에 개조 하나씩이고, 목차와 주황색 버튼도 누를 수 있어요. 슬라이드 속 글자는 중국어(대만 번체)예요.</span>
+      <span class="deck-stamp log">제24판 · 제작일 2026-12-27, 웹사이트 최종 업데이트 2026-12-27</span>
+      <span class="case-card-go"><span class="lb-deck-open">슬라이드 펼치기 ▾</span><span class="lb-deck-close">슬라이드 접기 ▴</span></span></span></summary>
+<div class="deck-pair"><div class="deck-pick" role="group" aria-label="버전 선택" hidden><button type="button" class="ver-wide" data-pick="wide" aria-pressed="true"><span class="ver-tag">추천</span>PC판 16:9 · 19쪽</button><button type="button" class="ver-tall" data-pick="tall" aria-pressed="false"><span class="ver-tag">추천</span>모바일판 4:5 · 10장</button></div><div data-ratio="wide"><div class="slides is-wide is-book" data-jump="[&quot;표지&quot;, &quot;목차&quot;, &quot;비행 기록&quot;, &quot;여행 가방: 무광 금속으로 교체&quot;, &quot;나의 여권: 진짜 여권처럼 넘기기&quot;, &quot;휴대폰 바꾸기: 짐을 옮겨도 줄지 않아요&quot;, &quot;주황색 플러스: 여기는 펼칠 수 있어요&quot;, &quot;초심 01 읽기 쉽게&quot;, &quot;가이드: 컴퓨터는 16:9, 휴대폰은 4:5&quot;, &quot;One more thing: 댓글에도 사진을 넣을 수 있어요&quot;, &quot;초심 02 찾기 쉽게&quot;, &quot;3편 찾기: 한마디 하면 세 편을 추천해요&quot;, &quot;추천 항로: 고르기 싫다면 항로대로 날기&quot;, &quot;초심 03 재미있게&quot;, &quot;미니 게임: 38광년 항해&quot;, &quot;나의 여권: 소개 페이지가 성간 여권으로&quot;, &quot;글 속 실제 인물의 이름은 사이트에 올리지 않아요&quot;, &quot;보이지 않는 지상 근무자&quot;, &quot;마무리&quot;]" data-hot="{&quot;2&quot;:[[5,23.33,21.56,29.96,4],[27.81,23.33,21.56,29.96,5],[50.62,23.33,21.56,29.96,6],[73.44,23.33,21.56,29.96,7],[5,55.33,21.56,29.96,8],[27.81,55.33,21.56,29.96,11],[50.62,55.33,21.56,29.96,14],[73.44,55.33,21.56,29.96,17],[5,88.7,10.05,6.11,3],[15.99,88.7,13.85,6.11,18]],&quot;3&quot;:[[5,38.89,21.88,9.7,8],[5,56.48,21.88,9.7,11],[5,74.07,21.88,9.7,14],[5,5,7.03,4.81,2]],&quot;4&quot;:[[5,72.76,16.13,7.87,&quot;logbook/index.html#mx-1227-06&quot;],[5,5,7.03,4.81,2]],&quot;5&quot;:[[5,82.09,16.13,7.87,&quot;logbook/index.html#mx-1226-10&quot;],[5,5,7.03,4.81,2]],&quot;6&quot;:[[5,69.55,16.13,7.87,&quot;logbook/index.html#mx-1227-05&quot;],[5,5,7.03,4.81,2]],&quot;7&quot;:[[5,72.76,16.13,7.87,&quot;logbook/index.html#mx-1226-13&quot;],[5,5,7.03,4.81,2]],&quot;8&quot;:[[5,70.81,10.82,7.87,&quot;logbook/index.html#read&quot;],[5,5,7.03,4.81,2]],&quot;9&quot;:[[5,82.09,16.13,7.87,&quot;logbook/index.html#mx-1115-14&quot;],[5,5,7.03,4.81,2]],&quot;10&quot;:[[5,72.76,16.13,7.87,&quot;logbook/index.html#mx-1212-23&quot;],[5,5,7.03,4.81,2]],&quot;11&quot;:[[5,70.81,10.82,7.87,&quot;logbook/index.html#find&quot;],[5,5,7.03,4.81,2]],&quot;12&quot;:[[5,60.22,16.13,7.87,&quot;logbook/index.html#mx-1107-08&quot;],[5,5,7.03,4.81,2]],&quot;13&quot;:[[5,78.39,16.13,7.87,&quot;logbook/index.html#mx-1130-01&quot;],[5,5,7.03,4.81,2]],&quot;14&quot;:[[5,78.96,10.82,7.87,&quot;logbook/index.html#fun&quot;],[5,5,7.03,4.81,2]],&quot;15&quot;:[[5,60.22,16.13,7.87,&quot;logbook/index.html#mx-1107-09&quot;],[5,5,7.03,4.81,2]],&quot;16&quot;:[[5,82.09,16.13,7.87,&quot;logbook/index.html#mx-1210-01&quot;],[5,5,7.03,4.81,2]],&quot;17&quot;:[[5,63.26,16.13,7.87,&quot;logbook/index.html#mx-1112-06&quot;],[5,5,7.03,4.81,2]],&quot;18&quot;:[[5,88.0,14.36,7.87,&quot;logbook/index.html#ground&quot;],[5,5,7.03,4.81,2]],&quot;19&quot;:[[78.87,77.5,16.13,7.87,&quot;logbook/index.html&quot;],[5,5,7.03,4.81,2]]}" role="region" aria-roledescription="슬라이드" aria-label="기장 솽위 × 사무장 지니의 정비 기록, 모두 19쪽"><p class="slides-hint">기장 솽위 × 사무장 지니의 정비 기록 · 19쪽</p><div class="slides-track" tabindex="0"><figure><img src="../assets/decks/logbook/01-6a6b795a.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="슬라이드 1/19(이미지 속 글자는 중국어예요)"></figure><figure><img src="../assets/decks/logbook/02-0435a84b.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="슬라이드 2/19(이미지 속 글자는 중국어예요)"></figure><figure><img src="../assets/decks/logbook/03-26961666.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="슬라이드 3/19(이미지 속 글자는 중국어예요)"></figure><figure><img src="../assets/decks/logbook/04-6aa2be23.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="슬라이드 4/19(이미지 속 글자는 중국어예요)"></figure><figure><img src="../assets/decks/logbook/05-481389d3.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="슬라이드 5/19(이미지 속 글자는 중국어예요)"></figure><figure><img src="../assets/decks/logbook/06-d93c6a3f.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="슬라이드 6/19(이미지 속 글자는 중국어예요)"></figure><figure><img src="../assets/decks/logbook/07-18caae7c.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="슬라이드 7/19(이미지 속 글자는 중국어예요)"></figure><figure><img src="../assets/decks/logbook/08-41e82a16.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="슬라이드 8/19(이미지 속 글자는 중국어예요)"></figure><figure><img src="../assets/decks/logbook/09-8f47338f.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="슬라이드 9/19(이미지 속 글자는 중국어예요)"></figure><figure><img src="../assets/decks/logbook/10-97446cb5.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="슬라이드 10/19(이미지 속 글자는 중국어예요)"></figure><figure><img src="../assets/decks/logbook/11-5f42752e.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="슬라이드 11/19(이미지 속 글자는 중국어예요)"></figure><figure><img src="../assets/decks/logbook/12-a25838fd.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="슬라이드 12/19(이미지 속 글자는 중국어예요)"></figure><figure><img src="../assets/decks/logbook/13-30272ced.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="슬라이드 13/19(이미지 속 글자는 중국어예요)"></figure><figure><img src="../assets/decks/logbook/14-0676c16b.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="슬라이드 14/19(이미지 속 글자는 중국어예요)"></figure><figure><img src="../assets/decks/logbook/15-f5e74609.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="슬라이드 15/19(이미지 속 글자는 중국어예요)"></figure><figure><img src="../assets/decks/logbook/16-d10cdfe4.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="슬라이드 16/19(이미지 속 글자는 중국어예요)"></figure><figure><img src="../assets/decks/logbook/17-87ee94f1.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="슬라이드 17/19(이미지 속 글자는 중국어예요)"></figure><figure><img src="../assets/decks/logbook/18-d6bfffba.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="슬라이드 18/19(이미지 속 글자는 중국어예요)"></figure><figure><img src="../assets/decks/logbook/19-5f0989be.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="슬라이드 19/19(이미지 속 글자는 중국어예요)"></figure></div><div class="slides-bar"><button type="button" data-dir="-1" aria-label="이전 페이지">←</button><span class="log slides-count" aria-live="polite">1 / 19</span><button type="button" data-dir="1" aria-label="다음 페이지">→</button></div></div></div><div data-ratio="tall" hidden><div class="slides is-book" data-jump="[&quot;표지&quot;, &quot;목차&quot;, &quot;여행 가방: 무광 금속으로 교체&quot;, &quot;나의 여권: 진짜 여권처럼 넘기기&quot;, &quot;휴대폰 바꾸기: 짐을 옮겨도 줄지 않아요&quot;, &quot;주황색 플러스: 여기는 펼칠 수 있어요&quot;, &quot;초심 01 읽기 쉽게&quot;, &quot;초심 02 찾기 쉽게&quot;, &quot;초심 03 재미있게&quot;, &quot;마무리&quot;]" data-hot="{&quot;2&quot;:[[5.93,21.85,43.15,23.25,3],[50.93,21.85,43.15,23.25,4],[5.93,46.59,43.15,23.25,5],[50.93,46.59,43.15,23.25,6],[5.93,76.73,28.15,21.33,7],[35.93,76.73,28.15,21.33,8],[65.93,76.73,28.15,21.33,9]],&quot;3&quot;:[[5.93,83.89,34.77,7.63,&quot;logbook/index.html#mx-1227-06&quot;],[5.93,4,15.83,4.89,2]],&quot;4&quot;:[[5.93,83.89,34.77,7.63,&quot;logbook/index.html#mx-1226-10&quot;],[5.93,4,15.83,4.89,2]],&quot;5&quot;:[[5.93,78.34,34.77,7.63,&quot;logbook/index.html#mx-1227-05&quot;],[5.93,4,15.83,4.89,2]],&quot;6&quot;:[[5.93,83.89,34.77,7.63,&quot;logbook/index.html#mx-1226-13&quot;],[5.93,4,15.83,4.89,2]],&quot;7&quot;:[[5.93,85.85,23.11,7.63,&quot;logbook/index.html#read&quot;],[5.93,4,15.83,4.89,2]],&quot;8&quot;:[[5.93,85.85,23.11,7.63,&quot;logbook/index.html#find&quot;],[5.93,4,15.83,4.89,2]],&quot;9&quot;:[[5.93,85.85,23.11,7.63,&quot;logbook/index.html#fun&quot;],[5.93,4,15.83,4.89,2]],&quot;10&quot;:[[5.93,80.44,34.77,7.63,&quot;logbook/index.html&quot;],[5.93,4,15.83,4.89,2]]}" role="region" aria-roledescription="슬라이드" aria-label="기장 솽위 × 사무장 지니의 정비 기록, 모두 10장"><p class="slides-hint">기장 솽위 × 사무장 지니의 정비 기록 · 10장</p><div class="slides-track" tabindex="0"><figure><img src="../assets/decks/logbook-tall/01-1925e68a.jpg" width="1200" height="1500" loading="lazy" draggable="false" alt="슬라이드 1/10(이미지 속 글자는 중국어예요)"></figure><figure><img src="../assets/decks/logbook-tall/02-defe6dfd.jpg" width="1200" height="1500" loading="lazy" draggable="false" alt="슬라이드 2/10(이미지 속 글자는 중국어예요)"></figure><figure><img src="../assets/decks/logbook-tall/03-c2e2caa6.jpg" width="1200" height="1500" loading="lazy" draggable="false" alt="슬라이드 3/10(이미지 속 글자는 중국어예요)"></figure><figure><img src="../assets/decks/logbook-tall/04-67e76691.jpg" width="1200" height="1500" loading="lazy" draggable="false" alt="슬라이드 4/10(이미지 속 글자는 중국어예요)"></figure><figure><img src="../assets/decks/logbook-tall/05-a76f26d2.jpg" width="1200" height="1500" loading="lazy" draggable="false" alt="슬라이드 5/10(이미지 속 글자는 중국어예요)"></figure><figure><img src="../assets/decks/logbook-tall/06-ae0e2223.jpg" width="1200" height="1500" loading="lazy" draggable="false" alt="슬라이드 6/10(이미지 속 글자는 중국어예요)"></figure><figure><img src="../assets/decks/logbook-tall/07-bc375d00.jpg" width="1200" height="1500" loading="lazy" draggable="false" alt="슬라이드 7/10(이미지 속 글자는 중국어예요)"></figure><figure><img src="../assets/decks/logbook-tall/08-6b449f89.jpg" width="1200" height="1500" loading="lazy" draggable="false" alt="슬라이드 8/10(이미지 속 글자는 중국어예요)"></figure><figure><img src="../assets/decks/logbook-tall/09-f94ae300.jpg" width="1200" height="1500" loading="lazy" draggable="false" alt="슬라이드 9/10(이미지 속 글자는 중국어예요)"></figure><figure><img src="../assets/decks/logbook-tall/10-a79efde2.jpg" width="1200" height="1500" loading="lazy" draggable="false" alt="슬라이드 10/10(이미지 속 글자는 중국어예요)"></figure></div><div class="slides-bar"><button type="button" data-dir="-1" aria-label="이전 이미지">←</button><span class="log slides-count" aria-live="polite">1 / 10</span><button type="button" data-dir="1" aria-label="다음 이미지">→</button></div></div></div></div><p class="book-dl"><a class="btn btn-s" href="../downloads/tech-log-16x9-v24.pdf" download="星羽號維修日誌_16x9_20261227_v24.pdf">↓ PC판 PDF · 3.1 MB</a><a class="btn btn-s" href="../downloads/tech-log-4x5-v24.pdf" download="星羽號維修日誌_4x5_20261227_v24.pdf">↓ 모바일판 PDF · 1.4 MB</a></p>
+    </details>
+  </section>
+  <nav class="lb-bridge" aria-label="여기서 갈 곳">
+    <p>이 페이지는 업무와 창작이 만나는 곳이에요. 어느 쪽을 보고 싶으세요?</p>
+    <div class="actions">
+      <a class="btn" href="../work/ko.html">업무: 보고서와 포트폴리오 →</a>
+      <a class="btn" href="../lsa/ko.html">창작: 글과 이야기 →</a>
+    </div>
+  </nav>
+  <p class="mt-note mt-end">이 한국어판은 AI(Claude)가 중국어(대만 번체)에서 번역했어요. 정확하지 않은 부분이 있을 수 있어요. <a href="index.html" hreflang="zh-Hant-TW" rel="alternate">원문 보기</a></p>
+</div>
+<script src="../js/ko/logbook.js?v=74ef2947"></script>
+
+</main>
+<footer class="site-footer" id="site-footer">
+  <div class="wrap">
+    <p><svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 15.2 C1.5 17.6 1.6 19.4 4.6 19 C8 18.6 14 16 18.4 12.6 C22.6 9.4 23.2 6.8 19.6 7.4" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/><path d="M19 2.5 Q19 4.5 21 4.5 Q19 4.5 19 6.5 Q19 4.5 17 4.5 Q19 4.5 19 2.5Z" fill="var(--accent)"/></svg>LSA-711 행성에서</p>
+    <p><a href="https://www.linkedin.com/in/roberthuang1987" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://lsa711.substack.com/" target="_blank" rel="noopener">Substack</a> · <a href="https://vocus.cc/user/robert-lsa" target="_blank" rel="noopener">Vocus</a> · <a href="mailto:lsa711.cybertron@gmail.com">Email</a> · <a href="../contact/ko.html"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9 A8 8 0 0 0 15 20 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 14.5 L13 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M15 5 A5 5 0 0 1 19 9 M15 1.8 A8 8 0 0 1 22.2 9" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/></svg>메시지 보내기</a> · <a href="../qa/ko.html"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5 h16 a1.5 1.5 0 0 1 1.5 1.5 v9 a1.5 1.5 0 0 1 -1.5 1.5 h-9 l-4.5 3.5 v-3.5 h-2.5 a1.5 1.5 0 0 1 -1.5 -1.5 v-9 a1.5 1.5 0 0 1 1.5 -1.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 9.6 a2 2 0 1 1 2.6 1.9 c-.6.2 -.6.6 -.6 1.2" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="14.6" r="1.1" fill="var(--accent)"/></svg>자주 묻는 질문</a> · <a href="../deck-plan/ko.html?at=hangar"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12 C2.5 8 6 6 10 6 H19 L22 12 L19 18 H10 C6 18 2.5 16 2.5 12Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 6 V18 M15 6 V18" stroke="currentColor" stroke-width="1.4"/><circle cx="12.5" cy="12" r="1.8" fill="var(--accent)"/></svg>선내 지도</a></p>
+    <p>© 2026 Robert Huang 黃星翰</p>
+    <p class="license">글과 이미지 카드의 문구는 <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a>으로 공개해요. 출처를 밝히면 자유롭게 공유할 수 있지만, 상업적 이용과 수정은 할 수 없어요. 사진과 캐릭터 이미지의 모든 권리는 보유하고 있으니, 사용하기 전에 먼저 연락해 주세요. 도구의 이용 조건은 각 페이지의 표시를 따라요.</p>
+    <p class="disclaimer">이 사이트의 내용과 견해는 모두 Robert 개인의 생각이며, 과거 또는 현재 근무처의 입장을 나타내지 않아요. 투자 조언도 아니에요.</p>
+    <p class="privacy">이 사이트는 GoatCounter로 익명 방문 수만 집계해요. 쿠키를 쓰지 않고, IP 주소를 저장하지 않으며, 개인을 추적하지 않아요. ‘<svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20 C5 15.2 3 12 3.4 9.2 C3.9 5.9 8.2 4.8 12 8.6 C15.8 4.8 20.1 5.9 20.6 9.2 C21 12 19 15.2 12 20Z" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/></svg>공감’ 수는 로버트의 Google 스프레드시트에 저장되기 때문에, 이 버튼이 있는 페이지는 Google에서 숫자를 불러와요. 화면 밝기 설정, 누른 공감, 읽은 편지와 적어 둔 말은 당신의 브라우저에만 남아요.</p>
+  </div>
+</footer>
+<script src="../js/site.js?v=489d1dd7"></script>
+<script src="../js/ko/flip.js?v=7e882ae3" onerror="document.documentElement.classList.remove('js')"></script>
+<script src="../js/resonate.js?v=90e3d6e1"></script>
+<!-- 瀏覽人次統計（GoatCounter，2026-10-22 起，代碼 lsa711）：不用 Cookie、不存 IP；後台 https://lsa711.goatcounter.com
+     寫 https:// 而不是 //：在本機直接打開檔案時才不會去找本機路徑而報錯（本機預覽本來就不計數） -->
+<!-- 同一頁有「…/cybertron」和「…/cybertron/index.html」兩種網址，GoatCounter 會拆成兩行算；統一去掉 index.html（2026-11-02） -->
+<script>window.goatcounter = {path: function(p) { return p.replace(/\/index\.html(?=$|\?)/, '') || '/'; }};</script>
+<script data-goatcounter="https://lsa711.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

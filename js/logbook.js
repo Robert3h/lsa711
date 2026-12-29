@@ -18,6 +18,7 @@
   var TOPICS = keys.filter(Boolean);
 
   function ok(li) { return !topic || li.dataset.t === topic; }
+  function one(s) { return document.documentElement.lang === 'en' ? s.replace(/\b1 refits\b/, '1 refit') : s; }   // 英文頁（2026-12-29）：只有一次時不加 s
 
   function filterList() {
     list.querySelectorAll('.mx-list').forEach(function (ul) {
@@ -45,17 +46,17 @@
         return '<i style="width:' + (m[k] / top * 100) + '%;--tc:var(--t-' + k + ')"></i>';
       }).join('');
       t.classList.toggle('zero', !n); t.disabled = !n;
-      t.setAttribute('aria-label', p[0] + ' 年 ' + +p[1] + ' 月，改裝 ' + n + ' 次');
+      t.setAttribute('aria-label', one(p[0] + ' 年 ' + +p[1] + ' 月，改裝 ' + n + ' 次'));
     });
     months.forEach(function (m) {
       var p = m.dataset.ym.split('-');
-      m.querySelector('h3').textContent = p[0] + ' 年 ' + +p[1] + ' 月 · ' + (perM[m.dataset.ym] || 0) + ' 次';
+      m.querySelector('h3').textContent = one(p[0] + ' 年 ' + +p[1] + ' 月 · ' + (perM[m.dataset.ym] || 0) + ' 次');
     });
     newest = '';
     days.forEach(function (b) {
       var n = perD[b.dataset.date] || 0, p = b.dataset.date.split('-');
       b.disabled = !n; b.classList.toggle('off', !n);
-      b.setAttribute('aria-label', +p[1] + ' 月 ' + +p[2] + ' 日，改裝 ' + n + ' 次');
+      b.setAttribute('aria-label', one(+p[1] + ' 月 ' + +p[2] + ' 日，改裝 ' + n + ' 次'));
       if (n && b.dataset.date > newest) newest = b.dataset.date;
     });
   }
@@ -75,7 +76,7 @@
       c.querySelectorAll('[id]').forEach(function (e) { e.removeAttribute('id'); });   // 同一頁不能有兩個一樣的 id
       out.appendChild(c); n++;
     });
-    head.textContent = +p[1] + ' 月 ' + +p[2] + ' 日' + (date === newest ? '（最新）' : '') + ' · 改裝 ' + n + ' 次';
+    head.textContent = one(+p[1] + ' 月 ' + +p[2] + ' 日' + (date === newest ? '（最新）' : '') + ' · 改裝 ' + n + ' 次');
   }
   function lastDayOf(ym) {
     var d = '';
@@ -133,7 +134,7 @@
       sOut.appendChild(c);
     });
     var lg = st.querySelector('.lb-lg[data-t="' + topic + '"] .lb-lg-n');
-    sHead.textContent = (lg ? lg.textContent : '') + ' · ' + picked.length + ' 次改裝（新到舊）';
+    sHead.textContent = one((lg ? lg.textContent : '') + ' · ' + picked.length + ' 次改裝（新到舊）');
   }
   // 比例：點扇形或圖例選主題，再點一次回到全部；滑過扇形顯示名稱、次數、百分比
   function pick(t) { setTopic(topic === t ? '' : t, true); }

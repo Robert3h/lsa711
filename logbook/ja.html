@@ -1,0 +1,1006 @@
+<!doctype html>
+<html lang="ja" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>星羽号 整備日誌：このサイトはどう設計されたか | Robert Huang × LSA-711</title>
+<meta name="description" content="読みやすく、見つけやすく、少し楽しく。でも詰め込まない、押しつけない。このサイトを改装するたびに、読者のために下した判断とトレードオフの記録です。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="canonical" href="https://robert3h.github.io/lsa711/logbook/ja.html">
+<link rel="alternate" hreflang="zh-Hant-TW" href="https://robert3h.github.io/lsa711/logbook/">
+<link rel="alternate" hreflang="en" href="https://robert3h.github.io/lsa711/logbook/en.html">
+<link rel="alternate" hreflang="ja" href="https://robert3h.github.io/lsa711/logbook/ja.html">
+<link rel="alternate" hreflang="ko" href="https://robert3h.github.io/lsa711/logbook/ko.html">
+<link rel="alternate" hreflang="x-default" href="https://robert3h.github.io/lsa711/logbook/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Robert Huang 黃星翰 × LSA-711">
+<meta property="og:title" content="星羽号 整備日誌：このサイトはどう設計されたか | Robert Huang × LSA-711">
+<meta property="og:description" content="読みやすく、見つけやすく、少し楽しく。でも詰め込まない、押しつけない。このサイトを改装するたびに、読者のために下した判断とトレードオフの記録です。">
+<meta property="og:url" content="https://robert3h.github.io/lsa711/logbook/ja.html">
+<meta property="og:image" content="https://robert3h.github.io/lsa711/assets/og/og-home.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Robert Huang 黃星翰：工作系統與創作系統 LSA-711">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<script>/* js：有 JS 才先收起翻頁書後面的頁（style.css）；接著在畫面出現前套用讀者上次選的主題，避免閃一下 */document.documentElement.classList.add('js');try{var t=localStorage.getItem('theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
+<link rel="stylesheet" href="../css/style.css?v=1087f22a">
+</head>
+<body>
+<script src="../js/lang-ja.js?v=7c971aa9"></script>
+<a class="skip" href="#main">本文へスキップ</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="site-name" href="../ja.html"><img class="site-mark mark-dark" src="../assets/star-mark.png" width="20" height="20" alt="" aria-hidden="true"><img class="site-mark mark-light" src="../assets/star-mark-light.png" width="20" height="20" alt="" aria-hidden="true">Robert Huang 黃星翰</a>
+    <nav class="site-nav" aria-label="メインメニュー">
+      <ul>
+        <li><a href="../work/ja.html">仕事</a><span class="nav-sep" aria-hidden="true">｜</span></li>
+        <li><a href="../lsa/ja.html">創作<span class="nav-ext"> LSA-711</span></a><span class="nav-sep" aria-hidden="true">｜</span></li>
+        <li><a href="../about/ja.html">パスポート</a><span class="nav-sep" aria-hidden="true">｜</span></li>
+        <li class="nav-wide"><a href="../qa/ja.html">よくある質問</a></li>
+      </ul>
+    </nav>
+    <div class="lang-flags" role="group" aria-label="言語"><a class="flag" href="index.html" hreflang="zh-Hant-TW" lang="zh-Hant-TW" title="繁體中文"><img src="../assets/flags/flag-tw.svg" width="30" height="20" alt="繁體中文"></a><a class="flag" href="en.html" hreflang="en" lang="en" title="English"><img src="../assets/flags/flag-us.svg" width="30" height="20" alt="English"></a><span class="flag is-on" lang="ja" title="日本語" aria-current="true"><img src="../assets/flags/flag-jp.svg" width="30" height="20" alt="日本語"></span><a class="flag" href="ko.html" hreflang="ko" lang="ko" title="한국어"><img src="../assets/flags/flag-kr.svg" width="30" height="20" alt="한국어"></a></div><details class="lang-pick"><summary aria-label="言語：日本語"><img src="../assets/flags/flag-jp.svg" width="30" height="20" alt=""><span aria-hidden="true">▾</span></summary><div class="lang-flags"><a class="flag" href="index.html" hreflang="zh-Hant-TW" lang="zh-Hant-TW" title="繁體中文"><img src="../assets/flags/flag-tw.svg" width="30" height="20" alt="繁體中文"></a><a class="flag" href="en.html" hreflang="en" lang="en" title="English"><img src="../assets/flags/flag-us.svg" width="30" height="20" alt="English"></a><span class="flag is-on" lang="ja" title="日本語" aria-current="true"><img src="../assets/flags/flag-jp.svg" width="30" height="20" alt="日本語"></span><a class="flag" href="ko.html" hreflang="ko" lang="ko" title="한국어"><img src="../assets/flags/flag-kr.svg" width="30" height="20" alt="한국어"></a></div></details>
+    <button type="button" class="theme-toggle" aria-pressed="false">ライト表示</button>
+  </div>
+</header>
+<main id="main">
+
+<div class="wrap">
+  <header class="page-head lb-head">
+    <div class="lb-text">
+      <p class="log">SW711 TECH LOG // 星羽号 整備日誌</p>
+      <h1>このサイトはどう設計されたか</h1>
+      <p class="lead lb-lead"><span>初就航からこれまで、この船は何度もドックに入り、改装を重ねてきました。</span><span>そのたびに、同じ三つの問いに答えています。</span></p>
+      <div class="arc-card arc-pass lb-quick">
+        <span class="pass-main"><span class="pass-brand"><svg class="pass-star" viewBox="0 0 100 100" aria-hidden="true"><path fill="#d97757" transform="rotate(45 50 50)" d="M50 14C54 38 62 46 86 50C62 54 54 62 50 86C46 62 38 54 14 50C38 46 46 38 50 14Z"/><path fill="currentColor" d="M50 4C53 36 64 47 96 50C64 53 53 64 50 96C47 64 36 53 4 50C36 47 47 36 50 4Z"/></svg>STARWING</span>
+          <span class="log">QUICK BOARDING · 優先搭乗</span>
+          <span class="lb-quick-say"><img src="../assets/lab/avatar-ginni.jpg" width="40" height="40" alt="">文字が多すぎますか？機長と私といっしょに、スライドでひとっ飛びしましょう～（スライドは中国語ですが、写真がたっぷりです）</span>
+          <span class="lb-quick-go"><a class="ver-wide" href="#h-deck" data-open="wide"><span class="ver-tag">おすすめ</span>パソコン版 16:9 · 19ページ</a><a class="ver-tall" href="#h-deck" data-open="tall"><span class="ver-tag">おすすめ</span>スマホ版 4:5 · 10枚</a></span></span>
+        <span class="pass-stub"><img src="../assets/lab/avatar-julian.jpg" width="44" height="44" alt=""><span class="log">CAPT.<br>JULIAN</span></span>
+      </div>
+      <ol class="lb-stack"><li><a href="#read"><span class="log">初心 01</span><b>読みやすい</b><span>無理なく読める</span></a></li><li><a href="#find"><span class="log">初心 02</span><b>見つけやすい</b><span>読みたい記事が見つかる</span></a></li><li><a href="#fun"><span class="log">初心 03</span><b>楽しさはある。でも詰め込まない、押しつけない</b><span>楽しさはおまけ。じゃまにはしない</span></a></li></ol>
+    </div>
+    <figure class="lb-cover">
+      <img src="../assets/logbook/cover-6db1afa4.jpg" width="1280" height="720" alt="AI で生成した登場人物の画像。濃いグレーの制服を着た機長の陳雙宇（ジュリアン）が光る星図を手に持ち、白い制服のチーフパーサー、永瀨子琦（ジニー）がその隣に立っている。背後には星羽号の客室の大きな窓と星空。">
+      <figcaption>機長の雙宇（ジュリアン）とチーフパーサーの子琦（ジニー）。登場人物は架空で、画像は AI で生成したものです。</figcaption>
+    </figure>
+  </header>
+
+  <div class="arc-card arc-browse lb-browse" hidden>
+    <div class="arc-filters" role="group" aria-label="テーマで見る"><button type="button" class="arc-filter" data-t="" aria-pressed="true"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="5" width="9" height="9" rx="2"/><rect x="18" y="5" width="9" height="9" rx="2" fill="var(--accent)" stroke="var(--accent)"/><rect x="5" y="18" width="9" height="9" rx="2"/><rect x="18" y="18" width="9" height="9" rx="2"/></svg>すべて <span class="log">69</span></button><button type="button" class="arc-filter" data-t="ux" aria-pressed="false"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8c4-2 8-2 12 1v17c-4-3-8-3-12-1z"/><path d="M28 8c-4-2-8-2-12 1v17c4-3 8-3 12-1z"/><path d="M19.5 13h5" stroke="var(--accent)" stroke-width="2.4"/></svg>読みやすさ <span class="log">10</span><i class="lb-sw" style="--tc:var(--t-ux)" aria-hidden="true"></i></button><button type="button" class="arc-filter" data-t="media" aria-pressed="false"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="8" width="18" height="14" rx="2"/><path d="M8 4h18a2 2 0 0 1 2 2v12"/><path d="M11 12l6 3-6 3z" fill="var(--accent)" stroke="var(--accent)"/></svg>図版と映像・音声 <span class="log">11</span><i class="lb-sw" style="--tc:var(--t-media)" aria-hidden="true"></i></button><button type="button" class="arc-filter" data-t="search" aria-pressed="false"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/><circle cx="14" cy="14" r="3" fill="var(--accent)" stroke="var(--accent)"/></svg>記事さがし <span class="log">13</span><i class="lb-sw" style="--tc:var(--t-search)" aria-hidden="true"></i></button><button type="button" class="arc-filter" data-t="nav" aria-pressed="false"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12"/><path d="M20.5 11.5l-3 6-6 3 3-6z" fill="var(--accent)" stroke="var(--accent)"/></svg>案内と入口 <span class="log">13</span><i class="lb-sw" style="--tc:var(--t-nav)" aria-hidden="true"></i></button><button type="button" class="arc-filter" data-t="game" aria-pressed="false"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 11h14a5 5 0 0 1 5 5v2a4 4 0 0 1-7.2 2.4L19 18h-6l-1.8 2.4A4 4 0 0 1 4 18v-2a5 5 0 0 1 5-5z"/><path d="M10 14v4M8 16h4"/><circle cx="22" cy="16" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg>ミニゲームと 3D <span class="log">12</span><i class="lb-sw" style="--tc:var(--t-game)" aria-hidden="true"></i></button><button type="button" class="arc-filter" data-t="talk" aria-pressed="false"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 7h22v14H14l-6 5v-5H5z"/><circle cx="11" cy="14" r="1.3" fill="currentColor"/><circle cx="16" cy="14" r="1.3" fill="currentColor"/><circle cx="21" cy="14" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg>読者とのやりとり <span class="log">9</span><i class="lb-sw" style="--tc:var(--t-talk)" aria-hidden="true"></i></button></div>
+    <div class="arc-view" role="group" aria-label="表示を切り替える"><button type="button" data-view="list" aria-pressed="true">リスト</button><button type="button" data-view="cal" aria-pressed="false">カレンダー</button><button type="button" data-view="stats" aria-pressed="false">割合</button></div>
+  </div>
+  <div class="arc-cal lb-cal" hidden>
+    <div class="cal-year"><p class="log">2026</p><div class="cal-mos"><span class="cal-mo out" aria-hidden="true"><span class="cal-m">1月</span></span><span class="cal-mo out" aria-hidden="true"><span class="cal-m">2月</span></span><span class="cal-mo out" aria-hidden="true"><span class="cal-m">3月</span></span><span class="cal-mo out" aria-hidden="true"><span class="cal-m">4月</span></span><span class="cal-mo out" aria-hidden="true"><span class="cal-m">5月</span></span><span class="cal-mo out" aria-hidden="true"><span class="cal-m">6月</span></span><span class="cal-mo out" aria-hidden="true"><span class="cal-m">7月</span></span><span class="cal-mo out" aria-hidden="true"><span class="cal-m">8月</span></span><span class="cal-mo out" aria-hidden="true"><span class="cal-m">9月</span></span><button type="button" class="cal-mo" data-ym="2026-10" aria-pressed="false"><span class="cal-m">10月</span><span class="log cal-n">3</span><span class="cal-bar" aria-hidden="true"><i></i></span></button><button type="button" class="cal-mo" data-ym="2026-11" aria-pressed="false"><span class="cal-m">11月</span><span class="log cal-n">33</span><span class="cal-bar" aria-hidden="true"><i></i></span></button><button type="button" class="cal-mo" data-ym="2026-12" aria-pressed="false"><span class="cal-m">12月</span><span class="log cal-n">33</span><span class="cal-bar" aria-hidden="true"><i></i></span></button></div></div>
+    <div class="cal-body">
+      <div class="cal-months">
+      <section class="cal-month" data-ym="2026-12" hidden><h3 class="log">2026年12月</h3>
+      <div class="cal-week" aria-hidden="true"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div>
+      <div class="cal-grid"><span class="cal-day blank"></span><span class="cal-day blank"></span><button type="button" class="cal-day has" data-date="2026-12-01"><span>1</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><span class="cal-day" data-date="2026-12-02">2</span><button type="button" class="cal-day has" data-date="2026-12-03"><span>3</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-12-04"><span>4</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><span class="cal-day" data-date="2026-12-05">5</span><span class="cal-day" data-date="2026-12-06">6</span><button type="button" class="cal-day has" data-date="2026-12-07"><span>7</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-12-08"><span>8</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><span class="cal-day" data-date="2026-12-09">9</span><button type="button" class="cal-day has" data-date="2026-12-10"><span>10</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-12-11"><span>11</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-12-12"><span>12</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-12-13"><span>13</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><span class="cal-day" data-date="2026-12-14">14</span><span class="cal-day" data-date="2026-12-15">15</span><span class="cal-day" data-date="2026-12-16">16</span><span class="cal-day" data-date="2026-12-17">17</span><span class="cal-day" data-date="2026-12-18">18</span><button type="button" class="cal-day has" data-date="2026-12-19"><span>19</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><span class="cal-day" data-date="2026-12-20">20</span><span class="cal-day" data-date="2026-12-21">21</span><button type="button" class="cal-day has" data-date="2026-12-22"><span>22</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><span class="cal-day" data-date="2026-12-23">23</span><span class="cal-day" data-date="2026-12-24">24</span><button type="button" class="cal-day has" data-date="2026-12-25"><span>25</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-12-26"><span>26</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-12-27"><span>27</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><span class="cal-day" data-date="2026-12-28">28</span><span class="cal-day" data-date="2026-12-29">29</span><span class="cal-day" data-date="2026-12-30">30</span><span class="cal-day" data-date="2026-12-31">31</span></div></section>
+      <section class="cal-month" data-ym="2026-11" hidden><h3 class="log">2026年11月</h3>
+      <div class="cal-week" aria-hidden="true"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div>
+      <div class="cal-grid"><span class="cal-day" data-date="2026-11-01">1</span><button type="button" class="cal-day has" data-date="2026-11-02"><span>2</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><span class="cal-day" data-date="2026-11-03">3</span><span class="cal-day" data-date="2026-11-04">4</span><span class="cal-day" data-date="2026-11-05">5</span><button type="button" class="cal-day has" data-date="2026-11-06"><span>6</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-11-07"><span>7</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><span class="cal-day" data-date="2026-11-08">8</span><span class="cal-day" data-date="2026-11-09">9</span><span class="cal-day" data-date="2026-11-10">10</span><span class="cal-day" data-date="2026-11-11">11</span><button type="button" class="cal-day has" data-date="2026-11-12"><span>12</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-11-13"><span>13</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-11-14"><span>14</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-11-15"><span>15</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-11-16"><span>16</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-11-17"><span>17</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-11-18"><span>18</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-11-19"><span>19</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-11-20"><span>20</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><span class="cal-day" data-date="2026-11-21">21</span><button type="button" class="cal-day has" data-date="2026-11-22"><span>22</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><span class="cal-day" data-date="2026-11-23">23</span><button type="button" class="cal-day has" data-date="2026-11-24"><span>24</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><span class="cal-day" data-date="2026-11-25">25</span><span class="cal-day" data-date="2026-11-26">26</span><button type="button" class="cal-day has" data-date="2026-11-27"><span>27</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><span class="cal-day" data-date="2026-11-28">28</span><button type="button" class="cal-day has" data-date="2026-11-29"><span>29</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-11-30"><span>30</span><span class="cal-dots" aria-hidden="true"><i></i></span></button></div></section>
+      <section class="cal-month" data-ym="2026-10" hidden><h3 class="log">2026年10月</h3>
+      <div class="cal-week" aria-hidden="true"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div>
+      <div class="cal-grid"><span class="cal-day blank"></span><span class="cal-day blank"></span><span class="cal-day blank"></span><span class="cal-day blank"></span><span class="cal-day" data-date="2026-10-01">1</span><span class="cal-day" data-date="2026-10-02">2</span><span class="cal-day" data-date="2026-10-03">3</span><span class="cal-day" data-date="2026-10-04">4</span><span class="cal-day" data-date="2026-10-05">5</span><span class="cal-day" data-date="2026-10-06">6</span><span class="cal-day" data-date="2026-10-07">7</span><span class="cal-day" data-date="2026-10-08">8</span><span class="cal-day" data-date="2026-10-09">9</span><span class="cal-day" data-date="2026-10-10">10</span><span class="cal-day" data-date="2026-10-11">11</span><span class="cal-day" data-date="2026-10-12">12</span><span class="cal-day" data-date="2026-10-13">13</span><span class="cal-day" data-date="2026-10-14">14</span><span class="cal-day" data-date="2026-10-15">15</span><span class="cal-day" data-date="2026-10-16">16</span><span class="cal-day" data-date="2026-10-17">17</span><span class="cal-day" data-date="2026-10-18">18</span><span class="cal-day" data-date="2026-10-19">19</span><span class="cal-day" data-date="2026-10-20">20</span><span class="cal-day" data-date="2026-10-21">21</span><button type="button" class="cal-day has" data-date="2026-10-22"><span>22</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-10-23"><span>23</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><span class="cal-day" data-date="2026-10-24">24</span><span class="cal-day" data-date="2026-10-25">25</span><span class="cal-day" data-date="2026-10-26">26</span><span class="cal-day" data-date="2026-10-27">27</span><span class="cal-day" data-date="2026-10-28">28</span><span class="cal-day" data-date="2026-10-29">29</span><button type="button" class="cal-day has" data-date="2026-10-30"><span>30</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><span class="cal-day" data-date="2026-10-31">31</span></div></section>
+      </div>
+      <div class="cal-picked" aria-live="polite"><p class="log cal-pick-h"></p><ul class="mx-list mx-single"></ul></div>
+    </div>
+  </div>
+  <div class="lb-stats" hidden>
+    <figure class="lb-donut">
+      <svg viewBox="0 0 200 200" role="img" aria-label="テーマごとの改装回数：読みやすさ 10回、図版と映像・音声 11回、記事さがし 13回、案内と入口 13回、ミニゲームと 3D 12回、読者とのやりとり 9回、テーマなし（文章に登場する人のために） 1回、合計 69回"><path d="M100.00 4.00A96 96 0 0 1 175.83 41.13L148.97 61.98A62 62 0 0 0 100.00 38.00Z" data-t="ux" data-tip="読みやすさ · 10回 · 14%" style="fill:var(--t-ux)"/><path d="M175.83 41.13A96 96 0 0 1 190.46 132.15L158.42 120.76A62 62 0 0 0 148.97 61.98Z" data-t="media" data-tip="図版と映像・音声 · 11回 · 16%" style="fill:var(--t-media)"/><path d="M190.46 132.15A96 96 0 0 1 104.37 195.90L102.82 161.94A62 62 0 0 0 158.42 120.76Z" data-t="search" data-tip="記事さがし · 13回 · 19%" style="fill:var(--t-search)"/><path d="M104.37 195.90A96 96 0 0 1 12.84 140.24L43.71 125.99A62 62 0 0 0 102.82 161.94Z" data-t="nav" data-tip="案内と入口 · 13回 · 19%" style="fill:var(--t-nav)"/><path d="M12.84 140.24A96 96 0 0 1 24.17 41.13L51.03 61.98A62 62 0 0 0 43.71 125.99Z" data-t="game" data-tip="ミニゲームと 3D · 12回 · 17%" style="fill:var(--t-game)"/><path d="M24.17 41.13A96 96 0 0 1 91.27 4.40L94.36 38.26A62 62 0 0 0 51.03 61.98Z" data-t="talk" data-tip="読者とのやりとり · 9回 · 13%" style="fill:var(--t-talk)"/><path d="M91.27 4.40A96 96 0 0 1 100.00 4.00L100.00 38.00A62 62 0 0 0 94.36 38.26Z" data-t="care" data-tip="テーマなし（文章に登場する人のために） · 1回 · 1%" style="fill:var(--t-care)"/>
+        <text x="100" y="98" class="lb-donut-n">69</text><text x="100" y="122" class="lb-donut-u">回の改装</text></svg>
+      <figcaption class="log">2026-12-27 時点</figcaption>
+    </figure>
+    <ul class="lb-legend"><li><button type="button" class="lb-lg" data-t="ux" aria-pressed="false"><i class="lb-sw" style="--tc:var(--t-ux)"></i><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8c4-2 8-2 12 1v17c-4-3-8-3-12-1z"/><path d="M28 8c-4-2-8-2-12 1v17c4-3 8-3 12-1z"/><path d="M19.5 13h5" stroke="var(--accent)" stroke-width="2.4"/></svg><span class="lb-lg-n">読みやすさ</span><span class="log">10回 · 14%</span></button></li><li><button type="button" class="lb-lg" data-t="media" aria-pressed="false"><i class="lb-sw" style="--tc:var(--t-media)"></i><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="8" width="18" height="14" rx="2"/><path d="M8 4h18a2 2 0 0 1 2 2v12"/><path d="M11 12l6 3-6 3z" fill="var(--accent)" stroke="var(--accent)"/></svg><span class="lb-lg-n">図版と映像・音声</span><span class="log">11回 · 16%</span></button></li><li><button type="button" class="lb-lg" data-t="search" aria-pressed="false"><i class="lb-sw" style="--tc:var(--t-search)"></i><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/><circle cx="14" cy="14" r="3" fill="var(--accent)" stroke="var(--accent)"/></svg><span class="lb-lg-n">記事さがし</span><span class="log">13回 · 19%</span></button></li><li><button type="button" class="lb-lg" data-t="nav" aria-pressed="false"><i class="lb-sw" style="--tc:var(--t-nav)"></i><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12"/><path d="M20.5 11.5l-3 6-6 3 3-6z" fill="var(--accent)" stroke="var(--accent)"/></svg><span class="lb-lg-n">案内と入口</span><span class="log">13回 · 19%</span></button></li><li><button type="button" class="lb-lg" data-t="game" aria-pressed="false"><i class="lb-sw" style="--tc:var(--t-game)"></i><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 11h14a5 5 0 0 1 5 5v2a4 4 0 0 1-7.2 2.4L19 18h-6l-1.8 2.4A4 4 0 0 1 4 18v-2a5 5 0 0 1 5-5z"/><path d="M10 14v4M8 16h4"/><circle cx="22" cy="16" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg><span class="lb-lg-n">ミニゲームと 3D</span><span class="log">12回 · 17%</span></button></li><li><button type="button" class="lb-lg" data-t="talk" aria-pressed="false"><i class="lb-sw" style="--tc:var(--t-talk)"></i><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 7h22v14H14l-6 5v-5H5z"/><circle cx="11" cy="14" r="1.3" fill="currentColor"/><circle cx="16" cy="14" r="1.3" fill="currentColor"/><circle cx="21" cy="14" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg><span class="lb-lg-n">読者とのやりとり</span><span class="log">9回 · 13%</span></button></li><li><span class="lb-lg care"><i class="lb-sw" style="--tc:var(--t-care)"></i><span class="lb-lg-n">テーマなし（文章に登場する人のために）</span><span class="log">1回 · 1%</span></span></li></ul>
+    <p class="lb-tip log" role="status" hidden></p>
+    <div class="lb-stats-picked" aria-live="polite"><p class="log lb-pick-h">グラフか凡例を押すと、そのテーマの改装カードが下に並びます。</p><ul class="mx-list mx-single"></ul></div>
+  </div>
+  <div class="lb-listview">
+  <section aria-labelledby="read">
+    <h2 id="read"><span class="log">初心 01</span> 読みやすい</h2>
+    <p class="sub">無理なく読める：どこまで読んだかがわかり、大事なところが目に入り、横長の画像は向きが変わります。</p>
+    <ul class="mx-list">
+      <li data-t="ux" data-date="2026-12-01"><details class="mx-card" id="mx-1201-06">
+        <summary><span class="log"><span class="mx-ico" title="読みやすさ"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8c4-2 8-2 12 1v17c-4-3-8-3-12-1z"/><path d="M28 8c-4-2-8-2-12 1v17c4-3 8-3 12-1z"/><path d="M19.5 13h5" stroke="var(--accent)" stroke-width="2.4"/></svg></span>MX-1201-06 · 2026-12-01</span>
+        <h3>アイコン：絵文字から、自分で描いた線へ</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>ボタンやフッターに端末の絵文字を使っていました。機種ごとに見た目が違い、色とりどりでサイトの中身より目立ってしまいます。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>おすすめの航路、計器室の計器、「共感した」、ヘッダーとフッターを、同じ線画のアイコンにそろえました。線は文字の色に合わせ、オレンジは要点の一か所だけ。明るい表示と暗い表示にも自動で合わせます。「共感した」は押すと、線だけの形が塗りつぶされます。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>サイト中の絵文字を一度に全部は替えません。まず目につくものから。残りは少しずつ直していきます。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「絵文字は便利だけど、見た目がちょっと残念」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/archive/ja.html?from=mx-1201-06#route-start">おすすめの航路の新しいアイコンを見る →</a>
+        </div>
+      </details></li>
+      <li data-t="media" data-date="2026-11-13"><details class="mx-card" id="mx-1113-10">
+        <summary><span class="log"><span class="mx-ico" title="図版と映像・音声"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="8" width="18" height="14" rx="2"/><path d="M8 4h18a2 2 0 0 1 2 2v12"/><path d="M11 12l6 3-6 3z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1113-10 · 2026-11-13</span>
+        <h3>スライド：次の1枚が少しのぞく</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>どのスライドにも「スマートフォンでは左右にスワイプできます」と説明がついていました。使う前に、まず説明を読まなければなりません。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>画面そのものに語らせます。1枚を幅いっぱいにせず、右に次の1枚の端をのぞかせました。見れば、まだ続きがあるとわかります。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>22ページから操作説明を外しました。説明が必要なら、画面がまだわかりにくいということです。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「いちばんいい UI は、説明がいらない UI」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/gossip-flowchart/ja.html?from=mx-1113-10#slides">スライドを見る →</a>
+        </div>
+      </details></li>
+      <li data-t="ux" data-date="2026-11-02"><details class="mx-card" id="mx-1102-06">
+        <summary><span class="log"><span class="mx-ico" title="読みやすさ"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8c4-2 8-2 12 1v17c-4-3-8-3-12-1z"/><path d="M28 8c-4-2-8-2-12 1v17c4-3 8-3 12-1z"/><path d="M19.5 13h5" stroke="var(--accent)" stroke-width="2.4"/></svg></span>MX-1102-06 · 2026-11-02</span>
+        <h3>長いページの現在地バー</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>長いページを読んでいると、今どの節にいて、あとどれくらい残っているのかがわからなくなります。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>ヘッダーの下に1行あれば十分です。今の節、その番号、読んだ量を示す線。▾ を押すと別の節へ移れます。線の先には、右へ飛ぶ小さな星羽号をのせました。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>節が3つより少ないページには出しません。出るときも消えるときも、本文の位置は動きません。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「ちょっとカッコつけよう」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/cybertron/ja.html?from=mx-1102-06#toc-demo">設定資料集を開いて、下へスクロール →</a>
+        </div>
+      </details></li>
+      <li data-t="ux" data-date="2026-11-13"><details class="mx-card" id="mx-1113-22">
+        <summary><span class="log"><span class="mx-ico" title="読みやすさ"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8c4-2 8-2 12 1v17c-4-3-8-3-12-1z"/><path d="M28 8c-4-2-8-2-12 1v17c4-3 8-3 12-1z"/><path d="M19.5 13h5" stroke="var(--accent)" stroke-width="2.4"/></svg></span>MX-1113-22 · 2026-11-13</span>
+        <h3>書き手が強調したところが、読者にも見える</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>Word で太字や色をつけた大事な一文が、サイトではふつうの文と同じ見た目になっていました。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>Word のとおりにサイトへ移し、強調した言葉は青緑にしました。オレンジはサイト全体で「押せます」という意味なので、強調がリンクに見えては困ります。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>全文が太字だった3篇には使いません。全部が大事なら、大事なところがないのと同じです。</dd></div>
+        </dl>
+        <a class="mx-go btn btn-s" href="../lsa/gossip-flowchart/ja.html?from=mx-1113-22#w-hi">強調のある記事を読む →</a>
+        </div>
+      </details></li>
+      <li data-t="media" data-date="2026-11-13"><details class="mx-card" id="mx-1113-02">
+        <summary><span class="log"><span class="mx-ico" title="図版と映像・音声"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="8" width="18" height="14" rx="2"/><path d="M8 4h18a2 2 0 0 1 2 2v12"/><path d="M11 12l6 3-6 3z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1113-02 · 2026-11-13</span>
+        <h3>全画面では、横長の画像が自動で回る</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>スマートフォンを縦に持って 16:9 の画像を見ると、画面の真ん中の細い帯になってしまいます。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>読者の代わりに回します。ただし、自分で全画面を押したあとだけ。縦の画像に移るか全画面を閉じれば、元の設定に戻ります。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>「回しますか？」と先に聞くポップアップは出しません。パソコンとタブレットでは回しません。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「やろう。気のきいた UI なら、やると決めている」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/cybertron/ja.html?from=mx-1113-02#album-00">スマートフォンでアルバムを開く →</a>
+        </div>
+      </details></li>
+      <li data-t="ux" data-date="2026-11-14"><details class="mx-card" id="mx-1114-06">
+        <summary><span class="log"><span class="mx-ico" title="読みやすさ"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8c4-2 8-2 12 1v17c-4-3-8-3-12-1z"/><path d="M28 8c-4-2-8-2-12 1v17c4-3 8-3 12-1z"/><path d="M19.5 13h5" stroke="var(--accent)" stroke-width="2.4"/></svg></span>MX-1114-06 · 2026-11-14</span>
+        <h3>暗い表示でも、カードの縁が見える</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>暗い表示では、カードと背景がほとんど同じ黒でした。どこからどこまでが1枚のカードなのか、見分けがつきません。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>暗い表示の枠線だけを一段明るくしました。境目は見えるけれど、中身のじゃまはしません。明るい表示はもともと見やすいので、そのままです。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>コントラストを最大にはしません。どのカードも太い線で囲むと、画面が設計図のようになってしまいます。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「黒いカードは、白いカードほど縁がはっきりしない」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../work/ja.html?from=mx-1114-06#theme-demo">事例集のカードで、明暗を見比べる →</a>
+        </div>
+      </details></li>
+      <li data-t="talk" data-date="2026-11-15"><details class="mx-card" id="mx-1115-07">
+        <summary><span class="log"><span class="mx-ico" title="読者とのやりとり"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 7h22v14H14l-6 5v-5H5z"/><circle cx="11" cy="14" r="1.3" fill="currentColor"/><circle cx="16" cy="14" r="1.3" fill="currentColor"/><circle cx="21" cy="14" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1115-07 · 2026-11-15</span>
+        <h3>One more thing：コメント欄の補足を文末に</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>大事な補足のいくつかは LinkedIn や Vocus のコメント欄に書いていて、サイトだけを読む人には見えませんでした。とはいえ全部を記事に広げると、本文が埋もれてしまいます。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>原稿に「個人サイトに載せてよい」と書いたコメントを、署名の下の「One more thing」に収めました。ふだんは閉じていて、現在地バーにも1区間増えます。文字数制限で分かれたものは、元の1つに戻しました。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>公開してよいと書いていないものは、一切載せません。載せるものからも、読者が誰かわかる情報は先に外します。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「Steve Jobs のあの One more thing の味わいがある」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/gossip-flowchart/ja.html?from=mx-1115-07#one-more-thing">One more thing を見る →</a>
+        </div>
+      </details></li>
+      <li data-t="media" data-date="2026-11-15"><details class="mx-card" id="mx-1115-14">
+        <summary><span class="log"><span class="mx-ico" title="図版と映像・音声"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="8" width="18" height="14" rx="2"/><path d="M8 4h18a2 2 0 0 1 2 2v12"/><path d="M11 12l6 3-6 3z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1115-14 · 2026-11-15</span>
+        <h3>ガイド：パソコンは16:9、スマホは4:5</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>スマートフォンを縦に持って 16:9 の案内スライドを見ると、拡大しないと読めないほど字が小さくなります。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>どのニュースレターにも2つの比率を用意しました。縦持ちのスマートフォンでは 4:5、パソコンでは 16:9 を先に出し、合うほうに「おすすめ」をつけます。好きなときに切り替えられて、全画面にもできます。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>比率を1つだけにして読者に我慢してもらうことはしません。どちらを見るか、先にポップアップで聞くこともしません。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「すごくいいと思う。好き」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/lsa-013/ja.html?from=mx-1115-14#deck-pick">ニュースレターの案内を見る →</a>
+        </div>
+      </details></li>
+      <li data-t="media" data-date="2026-11-19"><details class="mx-card" id="mx-1119-06">
+        <summary><span class="log"><span class="mx-ico" title="図版と映像・音声"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="8" width="18" height="14" rx="2"/><path d="M8 4h18a2 2 0 0 1 2 2v12"/><path d="M11 12l6 3-6 3z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1119-06 · 2026-11-19</span>
+        <h3>二人の対話：スチル写真もパソコン用とスマホ用に</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>パソコンで二人の対話を読むと、縦長の写真1枚が画面いっぱいになり、次のせりふまで長くスクロールしなければなりませんでした。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>同じ場所に2つの比率の写真を置き、せりふは一行も動かしていません。記事のいちばん上のボタンは、縦持ちのスマートフォンなら 4:5、パソコンなら 16:9 から始まり、押すと記事全体が一度に切り替わります。あとから 16:9 を同じフォルダーに足せば、自動で表示されます。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>16:9 だけを別のアルバムにはしません。写真とせりふが離れてしまうからです。隠れているほうの組は、ダウンロードもされません。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「ほんとに最高」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/egg-001/ja.html?from=mx-1119-06#deck-pick">二人の対話を1話見る →</a>
+        </div>
+      </details></li>
+      <li data-t="ux" data-date="2026-11-20"><details class="mx-card" id="mx-1120-03">
+        <summary><span class="log"><span class="mx-ico" title="読みやすさ"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8c4-2 8-2 12 1v17c-4-3-8-3-12-1z"/><path d="M28 8c-4-2-8-2-12 1v17c4-3 8-3 12-1z"/><path d="M19.5 13h5" stroke="var(--accent)" stroke-width="2.4"/></svg></span>MX-1120-03 · 2026-11-20</span>
+        <h3>改装カード：まず題名、読みたいものだけ開く</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>整備日誌は長くなるばかり。全部のカードが開いたままでは、何が変わったかを見終えるまで延々とスクロールすることになります。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>パソコンでもスマートフォンでも、ふだん見えるのは番号と日付と題名だけ。右上の＋と、カーソルを重ねるとオレンジになる枠で、押せることがわかります。別のページから飛んできたカードは、着いたときにはもう開いています。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>「すべて開く」ボタンはつけません。「カードを押すと続きが読めます」という説明も書きません。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「この改装カード、折りたためる見せ方にしたいんだよね」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote>
+        </div>
+      </details></li>
+      <li data-t="media" data-date="2026-11-22"><details class="mx-card" id="mx-1122-01">
+        <summary><span class="log"><span class="mx-ico" title="図版と映像・音声"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="8" width="18" height="14" rx="2"/><path d="M8 4h18a2 2 0 0 1 2 2v12"/><path d="M11 12l6 3-6 3z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1122-01 · 2026-11-22</span>
+        <h3>One more thing：動画は表紙で見せる</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>コメント欄の補足には、YouTube の動画や歌手の IG、チャンネルの話が出てきます。サイトに移すと文字だけになり、読者が自分で検索しなければなりませんでした。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>動画ごとに大きな表紙を1枚。押すと YouTube が新しいタブで開きます。題名はそれぞれの表紙の下に、説明と著作権の注記は最後に1回だけ。IG やチャンネルのように動画が1本に決まらないものは、オレンジのリンク1行と ↗ だけです。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>プレーヤーは埋め込みません。押すまでは、ページが YouTube を読み込むこともありません。リンクの一つ一つに画像つきのカードを作ることもしません。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「すっきりしていて、プロっぽい」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/kim-lin-taipei/ja.html?from=mx-1122-01#one-more-thing">動画のある One more thing を見る →</a>
+        </div>
+      </details></li>
+      <li data-t="ux" data-date="2026-11-24"><details class="mx-card" id="mx-1124-10">
+        <summary><span class="log"><span class="mx-ico" title="読みやすさ"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8c4-2 8-2 12 1v17c-4-3-8-3-12-1z"/><path d="M28 8c-4-2-8-2-12 1v17c4-3 8-3 12-1z"/><path d="M19.5 13h5" stroke="var(--accent)" stroke-width="2.4"/></svg></span>MX-1124-10 · 2026-11-24</span>
+        <h3>小見出し：文章がいくつに分かれているか、ひと目でわかる</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>長い文章は、最初から最後まで段落が続くだけ。小見出しも本文と同じ大きさで、今どこを読んでいて次に何の話が来るのか、見えませんでした。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>僕が絵文字で始める短い一文は、節の題名です。サイトがそれを自動で小見出しに変え、文字も約 24px に大きくします。判断がはずれたものは、一文ずつ別に登録します。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>何十篇もの Word を書き直すことはしません。絵文字で始まらない印象的な一文を、無理に小見出しにもしません。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「すごくいい。ほかの記事も生活の投稿も、同じようにしよう」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/handshake-export-control/ja.html?from=mx-1124-10">小見出しのある記事を読む →</a>
+        </div>
+      </details></li>
+      <li data-t="media" data-date="2026-12-12"><details class="mx-card" id="mx-1212-23">
+        <summary><span class="log"><span class="mx-ico" title="図版と映像・音声"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="8" width="18" height="14" rx="2"/><path d="M8 4h18a2 2 0 0 1 2 2v12"/><path d="M11 12l6 3-6 3z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1212-23 · 2026-12-12</span>
+        <h3>One more thing：コメントにも写真をつけられる</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>文章のあとに載せたコメントのやりとりは文字だけ。お店や料理の話が出ても、読者は想像するしかありませんでした。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>画像の一覧で、どのコメントのどの一文のあとに写真を置くかを指定できるようにしました。写真はそのコメントといっしょに現れ、代替テキストも同じように書きます。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>写真が出るのはその一文だけで、本文のレイアウトは動きません。読者のコメントは、これまでどおり言い換えてから載せ、原文のままは使いません。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「写真も載せられるの？」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/admire-not-worship/ja.html?from=mx-1212-23">「感心はしても崇拝はしない」の One more thing を見る →</a>
+        </div>
+      </details></li>
+      <li data-t="ux" data-date="2026-12-25"><details class="mx-card" id="mx-1225-02">
+        <summary><span class="log"><span class="mx-ico" title="読みやすさ"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8c4-2 8-2 12 1v17c-4-3-8-3-12-1z"/><path d="M28 8c-4-2-8-2-12 1v17c4-3 8-3 12-1z"/><path d="M19.5 13h5" stroke="var(--accent)" stroke-width="2.4"/></svg></span>MX-1225-02 · 2026-12-25</span>
+        <h3>オレンジは「押せます」のしるし</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>入口がボタンのところもあれば、オレンジの文字1行だけのところもあって、どこが押せるのかを読者に当てさせていました。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>サイト全体で200近いオレンジの文字リンクを、同じオレンジ枠のボタンにそろえました。五層フレームワークの各行は、右側を一回り大きいオレンジの「＋」に。開けることがすぐわかります。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>「ここを押す」といった説明はつけません。文章の途中にあるリンクはそのまま。読むのをじゃましないためです。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「僕のサイトでは、オレンジは押せるということ」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/ja.html?from=mx-1225-02#h-layers">五層フレームワークの「＋」を見る →</a>
+        </div>
+      </details></li>
+      <li data-t="media" data-date="2026-12-25"><details class="mx-card" id="mx-1225-04">
+        <summary><span class="log"><span class="mx-ico" title="図版と映像・音声"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="8" width="18" height="14" rx="2"/><path d="M8 4h18a2 2 0 0 1 2 2v12"/><path d="M11 12l6 3-6 3z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1225-04 · 2026-12-25</span>
+        <h3>ガイドカード：本のようにめくる</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>カードを1枚ずつ左へ送るのは、写真アルバムを見ているようで、「1冊読み終えた」という感じがしませんでした。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>同じカードを1冊の本に綴じました。左右を押しても、ドラッグしても、キーボードでもめくれます。縦のカードは、パソコンでは見開き、スマートフォンでは1ページずつ。手引きの冊子は、目次もボタンもそのまま押せて、まるごと PDF でダウンロードできます。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>縦と横が混ざった組は、無理に本にはしません。端末で「視差効果を減らす」を設定している人には、めくる動きなしでページが替わります。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「紙をめくるみたいなあの感じ、すごく好き」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/starwing-crew/ja.html?from=mx-1225-04#slides">1冊めくってみる →</a>
+        </div>
+      </details></li>
+      <li data-t="media" data-date="2026-12-25"><details class="mx-card" id="mx-1225-09">
+        <summary><span class="log"><span class="mx-ico" title="図版と映像・音声"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="8" width="18" height="14" rx="2"/><path d="M8 4h18a2 2 0 0 1 2 2v12"/><path d="M11 12l6 3-6 3z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1225-09 · 2026-12-25</span>
+        <h3>スマートフォンを横にすると、ボタンが両側へ</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>スマートフォンで横長の冊子を開くと、全画面のように見えて実はそうではなく、画面が回りませんでした。横にすると、今度は上下のボタンが高さを削ってしまいます。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>横長の本を開くと、その場で全画面になり、自動で横向きになります。目次と「前へ」は左に、「閉じる」と「次へ」は右に移り、本が高さをいっぱいに使います。閉じれば、さっき読んでいた場所に戻ります。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>縦持ち、タブレット、パソコンは元のまま。ページが向きを変えることを許さないブラウザーでは、説明も出さず、無理に回しもしません。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「全画面にしても、自動で横向きにならない」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/cybertron/ja.html?from=mx-1225-09#album-00">スマートフォンでサイト案内をめくる →</a>
+        </div>
+      </details></li>
+      <li data-t="ux" data-date="2026-12-26"><details class="mx-card" id="mx-1226-08">
+        <summary><span class="log"><span class="mx-ico" title="読みやすさ"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8c4-2 8-2 12 1v17c-4-3-8-3-12-1z"/><path d="M28 8c-4-2-8-2-12 1v17c4-3 8-3 12-1z"/><path d="M19.5 13h5" stroke="var(--accent)" stroke-width="2.4"/></svg></span>MX-1226-08 · 2026-12-26</span>
+        <h3>消す前に、子琦（ジニー）がもう一度たずねる</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>記録を消すボタンの中には、押したとたんに消えて、後悔するひまもないものがありました。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>消す前に、子琦（ジニー）が何がなくなるのかを伝えます。確認のボタンは反対側に出るので、続けて2回押しても誤って消えません。窓の外を押したときも「そのままにする」の扱いです。記録はまとめてダウンロードでき、新しいスマートフォンに持っていけます。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>「はい、消します」と入力させることはしません。取り消しのボタンを隠すこともしません。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「もう一度、声をかけて確認してほしい」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/suitcase/ja.html?from=mx-1226-08">スーツケースから記録を持ち出す →</a>
+        </div>
+      </details></li>
+      <li data-t="media" data-date="2026-12-26"><details class="mx-card" id="mx-1226-10">
+        <summary><span class="log"><span class="mx-ico" title="図版と映像・音声"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="8" width="18" height="14" rx="2"/><path d="M8 4h18a2 2 0 0 1 2 2v12"/><path d="M11 12l6 3-6 3z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1226-10 · 2026-12-26</span>
+        <h3>私のパスポート：本物のようにめくれる</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>冊子もカードも本のようにめくれるのに、いちばん本らしいパスポートだけが、1ページずつ横にすべるままでした。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>パスポートも同じめくり方にしました。左右を押す、ドラッグする、矢印キー、どれでも大丈夫。パソコンでは見開き、スマートフォンでは1ページずつ。表紙は、まず角が少し持ち上がります。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>変えたのはめくり方だけです。各ページの中身もスタンプも、そのままです。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「ページをめくる電子書籍の感じじゃないんだよね」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../about/ja.html?from=mx-1226-10">マイパスポートをめくる →</a>
+        </div>
+      </details></li>
+      <li data-t="talk" data-date="2026-12-27"><details class="mx-card" id="mx-1227-05">
+        <summary><span class="log"><span class="mx-ico" title="読者とのやりとり"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 7h22v14H14l-6 5v-5H5z"/><circle cx="11" cy="14" r="1.3" fill="currentColor"/><circle cx="16" cy="14" r="1.3" fill="currentColor"/><circle cx="21" cy="14" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1227-05 · 2026-12-27</span>
+        <h3>機種変更：荷物を移しても、減らない</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>前に保存した記録ファイルを戻すと、スマートフォンの記録がまるごと上書きされていました。ファイルのほうが古いと、光っていた星がかえって減ってしまいます。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>アップロードは「運び込む」に変わりました。両方の星もスタンプもステッカーも残り、重なったものは1つと数えます。ダウンロードの前には、名前と写真もいっしょに持っていくか、子琦（ジニー）が先にたずねます。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>ファイルに読み取れない記録があれば、とばして何件あったかを伝えます。全部うまくいったふりはしません。</dd></div>
+        </dl>
+        <a class="mx-go btn btn-s" href="../lsa/suitcase/ja.html?from=mx-1227-05">スーツケースに記録を運び込む →</a>
+        </div>
+      </details></li>
+    </ul>
+  </section>
+  <section aria-labelledby="find">
+    <h2 id="find"><span class="log">初心 02</span> 見つけやすい</h2>
+    <p class="sub">読みたい記事が見つかる：初めての人には出発点があり、ひと言書けばおすすめが出ます。</p>
+    <ul class="mx-list">
+      <li data-t="search" data-date="2026-11-06"><details class="mx-card" id="mx-1106-01">
+        <summary><span class="log"><span class="mx-ico" title="記事さがし"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/><circle cx="14" cy="14" r="3" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1106-01 · 2026-11-06</span>
+        <h3>初めての人は、この3篇から</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>初めて来た人は、何十篇もの文章を前にして、どこから読めばいいのかわかりません。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>トップページで3篇をすすめます。仕事の事例を1つ、文章を1つ、二人の対話を1つ。3種類から1つずつです。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>いちばん新しいものではなく、前の話を知らなくても読めるものを選びます。</dd></div>
+        </dl>
+        <a class="mx-go btn btn-s" href="../ja.html?from=mx-1106-01#h-first">トップページの3篇を見る →</a>
+        </div>
+      </details></li>
+      <li data-t="search" data-date="2026-10-22"><details class="mx-card" id="mx-1022-08">
+        <summary><span class="log"><span class="mx-ico" title="記事さがし"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/><circle cx="14" cy="14" r="3" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1022-08 · 2026-10-22</span>
+        <h3>すべての通信：全航路を1ページで</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>文章は LinkedIn、Vocus、Substack に散らばっていて、1篇を探すのにいくつもの場所をめくることになります。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>公開したものをすべて1ページに、月ごとに並べました。生活随筆だけ、ニュースレターだけ、小劇場だけにもできます。このサイトで読めるものは、そのまま開きます。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>下書きと個人のメモは載せません。Word の目録に日付があるものだけを、公開済みとして数えます。</dd></div>
+        </dl>
+        <a class="mx-go btn btn-s" href="../lsa/archive/ja.html?from=mx-1022-08">すべての通信を見る →</a>
+        </div>
+      </details></li>
+      <li data-t="search" data-date="2026-11-07"><details class="mx-card" id="mx-1107-08">
+        <summary><span class="log"><span class="mx-ico" title="記事さがし"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/><circle cx="14" cy="14" r="3" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1107-08 · 2026-11-07</span>
+        <h3>3篇を探す：ひとこと話すと、三篇をおすすめ</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>どれが自分に関わる話なのかわからず、題名から想像するしかありません。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>最近行き詰まっていることをひと言書くと、文字の近さをもとに3篇をすすめます。近いものがないときは、それぞれの文章の「場面」を並べるので、自分で選べます。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>書いた言葉は送信も記録もしません。比べるのは、読者自身のブラウザーの中だけです。</dd></div>
+        </dl>
+        <a class="mx-go btn btn-s" href="../lsa/archive/ja.html?from=mx-1107-08#finder-h">3篇を探してみる →</a>
+        </div>
+      </details></li>
+      <li data-t="search" data-date="2026-11-13"><details class="mx-card" id="mx-1113-17">
+        <summary><span class="log"><span class="mx-ico" title="記事さがし"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/><circle cx="14" cy="14" r="3" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1113-17 · 2026-11-13</span>
+        <h3>星海図：再生と巡航</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>リストには題名しか出ません。71件の通信がどうつながっているのかは見えません。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>そこで七つの星系として描き、似たテーマを近くに集めました。再生ボタンは2つ。1つは公開日の順に星が一つずつ灯り、もう1つは星羽号が主航路を一駅ずつ飛びます。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>動きを減らす設定の人には、アニメーションなしで結果だけを見せます。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「けっこう好き。本番のページに入れよう」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/archive/ja.html?from=mx-1113-17#starmap">「すべての通信」で星海図に切り替える →</a>
+        </div>
+      </details></li>
+      <li data-t="nav" data-date="2026-11-14"><details class="mx-card" id="mx-1114-07">
+        <summary><span class="log"><span class="mx-ico" title="案内と入口"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12"/><path d="M20.5 11.5l-3 6-6 3 3-6z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1114-07 · 2026-11-14</span>
+        <h3>仕事のほかに：まず結論、それから記事</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>経歴を見に来た人には、書きもののページが自分とどう関わるのかわかりません。わざわざ見に行くこともないでしょう。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>仕事のページのいちばん下に、選んだ3篇を置きました。日付の横にテーマ、その下に読む価値を伝えるひと言。まず結論を渡し、開くかどうかは読者が決めます。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>ページの上に大きなバナーは置かず、新しい記事も並べません。仕事のページの主役は、レポートの成果です。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「結論が先、理由があと。仕事をする人に合っている」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../work/ja.html?from=mx-1114-07#h-read">仕事のページの3篇を見る →</a>
+        </div>
+      </details></li>
+      <li data-t="nav" data-date="2026-11-15"><details class="mx-card" id="mx-1115-01">
+        <summary><span class="log"><span class="mx-ico" title="案内と入口"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12"/><path d="M20.5 11.5l-3 6-6 3 3-6z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1115-01 · 2026-11-15</span>
+        <h3>「見に行く」：すぐ着いて、見終えたら戻れる</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>このページから見に行くと、着くのはたいてい相手のページの先頭で、機能がどこにあるかは自分で探すことに。見終えたら、「戻る」ボタンを押すしかありませんでした。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>今は機能のある場所にぴたりと着き、青緑の枠がひと回り光ります。入力がいるときは入力欄、ボタンの順に光り、スクロールがいるときは子琦（ジニー）が知らせます。左下にはオレンジ枠の「← 整備日誌へ戻る」。押せば、さっきのカードに戻ります。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>「下のほうをご覧ください」とは書きません。明暗の切り替えを見せるときも、読者が選んだ設定は変えません。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「読者には、どこを押せばいいかわかるはず」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/archive/ja.html?from=mx-1115-01#starmap">試してみる：星海図へ →</a>
+        </div>
+      </details></li>
+      <li data-t="talk" data-date="2026-11-16"><details class="mx-card" id="mx-1116-04">
+        <summary><span class="log"><span class="mx-ico" title="読者とのやりとり"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 7h22v14H14l-6 5v-5H5z"/><circle cx="11" cy="14" r="1.3" fill="currentColor"/><circle cx="16" cy="14" r="1.3" fill="currentColor"/><circle cx="21" cy="14" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1116-04 · 2026-11-16</span>
+        <h3>メッセージを送る：どの記事から来たかを添えて</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>1篇読み終えて何か伝えたいとき、「メッセージを送る」を押したあとで、どの記事を読んだのかを自分で書かなければなりませんでした。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>記事のいちばん下から進むと、メッセージのページに「この文章への返信：（題名）」と表示され、送るときにいっしょに届きます。指定したくなければ「✕ 指定しない」を押すだけです。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>URL の文字をそのまま画面に出すことはしません。受けつけるのはこのサイトの記事コードだけで、でたらめな文字は表示されません。</dd></div>
+        </dl>
+        <a class="mx-go btn btn-s" href="../lsa/gossip-flowchart/ja.html?from=mx-1116-04#transmit-cta">記事のいちばん最後へ →</a>
+        </div>
+      </details></li>
+      <li data-t="nav" data-date="2026-11-16"><details class="mx-card" id="mx-1116-05">
+        <summary><span class="log"><span class="mx-ico" title="案内と入口"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12"/><path d="M20.5 11.5l-3 6-6 3 3-6z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1116-05 · 2026-11-16</span>
+        <h3>トップページ：2枚の搭乗券から、ゲートを選ぶ</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>初めて来た人は、説明を2段落読んでようやく、仕事と書きものが別の道だとわかりました。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>2つの入口を、2枚の搭乗券に分けました。FROM LSA-711 → TO WORK／LSA、搭乗ゲートの番号、そこを飛んでいく星羽号。下には本物の数（事例、記事、おまけ）を、プログラムがその場で数えて載せます。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>数字は手で打ちません。「ここから入る」とも書きません。券面そのものが行き先を伝えています。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「船はもう少し遠くまで飛ばしたい」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../ja.html?from=mx-1116-05#gates">トップページの2枚の搭乗券を見る →</a>
+        </div>
+      </details></li>
+      <li data-t="nav" data-date="2026-11-17"><details class="mx-card" id="mx-1117-09">
+        <summary><span class="log"><span class="mx-ico" title="案内と入口"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12"/><path d="M20.5 11.5l-3 6-6 3 3-6z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1117-09 · 2026-11-17</span>
+        <h3>船内マップ：迷ったら、船全体をひと目で</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>サイトが大きくなるほど、初めての人には、どんな場所があるのかも、今どこにいるのかもわからなくなります。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>サイト全体を星羽号の船内マップとして描きました。ターミナルは滑走路、船首から船尾までのどの部屋も、そのまま押せます。数はプログラムが数え、どのページから来たかに合わせて「現在地」がつきます。中国語でも外国語でも見られます。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>上のナビゲーションには詰め込みません。ナビゲーション自体がすでに地図で、スマートフォンではもういっぱいです。入口は各ページのいちばん下と、ページが見つからない画面（404）に。迷った人は、そこを探すからです。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「星羽号の輪郭、あれは絶対きれいになるよね？」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../deck-plan/ja.html?from=mx-1117-09">船内マップを開く →</a>
+        </div>
+      </details></li>
+      <li data-t="nav" data-date="2026-11-17"><details class="mx-card" id="mx-1117-10">
+        <summary><span class="log"><span class="mx-ico" title="案内と入口"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12"/><path d="M20.5 11.5l-3 6-6 3 3-6z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1117-10 · 2026-11-17</span>
+        <h3>創作のページ：2つの扉、絵を見れば行き先がわかる</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>ページを開くと、「文章を読む」と「物語と映像を見る」は小さな文字が2行あるだけ。いちばん大事な2つの入口が、いちばん目立っていませんでした。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>左右2枚の画像カードにしました。文章を読むほうは、私服の二人と街の夜景。物語と映像のほうは、制服姿の機長とチーフパーサーがいる星羽号のラウンジ。片方は日常、片方は物語の世界で、カードのどこを押しても進めます。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>同じページに同じ絵は2枚置きません。カードに書くのは、その先に本当にあるものだけ。中で見つからない数字は書きません。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「見た目をもっと引きつけるものにしたい」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/ja.html?from=mx-1117-10#lsa-doors">創作のページの画像カードを見る →</a>
+        </div>
+      </details></li>
+      <li data-t="search" data-date="2026-11-19"><details class="mx-card" id="mx-1119-07">
+        <summary><span class="log"><span class="mx-ico" title="記事さがし"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/><circle cx="14" cy="14" r="3" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1119-07 · 2026-11-19</span>
+        <h3>すべての通信：3枚のカードに、それぞれ担当者</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>ページの上には説明、案内、記事さがし、タブ、絞り込み、件数が何層にも重なっていました。どの層も同じ大きさで主張するので、どこから見ればいいのかわかりません。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>3枚のカードにまとめました。1枚目は主役で、背景に色つき。チーフパーサーの子琦（ジニー）が、最近行き詰まっていることをたずねます。2枚目は機長の雙宇（ジュリアン）の搭乗券で、初めての人を案内します。3枚目がリストと絞り込み。パソコンでは前の2枚が横に並び、スマートフォンでは縦に並びます。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>人物を縁の飾りとしては使いません。リストにもともと書いてある説明と、重複していた件数は外しました。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「これでずっとよくなった」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/archive/ja.html?from=mx-1119-07">「すべての通信」の3枚のカードを見る →</a>
+        </div>
+      </details></li>
+      <li data-t="search" data-date="2026-11-27"><details class="mx-card" id="mx-1127-03">
+        <summary><span class="log"><span class="mx-ico" title="記事さがし"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/><circle cx="14" cy="14" r="3" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1127-03 · 2026-11-27</span>
+        <h3>通信カレンダー：日付を押すと、その日が見える</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>どの月にたくさん書いたか、ある日に何を公開したか。知りたければ、リストをずっと下までスクロールするしかありませんでした。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>「すべての通信」に「カレンダー」が増えました。1年は12マスで、月ごとの件数が見えます。月を押すと日付が開き、日を押すとその日の通信が並びます。いちばん新しい日は、青い輪が3回光ります。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>データを別に作ることはしません。カレンダーはリストの並べ方を変えただけで、予約中の記事はこれまでどおり時間まで出ません。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「月ごとに何篇あるか、カレンダーみたいに見せたい」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/archive/ja.html?from=mx-1127-03#calendar">通信カレンダーを開く →</a>
+        </div>
+      </details></li>
+      <li data-t="nav" data-date="2026-11-27"><details class="mx-card" id="mx-1127-07">
+        <summary><span class="log"><span class="mx-ico" title="案内と入口"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12"/><path d="M20.5 11.5l-3 6-6 3 3-6z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1127-07 · 2026-11-27</span>
+        <h3>計器室：小さな道具に、専用の部屋を</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>僕が作った小さな道具（たとえば株式市場の晴雨計）は別のサイトにあり、ここからの入口がありませんでした。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>操縦室のうしろに「計器室」を1つ増やしました。道具はそれぞれ計器盤の計器で、線画のアイコンつき。押すと、その道具のサイトが新しいタブで開きます。船内マップの数も、いっしょに変わります。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>道具のプログラムをこのサイトに移すことはしません。それぞれ別に更新でき、たがいに影響しません。投資の助言もしません。計器は、公開されている情報を整理するだけです。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「market_weather は、ある種の計器システムだよね」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../avionics/ja.html?from=mx-1127-07">計器室へ入ってみる →</a>
+        </div>
+      </details></li>
+      <li data-t="search" data-date="2026-11-29"><details class="mx-card" id="mx-1129-08">
+        <summary><span class="log"><span class="mx-ico" title="記事さがし"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/><circle cx="14" cy="14" r="3" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1129-08 · 2026-11-29</span>
+        <h3>キャビンの絞り込み：3つの見方すべてで使える</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>キャビンの絞り込みはリスト専用で、カレンダーや星海図に切り替えると消えていました。「ニュースレターだけのカレンダー」は見られません。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>絞り込みをいちばん上に移し、リスト、カレンダー、星海図で共用にしました。カレンダーは選んだキャビンだけを数え、星海図ではほかの星が薄くなります。見方を変えるたびに、子琦（ジニー）がどこを押せばいいかをひと言で伝えます。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>選ばなかった星は薄くなるだけで、消えません。星座の形はそのままです。何を選んだかは URL が覚えていて、シェアした先でも同じ画面が開きます。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「キャビンの絞り込みは、リストだけのおまけじゃなくていい」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/archive/ja.html?from=mx-1129-08#calendar-B">ニュースレターだけのカレンダーを見る →</a>
+        </div>
+      </details></li>
+      <li data-t="search" data-date="2026-11-30"><details class="mx-card" id="mx-1130-01">
+        <summary><span class="log"><span class="mx-ico" title="記事さがし"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/><circle cx="14" cy="14" r="3" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1130-01 · 2026-11-30</span>
+        <h3>おすすめ航路：選ぶのが面倒なら、航路どおりに飛ぶ</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>初めて来た人は、何十件もの通信を前に、どこから始めればいいのかわかりません。「3篇を探す」も、先に書くことを考えなければなりません。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>子琦（ジニー）が5つの航路をすすめます。カーソルを重ねると、何の話で、どんな人に合うのかがわかり、押すと読む順に並びます。もう1つは 🪂 エアドロップ。押すたびに、どこかの1篇に着地します。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>航路は今ある記事を別の順番でつないだだけで、新しく書き足してはいません。エアドロップが着地するのは、このサイトの記事だけ。外のサイトへは送りません。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「ガチャガチャみたいだし、子どもの頃のキンダーサプライズみたい。どれを開けても驚きがある」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/archive/ja.html?from=mx-1130-01#route-start">おすすめの航路を見る →</a>
+        </div>
+      </details></li>
+      <li data-t="search" data-date="2026-12-07"><details class="mx-card" id="mx-1207-03">
+        <summary><span class="log"><span class="mx-ico" title="記事さがし"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/><circle cx="14" cy="14" r="3" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1207-03 · 2026-12-07</span>
+        <h3>整備日誌：テーマで見る。リストもカレンダーもいっしょに</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>改装カードは40枚を超え、これからも増えます。ある種類だけを探したり、どの日に何を直したかを振り返ったりするには、端から端までスクロールするしかありませんでした。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>ページの上に絞り込みのカードを足し、読みやすさ、図版と映像・音声、記事さがし、案内と入口、ミニゲームと 3D、読者とのやりとりの6つに分けました。1つ選ぶと、リストにはその種類だけが残ります。カレンダーでは月ごとの回数と改装した日がわかり、日を押すとその日のカードが並びます。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>「すべての通信」の絞り込みと同じ使い方にして、別の方式を新しく作ることはしません。どの種類を、どの見方で見ているかは URL が覚えています。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「これでずっと探しやすくなった」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="ja.html?from=mx-1207-03#calendar">カレンダーに切り替えてみる →</a>
+        </div>
+      </details></li>
+      <li data-t="search" data-date="2026-12-08"><details class="mx-card" id="mx-1208-04">
+        <summary><span class="log"><span class="mx-ico" title="記事さがし"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/><circle cx="14" cy="14" r="3" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1208-04 · 2026-12-08</span>
+        <h3>整備日誌：どこをよく直しているか、割合でひと目</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>カードを1枚ずつ見ても、この船がいちばんよく直しているのはどこか、どの月に何をしていたかは見えません。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>絞り込みのカードに「割合」が増えました。ドーナツ型のグラフと凡例で、6つの種類がそれぞれ何回、全体の何割かを示し、いつまでの数字かも書いてあります。1か所を押すと、その種類だけになります。カレンダーの月ごとの細い帯も、同じ色で塗り分けました。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>オレンジはテーマの色に使いません。オレンジは「押せます」のための色です。色だけに頼って見分けることもしません。凡例には、必ず名前と数字を書きます。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「円グラフか、触ると変わるちょうどいいグラフを作ってみよう」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="ja.html?from=mx-1208-04#stats">割合に切り替えてみる →</a>
+        </div>
+      </details></li>
+      <li data-t="nav" data-date="2026-12-08"><details class="mx-card" id="mx-1208-05">
+        <summary><span class="log"><span class="mx-ico" title="案内と入口"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12"/><path d="M20.5 11.5l-3 6-6 3 3-6z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1208-05 · 2026-12-08</span>
+        <h3>仕事のページ：すばやく知ってもらう</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>初めて仕事のページに来た人は、経歴と事例を読み終えて、ようやくこの人が何を得意としているのかが見えてきました。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>ページの上のすぐ下に、3つの文とひと言の紹介からなる「30秒ブリーフィング」を置きました。「能力の航路図」に切り替えると、4枚のカードが「したこと、解決した困りごと、使った力、言葉と数字で見た成果」の順に並びます。どのカードも、事例か経歴につながっています。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>書くのはすでに公開している経歴と数字だけで、新しい言い方は足しません。仕事のページは同僚も見られるので、職探しのような言葉は書きません。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「カードや切り替えで見せたほうがいいなら、やろう」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../work/ja.html?from=mx-1208-05#h-value">30秒ブリーフィングを見る →</a>
+        </div>
+      </details></li>
+      <li data-t="nav" data-date="2026-12-11"><details class="mx-card" id="mx-1211-05">
+        <summary><span class="log"><span class="mx-ico" title="案内と入口"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12"/><path d="M20.5 11.5l-3 6-6 3 3-6z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1211-05 · 2026-12-11</span>
+        <h3>船内マップ：どの部屋にも写真を</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>船内マップにあったのは、部屋の名前と1行の説明だけ。十いくつもの部屋がどれも同じように見えて、どこから入ればいいのか迷います。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>それぞれの部屋に、機長とチーフパーサーがそこにいる写真をつけました。写真をフォルダーに入れれば、サイトを作るときに自動で入ります。切り抜きは人物を中心に、スマートフォンとパソコンで別々に配置します。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>写真はマスの片側で薄く消えていきます。主役は部屋の名前と説明のまま。十数枚の写真でページを埋めつくすことはしません。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「できるだけ人物を中心に」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../deck-plan/ja.html?from=mx-1211-05">船内マップを見る →</a>
+        </div>
+      </details></li>
+      <li data-t="talk" data-date="2026-12-13"><details class="mx-card" id="mx-1213-09">
+        <summary><span class="log"><span class="mx-ico" title="読者とのやりとり"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 7h22v14H14l-6 5v-5H5z"/><circle cx="11" cy="14" r="1.3" fill="currentColor"/><circle cx="16" cy="14" r="1.3" fill="currentColor"/><circle cx="21" cy="14" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1213-09 · 2026-12-13</span>
+        <h3>記事の終わりに：この記事をシェア</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>読み終えて友だちに送りたいとき、URL を自分でコピーするしかありませんでした。スマートフォンでは、まずブラウザーのメニューを探すところからです。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>「共感した」の下に「この記事をシェア」を置きました。スマートフォンでは iPhone、Android それぞれの共有画面が開き、LINE もメッセージもそこにあります。パソコンではリンクをそのままコピー。送られるのは、余計なもののない正式な URL です。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>SNS のボタンをずらりと並べることはしません。SNS のプログラムも読み込みません。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「Android と Apple、それぞれに自分の操作があるはず」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/admire-not-worship/ja.html?from=mx-1213-09">記事の終わりでシェアしてみる →</a>
+        </div>
+      </details></li>
+      <li data-t="nav" data-date="2026-12-19"><details class="mx-card" id="mx-1219-03">
+        <summary><span class="log"><span class="mx-ico" title="案内と入口"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12"/><path d="M20.5 11.5l-3 6-6 3 3-6z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1219-03 · 2026-12-19</span>
+        <h3>創作：読む、見る、遊ぶ、3つの道</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>この場所にあるのは、もう文章だけではありません。物語も映像もミニゲームもあります。「執筆」という名前では、文章のことしか伝わりませんでした。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>2つ目の場所の名前を「創作（LSA-711）」に変えました。入口は3枚のカードです。文章を読む、物語と映像を見る、ミニゲームと計器室の道具で遊ぶ。1つ選べば、すぐ出発できます。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>URL の /lsa/ は変えないので、前のリンクもそのまま使えます。以前の改装の記録には、当時の名前を残しました。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「『創作 LSA-711』でいこう」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/ja.html?from=mx-1219-03#lsa-doors">道を1つ選ぶ →</a>
+        </div>
+      </details></li>
+      <li data-t="search" data-date="2026-12-22"><details class="mx-card" id="mx-1222-01">
+        <summary><span class="log"><span class="mx-ico" title="記事さがし"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/><circle cx="14" cy="14" r="3" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1222-01 · 2026-12-22</span>
+        <h3>トップページ：最近行き詰まっていることを、ひと言</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>「3篇を探す」は「すべての通信」の中にあり、初めての人がトップページで目にすることはありませんでした。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>トップページの「初めての方へ」の下にボタンを1つ置きました。押すと入力欄に直行し、ひと言書けば3篇が出ます。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>トップページに同じ入力欄をもう1つ置くことはしません。入口は1つで十分です。</dd></div>
+        </dl>
+        <a class="mx-go btn btn-s" href="../ja.html?from=mx-1222-01#h-first">トップページから3篇を探す →</a>
+        </div>
+      </details></li>
+      <li data-t="search" data-date="2026-12-25"><details class="mx-card" id="mx-1225-01">
+        <summary><span class="log"><span class="mx-ico" title="記事さがし"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/><circle cx="14" cy="14" r="3" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1225-01 · 2026-12-25</span>
+        <h3>創作：5枚の航路の搭乗券</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>創作のページでは最新の通信は見えるのに、どこから読み始めればいいのかがわかりませんでした。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>おすすめの航路5本を、5枚の搭乗券にしました。どんなあなたに合うか、どこに寄るかが書いてあります。1枚選べば、その航路がすぐに開きます。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>同じページで重なっていた入口を2つ外しました。1つ足したら、1つ減らします。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「航路の搭乗券と引き算、いっしょにやろう」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/ja.html?from=mx-1225-01#h-routes">搭乗券を1枚選ぶ →</a>
+        </div>
+      </details></li>
+      <li data-t="nav" data-date="2026-12-25"><details class="mx-card" id="mx-1225-13">
+        <summary><span class="log"><span class="mx-ico" title="案内と入口"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12"/><path d="M20.5 11.5l-3 6-6 3 3-6z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1225-13 · 2026-12-25</span>
+        <h3>星海図：読んだ星が光る</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>80件を超える通信。何日かして戻ってくると、どれを読んだのか、どこで止まったのかを思い出せません。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>1篇読み終えると、星海図に星が1つ灯ります。文章の最後で、子琦（ジニー）が見に行く道を案内します。次にトップページへ戻ったときは、前に止まったところから続けて読めます。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>記録は読者のブラウザーの中だけに残り、ログインはいりません。初めての人が見るトップページは、これまでと同じです。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「星海図は、読者の目の前に自然に出てくるべき」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/archive/ja.html#starmap">星海図を開く →</a>
+        </div>
+      </details></li>
+      <li data-t="nav" data-date="2026-12-26"><details class="mx-card" id="mx-1226-13">
+        <summary><span class="log"><span class="mx-ico" title="案内と入口"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12"/><path d="M20.5 11.5l-3 6-6 3 3-6z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1226-13 · 2026-12-26</span>
+        <h3>オレンジのプラス：ここは開けます</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>よくある質問も、仕事の事例も、改装カードも開けるのに、印はばらばら。小さくて見えないものもありました。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>すべて、オレンジの丸に「＋」の印にそろえました。開くと「－」に変わります。どのページで見ても、同じ意味です。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>「説明を見る」のような案内の文字は外しました。印だけで伝わります。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「このほうが目立つし、きれいだと思う」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../qa/ja.html?from=mx-1226-13">よくある質問を1つ開いてみる →</a>
+        </div>
+      </details></li>
+    </ul>
+  </section>
+  <section aria-labelledby="fun">
+    <h2 id="fun"><span class="log">初心 03</span> 楽しさはある。でも詰め込まない、押しつけない</h2>
+    <p class="sub">楽しさはおまけ。じゃまにはしない：ゲームも 3D も音楽も、読者が自分で押すまで待っています。</p>
+    <ul class="mx-list">
+      <li data-t="search" data-date="2026-11-12"><details class="mx-card" id="mx-1112-09">
+        <summary><span class="log"><span class="mx-ico" title="記事さがし"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/><circle cx="14" cy="14" r="3" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1112-09 · 2026-11-12</span>
+        <h3>最新の通信：直近5日分だけ</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>執筆のページを開くと、75件の通信がすべて目の前に広がっていました。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>載せるのは直近5日分の日付だけで、同じ日のものはまとめて出します。全部見たいときは、すぐ下の入口から1回で行けます。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>最初に見える場所に、何もかも詰め込みません。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「見せすぎ。最近の5日分くらいでいい」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/ja.html?from=mx-1112-09#h-latest">創作のページで最新の通信を見る →</a>
+        </div>
+      </details></li>
+      <li data-t="media" data-date="2026-10-23"><details class="mx-card" id="mx-1023-02">
+        <summary><span class="log"><span class="mx-ico" title="図版と映像・音声"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="8" width="18" height="14" rx="2"/><path d="M8 4h18a2 2 0 0 1 2 2v12"/><path d="M11 12l6 3-6 3z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1023-02 · 2026-10-23</span>
+        <h3>音楽と動画は、押してから始まる</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>ページを開いたら急に音楽が鳴る。スマートフォンが裏でこっそり動画をダウンロードしている。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>設定資料集のページでは、右下に小さなカードが出て、［▶ 再生］か［■ やめておく］を自分で選びます。動画は再生を押してからダウンロードします。選んだ内容は、読者のブラウザーだけが覚えています。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>自動再生はしません。カードに音楽があると書いてあれば、本当に音楽があります。</dd></div>
+        </dl>
+        <a class="mx-go btn btn-s" href="../lsa/cybertron/ja.html?from=mx-1023-02#h-videos">設定資料集で聴いてみる →</a>
+        </div>
+      </details></li>
+      <li data-t="game" data-date="2026-11-07"><details class="mx-card" id="mx-1107-09">
+        <summary><span class="log"><span class="mx-ico" title="ミニゲームと 3D"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 11h14a5 5 0 0 1 5 5v2a4 4 0 0 1-7.2 2.4L19 18h-6l-1.8 2.4A4 4 0 0 1 4 18v-2a5 5 0 0 1 5-5z"/><path d="M10 14v4M8 16h4"/><circle cx="22" cy="16" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1107-09 · 2026-11-07</span>
+        <h3>ミニゲーム：38光年の航海</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>どの文章も長いので、まず気軽に、ここに何があるのかを見たい人もいます。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>そこで60秒のミニゲームにしました。星羽号を操縦して LSA-711 へ。途中で受信する信号は、すべて本物の記事です。着いたら、今回受け取ったものが一覧で出ます。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>ノイズにぶつかっても減速するだけで、失敗はありません。効果音はなし。動きを減らす設定の人には、はじめから一覧を出します。</dd></div>
+        </dl>
+        <a class="mx-go btn btn-s" href="../lsa/lab/voyage/ja.html?from=mx-1107-09#voyage">出航する →</a>
+        </div>
+      </details></li>
+      <li data-t="game" data-date="2026-10-30"><details class="mx-card" id="mx-1030-01">
+        <summary><span class="log"><span class="mx-ico" title="ミニゲームと 3D"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 11h14a5 5 0 0 1 5 5v2a4 4 0 0 1-7.2 2.4L19 18h-6l-1.8 2.4A4 4 0 0 1 4 18v-2a5 5 0 0 1 5-5z"/><path d="M10 14v4M8 16h4"/><circle cx="22" cy="16" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1030-01 · 2026-10-30</span>
+        <h3>3Dツアー：見て回りたい人だけが中へ</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>設定資料集には平面の画像しかなく、船の中がどうなっているのかは見えませんでした。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>設定資料集の中に置いて新しいタブで開くので、見て回りたい人だけが入ります。スマートフォンでも動きますが、パソコンのほうがなめらかだと伝えています。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>外部のサイトにはつながず、読者のデータも保存しません。公開する前に、プログラムをひととおり読んで確かめました。</dd></div>
+        </dl>
+        <a class="mx-go btn btn-s" href="../lsa/cybertron/ja.html?from=mx-1030-01#h-tours">設定資料集で3Dツアーを探す →</a>
+        </div>
+      </details></li>
+      <li data-t="nav" data-date="2026-11-14"><details class="mx-card" id="mx-1114-09">
+        <summary><span class="log"><span class="mx-ico" title="案内と入口"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12"/><path d="M20.5 11.5l-3 6-6 3 3-6z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1114-09 · 2026-11-14</span>
+        <h3>入口のカードに、乗務員が二人</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>仕事と書きものをつなぐ入口のカードは文字だけで、つい見すごしてしまうものでした。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>子琦（ジニー）と雙宇（ジュリアン）をのせました。パソコンでは右側にいて、左へ向かって薄く消えます。スマートフォンではカードの上にいて、下へ溶けこみます。文字は絵に重ねません。開いた先でも同じ絵が待っています。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>絵を文字のうしろに敷くことはしません。顔が文字に隠れ、文字も読みにくくなるからです。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「きれい」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../work/ja.html?from=mx-1114-09#logbook-entry">仕事のページの入口カードを見る →</a>
+        </div>
+      </details></li>
+      <li data-t="game" data-date="2026-11-18"><details class="mx-card" id="mx-1118-02">
+        <summary><span class="log"><span class="mx-ico" title="ミニゲームと 3D"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 11h14a5 5 0 0 1 5 5v2a4 4 0 0 1-7.2 2.4L19 18h-6l-1.8 2.4A4 4 0 0 1 4 18v-2a5 5 0 0 1 5-5z"/><path d="M10 14v4M8 16h4"/><circle cx="22" cy="16" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1118-02 · 2026-11-18</span>
+        <h3>38光年の航海：出発の前に、私は誰？</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>出発前の画面には、説明と「出発」のボタンが1つあるだけ。右半分は空いたままで、飛び終えたら何が手に入るのかもわかりませんでした。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>右側に、色だけになった4枚のカードと大きなはてなマークを置きました。4枚が違うことはわかっても、何なのかはわかりません。どれを押しても出発で、答えは到着したときに明かされます。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>クラスが上がる条件は書きません。「搭乗券」という言葉も出しません。画像ファイルそのものが幅 16px しかないので、別に開いても中身はのぞけません。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「人の輪郭もわからないくらいぼかして。そのほうが驚きがある」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/lab/voyage/ja.html?from=mx-1118-02#voyage">当てにいく →</a>
+        </div>
+      </details></li>
+      <li data-t="game" data-date="2026-11-17"><details class="mx-card" id="mx-1117-01">
+        <summary><span class="log"><span class="mx-ico" title="ミニゲームと 3D"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 11h14a5 5 0 0 1 5 5v2a4 4 0 0 1-7.2 2.4L19 18h-6l-1.8 2.4A4 4 0 0 1 4 18v-2a5 5 0 0 1 5-5z"/><path d="M10 14v4M8 16h4"/><circle cx="22" cy="16" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1117-01 · 2026-11-17</span>
+        <h3>38光年の航海：飛び終えたら、搭乗券が1枚</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>ミニゲームは、終わったらそれきり。持ち帰れるものがありませんでした。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>着いたら、子琦（ジニー）がクラスを発表します。受け取った信号が多いほど、上のクラスです。搭乗券には今回の行き先、座席、受信した信号の数が入ります。名前も書けて、縦長か横長の PNG でダウンロードできます。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>ゲームのページに、クラスが上がる条件は書きません。名前は送信されず、読者のブラウザーにだけ残ります。券の色はクラスだけで決まり、サイトの明暗には左右されません。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「白羽キャビンの白、すごくきれいだし直感的」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/lab/voyage/ja.html?from=mx-1117-01#voyage">出航して、搭乗券を1枚もらう →</a>
+        </div>
+      </details></li>
+      <li data-t="game" data-date="2026-12-03"><details class="mx-card" id="mx-1203-01">
+        <summary><span class="log"><span class="mx-ico" title="ミニゲームと 3D"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 11h14a5 5 0 0 1 5 5v2a4 4 0 0 1-7.2 2.4L19 18h-6l-1.8 2.4A4 4 0 0 1 4 18v-2a5 5 0 0 1 5-5z"/><path d="M10 14v4M8 16h4"/><circle cx="22" cy="16" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1203-01 · 2026-12-03</span>
+        <h3>LINE で開くと、自動でブラウザーへ</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>LINE のリンクからミニゲームに入ると、LINE の中のブラウザーで開きます。飛び終えても、搭乗券がダウンロードできませんでした。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>LINE だとわかると、スマートフォンの本来のブラウザー（Safari、Chrome）で開き直します。着いたあと、URL に足した余分な部分は自分で消します。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>「右上を押してブラウザーで開いてください」とは案内しません。自動で替えられるなら、読者に一手間かけさせない。シェアする URL も、すっきりしたままです。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「自動で Chrome で開くようになった」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/lab/voyage/ja.html?from=mx-1203-01#voyage">LINE で自分に送って試す →</a>
+        </div>
+      </details></li>
+      <li data-t="game" data-date="2026-12-03"><details class="mx-card" id="mx-1203-02">
+        <summary><span class="log"><span class="mx-ico" title="ミニゲームと 3D"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 11h14a5 5 0 0 1 5 5v2a4 4 0 0 1-7.2 2.4L19 18h-6l-1.8 2.4A4 4 0 0 1 4 18v-2a5 5 0 0 1 5-5z"/><path d="M10 14v4M8 16h4"/><circle cx="22" cy="16" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1203-02 · 2026-12-03</span>
+        <h3>自分の写真を搭乗券に</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>搭乗券の写真を、まるごと自分のものに替えたいという読者がいました。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>写真は券面の枠いっぱいに入り、ドラッグと拡大で切り抜きます。縦長と横長は同じ中心を共有するので、切り終えたらすぐに仕上がりが見えます。やめたくなったら、ボタン1つで元の券面に戻ります。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>写真はアップロードしません。読者の端末の中にだけ残ります。小さな丸いアイコンに縮めることもしません。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「完璧に見えるよ～機能も問題なし」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/lab/voyage/ja.html?from=mx-1203-02#voyage">1回飛んで、自分の写真に替える →</a>
+        </div>
+      </details></li>
+      <li data-t="game" data-date="2026-12-03"><details class="mx-card" id="mx-1203-03">
+        <summary><span class="log"><span class="mx-ico" title="ミニゲームと 3D"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 11h14a5 5 0 0 1 5 5v2a4 4 0 0 1-7.2 2.4L19 18h-6l-1.8 2.4A4 4 0 0 1 4 18v-2a5 5 0 0 1 5-5z"/><path d="M10 14v4M8 16h4"/><circle cx="22" cy="16" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1203-03 · 2026-12-03</span>
+        <h3>戦艦モード：内なる消耗星雲に立ち向かう</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>一度飛び終えると、もっと手ごたえのある遊び方がほしくなります。できれば大ボスも。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>最初の飛行を終えると解放されます。星羽号は戦艦に変わり、比較、不安、人に合わせすぎることといった内なる消耗の破片をレーザーで撃ち落とし、最後にボスの「内なる消耗星雲」と向き合います。破片に当たっても体力は減らず、エネルギーを吸われるだけ。レーザーもエネルギーを使うので、手当たりしだいに撃つと先に尽きます。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>負ける場面は作りません。30秒で散らせなければ、機長が回り道を決めます。失敗には数えません。敵役も自分で作ったもので、よそから借りてはいません。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「敵役は内なる消耗星雲でいこう」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/lab/voyage/ja.html?from=mx-1203-03#voyage">まず1回飛んで、戦艦モードを解放する →</a>
+        </div>
+      </details></li>
+      <li data-t="game" data-date="2026-12-03"><details class="mx-card" id="mx-1203-04">
+        <summary><span class="log"><span class="mx-ico" title="ミニゲームと 3D"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 11h14a5 5 0 0 1 5 5v2a4 4 0 0 1-7.2 2.4L19 18h-6l-1.8 2.4A4 4 0 0 1 4 18v-2a5 5 0 0 1 5-5z"/><path d="M10 14v4M8 16h4"/><circle cx="22" cy="16" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1203-04 · 2026-12-03</span>
+        <h3>レールガンと撃墜スコアカード</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>レーザーを撃ちっぱなしにしても、エネルギーを節約しても、結果はあまり変わらない。撃つのをがまんする意味がありませんでした。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>エネルギーが満タンになると、一直線をまとめて消し去るレールガンを1発撃てます。破片は6種類増え、名前はどれも文章に書いた無用な消耗から。偽りの弱さ、裏で動く処理、もう少し様子見……。着いたら、撃墜スコアカードを1枚渡します。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>スコアカードに順位はなく、人と比べることもしません。今回、無用な消耗を何回断ったか。それを自分に伝えるだけです。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「でかいレールガンを1発、ドーンと（笑）」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/lab/voyage/ja.html?from=mx-1203-04#voyage">エネルギーをためて、1発撃ってみる →</a>
+        </div>
+      </details></li>
+      <li data-t="game" data-date="2026-12-03"><details class="mx-card" id="mx-1203-12">
+        <summary><span class="log"><span class="mx-ico" title="ミニゲームと 3D"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 11h14a5 5 0 0 1 5 5v2a4 4 0 0 1-7.2 2.4L19 18h-6l-1.8 2.4A4 4 0 0 1 4 18v-2a5 5 0 0 1 5-5z"/><path d="M10 14v4M8 16h4"/><circle cx="22" cy="16" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1203-12 · 2026-12-03</span>
+        <h3>内なる消耗星雲：倒してこそ到着</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>ボスは30秒たつと自動で素通り。光線が破片に当たったように見えても消えず、撃ちごたえがありませんでした。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>内なる消耗星雲を散らさないと、航海は続きません。真ん中の目が弱点で、レールガンが当たるとダメージは2倍。レールガンは2発までためられます。光線は、見えている幅のとおりに当たります。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>勝てなくても行き詰まりません。30秒たっても散らせなければ、機長が一度だけ攻め方を教えます。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「ちょっとしぶといボス」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/lab/voyage/ja.html?from=mx-1203-12#voyage">まず1回飛んで、内なる消耗星雲に挑む →</a>
+        </div>
+      </details></li>
+      <li data-t="game" data-date="2026-12-04"><details class="mx-card" id="mx-1204-06">
+        <summary><span class="log"><span class="mx-ico" title="ミニゲームと 3D"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 11h14a5 5 0 0 1 5 5v2a4 4 0 0 1-7.2 2.4L19 18h-6l-1.8 2.4A4 4 0 0 1 4 18v-2a5 5 0 0 1 5-5z"/><path d="M10 14v4M8 16h4"/><circle cx="22" cy="16" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1204-06 · 2026-12-04</span>
+        <h3>レールガン：スマートフォンは上スワイプ、パソコンは右クリック</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>エネルギーがたまると、指を離したり発射を押したりしただけで、先にレールガンが出ていました。むだ撃ちばかりです。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>スマートフォンでは、指を離すとレーザーだけ、上へスワイプするとレールガン。パソコンでは左クリックがレーザー、右クリック（または R キー）がレールガンです。レーザーが使うのは余ったエネルギーだけで、金色の1発は残ります。まだ撃ったことがない人には、子琦（ジニー）が一度だけ押す場所を伝えます。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>大技をいつ撃つかは、プレーヤーにまかせます。見つからないときにだけ伝えて、はじめから説明を並べることはしません。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「最初は、超能力砲のスイッチがどこか探してた（笑）」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/lab/voyage/ja.html?from=mx-1204-06#voyage">エネルギーをためて、上スワイプか右クリック →</a>
+        </div>
+      </details></li>
+      <li data-t="talk" data-date="2026-11-18"><details class="mx-card" id="mx-1118-03">
+        <summary><span class="log"><span class="mx-ico" title="読者とのやりとり"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 7h22v14H14l-6 5v-5H5z"/><circle cx="11" cy="14" r="1.3" fill="currentColor"/><circle cx="16" cy="14" r="1.3" fill="currentColor"/><circle cx="21" cy="14" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1118-03 · 2026-11-18</span>
+        <h3>メッセージを送る：聞いている人がいる</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>メッセージのページにはフォームが1つあるだけ。何もない壁に話しかけているようでした。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>機長とチーフパーサーが、有線イヤホンを片方ずつつけているスチル写真を置きました。パソコンではフォームの右にあって、スクロールしてもずっとそばにいます。スマートフォンでは題名の下です。写真の言葉は「信号を送ったあと、誰かがちゃんと聞いています。」</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>写真は約 120KB まで軽くして、ページを遅くしません。二人が左右いっぱいに写っているので、パソコン版は 4:3 に。縦に切って誰かが欠けることのないようにしました。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「じっくり耳を傾けているみたい」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../contact/ja.html?from=mx-1118-03">メッセージのページへ →</a>
+        </div>
+      </details></li>
+      <li data-t="media" data-date="2026-11-22"><details class="mx-card" id="mx-1122-05">
+        <summary><span class="log"><span class="mx-ico" title="図版と映像・音声"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="8" width="18" height="14" rx="2"/><path d="M8 4h18a2 2 0 0 1 2 2v12"/><path d="M11 12l6 3-6 3z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1122-05 · 2026-11-22</span>
+        <h3>ポッドキャストの案内：2分、耳で聴く</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>ニュースレターは長いので、だいたいの話を聴いてから、全部読むかどうかを決めたいこともあります。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>子琦（ジニー）と雙宇（ジュリアン）が、約2分でその回を話します（登場人物と声は AI で生成）。動画は YouTube に置き、記事の最初には録音スタジオの表紙と、いつも見える ▶ だけ。押すと、新しいタブで再生します。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>動画をサイトの中に入れることも、プレーヤーを埋め込むことも、自動で再生することもしません。サイトは軽いまま。聴きたい人が自分で押します。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「動画はやっぱり YouTube に置くほうがいい」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/lsa-000/ja.html?from=mx-1122-05#podcast">LSA_000 のポッドキャスト案内を聴く →</a>
+        </div>
+      </details></li>
+      <li data-t="nav" data-date="2026-12-10"><details class="mx-card" id="mx-1210-01">
+        <summary><span class="log"><span class="mx-ico" title="案内と入口"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12"/><path d="M20.5 11.5l-3 6-6 3 3-6z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1210-01 · 2026-12-10</span>
+        <h3>私のパスポート：プロフィールページが星間パスポートに</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>「私について」のページは、仕事のページと同じ話をしていて、履歴書がもう1枚あるようでした。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>めくって読める、LSA-711 の星間パスポートにしました。身分事項のページ、仕事／執筆／AI との協業の3つのビザのスタンプ、最後は所持人の言葉です。パソコンでは見開き、スマートフォンでは1ページずつ。ボタンはすべて下にあり、全画面も、明暗の切り替えもできます。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>はじめに出るのは通常版で、金箔と透かしは記念版にとっておきます。子琦（ジニー）が声をかけるのは、最後のページまで読んだときだけ。開いたとたんに押しつけることはしません。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「星間ブルー、本当にきれい」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../about/ja.html?from=mx-1210-01">マイパスポートを開く →</a>
+        </div>
+      </details></li>
+      <li data-t="game" data-date="2026-12-11"><details class="mx-card" id="mx-1211-06">
+        <summary><span class="log"><span class="mx-ico" title="ミニゲームと 3D"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 11h14a5 5 0 0 1 5 5v2a4 4 0 0 1-7.2 2.4L19 18h-6l-1.8 2.4A4 4 0 0 1 4 18v-2a5 5 0 0 1 5-5z"/><path d="M10 14v4M8 16h4"/><circle cx="22" cy="16" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1211-06 · 2026-12-11</span>
+        <h3>計器室：軌道タイマー</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>何かに集中したいとき、スマートフォンのタイマーは味気なく、見たとたんに通知に引っぱられます。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>動くタイマーです。カウントダウンのあいだ、星羽号が地球か LSA-711 の軌道で、ドッキング先の The Loop を追いかけます。旅客機と防衛艦の2つのモードがあり、言語も切り替えられます。ボタン1つでダウンロードして、オフラインでも使えます。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>お知らせ音も音楽も、はじめはオフ。音が鳴るのは、読者が自分で押したときだけです。記録は自分のブラウザーに残り、アップロードされません。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「もっと僕の LSA の世界観に近いやり方で作ろう」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a hreflang="zh-Hant-TW" class="mx-go btn btn-s" href="../avionics/orbit-timer/index.html?from=mx-1211-06">軌道タイマーを開く →</a>
+        </div>
+      </details></li>
+      <li data-t="ux" data-date="2026-12-12"><details class="mx-card" id="mx-1212-04">
+        <summary><span class="log"><span class="mx-ico" title="読みやすさ"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8c4-2 8-2 12 1v17c-4-3-8-3-12-1z"/><path d="M28 8c-4-2-8-2-12 1v17c4-3 8-3 12-1z"/><path d="M19.5 13h5" stroke="var(--accent)" stroke-width="2.4"/></svg></span>MX-1212-04 · 2026-12-12</span>
+        <h3>タイマー：「羽」の姉妹が、操作のその場でひと言</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>タイマーには、軌道の早送り、カメラの切り替え、明暗と、いくつもの操作があります。説明を書いても、読む人はいません。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>ある操作に初めて触れると、いちばん似合う一人がひと言添えます。軌道の早送りは星羽さん、カメラの切り替えは金羽さん、明暗は白羽さん。ドッキングのときは、The Loop にいる橙羽が相対速度 0 を告げます。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>どの操作も、説明は一度だけ。誰かが話したあと数秒は口をはさみません。耳もとでずっと話しつづけることもありません。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「これが僕の考えた UI の教え方」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a hreflang="zh-Hant-TW" class="mx-go btn btn-s" href="../avionics/orbit-timer/index.html?from=mx-1212-04">軌道の早送りを動かしてみる →</a>
+        </div>
+      </details></li>
+      <li data-t="game" data-date="2026-12-12"><details class="mx-card" id="mx-1212-10">
+        <summary><span class="log"><span class="mx-ico" title="ミニゲームと 3D"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 11h14a5 5 0 0 1 5 5v2a4 4 0 0 1-7.2 2.4L19 18h-6l-1.8 2.4A4 4 0 0 1 4 18v-2a5 5 0 0 1 5-5z"/><path d="M10 14v4M8 16h4"/><circle cx="22" cy="16" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1212-10 · 2026-12-12</span>
+        <h3>ミニゲーム 06：五つの星門</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>五層の質問は文章の中に書いてあります。でも読んだあとに自分へ問いかけるとは限らず、次にどれを読めばいいのかもわかりません。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>星羽号が五つの星門を次々とくぐり、下へ降りていきます。門の一つ一つが質問の一層、三本の光の道が三つの答え。入った道が、あなたの選んだ答えです。一層ごとに合う文章を1篇持ち帰り、五層を終えると5篇の読書リストになります。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>まずは独立したミニゲームに。もとからある「信号を受信 → 戦う船」の流れに、無理に差しこむことはしません。納得できてから、置き場所を考えます。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「前に作った五層の質問の星門、もう公開していいよ」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/lab/gates/ja.html?from=mx-1212-10">五つの星門をくぐる →</a>
+        </div>
+      </details></li>
+      <li data-t="ux" data-date="2026-12-13"><details class="mx-card" id="mx-1213-06">
+        <summary><span class="log"><span class="mx-ico" title="読みやすさ"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8c4-2 8-2 12 1v17c-4-3-8-3-12-1z"/><path d="M28 8c-4-2-8-2-12 1v17c4-3 8-3 12-1z"/><path d="M19.5 13h5" stroke="var(--accent)" stroke-width="2.4"/></svg></span>MX-1213-06 · 2026-12-13</span>
+        <h3>タイマー：ポモドーロ・モード</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>集中したあと休むのを忘れて、疲れるまで続けてしまう。あるいは、休憩でスマートフォンを触ったまま戻ってこられなくなる。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>25分集中 → ドッキングしたら、The Loop で5分の給油と休憩。四回飛ぶと、15分の長い休憩が1回あります。休んでいるあいだ、星羽号のまわりの給油の輪がゆっくり満ちていき、残り1分で子琦（ジニー）が座席に戻るよう声をかけます。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>休憩が終わっても、自動では出発しません。読者が押すのを待ちます。時間はひとまず固定にして、設定をあれこれ増やしません。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「休憩は僕が押すまで待って。時間はとりあえず固定で」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a hreflang="zh-Hant-TW" class="mx-go btn btn-s" href="../avionics/orbit-timer/index.html?from=mx-1213-06">ポモドーロを始める →</a>
+        </div>
+      </details></li>
+      <li data-t="talk" data-date="2026-12-26"><details class="mx-card" id="mx-1226-07">
+        <summary><span class="log"><span class="mx-ico" title="読者とのやりとり"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 7h22v14H14l-6 5v-5H5z"/><circle cx="11" cy="14" r="1.3" fill="currentColor"/><circle cx="16" cy="14" r="1.3" fill="currentColor"/><circle cx="21" cy="14" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1226-07 · 2026-12-26</span>
+        <h3>パスポートに1ページ追加：あなたが行った場所のスタンプ</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>「私について」は1冊のパスポート。でも押してあるのは Robert のスタンプばかりで、読者は見るだけでした。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>読者のためのページを1枚足しました。開けば入国スタンプがあり、読んだキャビンと飛び終えた航路に、1つずつスタンプが増えます。そのページをめくるたび、スタンプが1つずつ押し直されます。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>ログインはいりません。進み具合をせかすこともしません。まだないスタンプは点線の丸だけで、押すとその場所へ案内します。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「自分が行った場所のスタンプが押されるんだよ」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../about/ja.html?from=mx-1226-07#stamps">私のスタンプを見る →</a>
+        </div>
+      </details></li>
+      <li data-t="talk" data-date="2026-12-26"><details class="mx-card" id="mx-1226-05">
+        <summary><span class="log"><span class="mx-ico" title="読者とのやりとり"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 7h22v14H14l-6 5v-5H5z"/><circle cx="11" cy="14" r="1.3" fill="currentColor"/><circle cx="16" cy="14" r="1.3" fill="currentColor"/><circle cx="21" cy="14" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1226-05 · 2026-12-26</span>
+        <h3>パスポートをダウンロード：あなたの名前と写真を入れて</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>集めたスタンプは、サイトの上で見るだけ。記念に残したくても、持ち帰れませんでした。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>星海図も入国スタンプも、いつでも画像でダウンロードできます。全部集まるまで待つ必要はありません。パスポートには自分の名前と写真を入れられます。入れるかどうかは、読者が決めます。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>画像は読者の端末の中で描かれ、名前も写真もアップロードされません。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「読者が僕の写真をダウンロードしたいわけないよね」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../about/ja.html?from=mx-1226-05#stamps">自分のパスポートを作る →</a>
+        </div>
+      </details></li>
+      <li data-t="talk" data-date="2026-12-26"><details class="mx-card" id="mx-1226-06">
+        <summary><span class="log"><span class="mx-ico" title="読者とのやりとり"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 7h22v14H14l-6 5v-5H5z"/><circle cx="11" cy="14" r="1.3" fill="currentColor"/><circle cx="16" cy="14" r="1.3" fill="currentColor"/><circle cx="21" cy="14" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1226-06 · 2026-12-26</span>
+        <h3>マイスーツケース：行った場所がステッカーに</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>搭乗券、パスポート、星海図は別々のページにあって、どこへ行ったのかを一度に見られる場所がありませんでした。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>金属のスーツケースを作り、何かを手に入れるたびにステッカーが増えるようにしました。表面には四芒星の型押し。裏返すことも、色を変えることも、画像でダウンロードすることもできます。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>ランキングもカウントダウンもありません。戻ってくるよう通知を送ることもしません。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「ステッカーは、読者が集めたもの」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/suitcase/ja.html?from=mx-1226-06">マイスーツケースを見る →</a>
+        </div>
+      </details></li>
+      <li data-t="talk" data-date="2026-12-27"><details class="mx-card" id="mx-1227-06">
+        <summary><span class="log"><span class="mx-ico" title="読者とのやりとり"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 7h22v14H14l-6 5v-5H5z"/><circle cx="11" cy="14" r="1.3" fill="currentColor"/><circle cx="16" cy="14" r="1.3" fill="currentColor"/><circle cx="21" cy="14" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1227-06 · 2026-12-27</span>
+        <h3>スーツケース：つや消しメタルに変更</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>最初のスーツケースは色が少し明るく、イラストのようで、手で持てる金属のケースには見えませんでした。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>表面にごく細いヘアラインとやわらかな光を加え、四芒星の型押しには明るい縁と暗い縁がつきました。色も少し落ち着かせています。ダウンロードする画像も、いっしょに替えました。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>ぴかぴかの反射の帯は入れません。つや消しで十分です。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「もう少し金属の質感を足したほうがいい」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/suitcase/ja.html?from=mx-1227-06">新しいスーツケースを見る →</a>
+        </div>
+      </details></li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="care">
+    <h2 id="care"><span class="log">初心のほかに</span> 文章に登場する人のために</h2>
+    <ul class="mx-list mx-single">
+      <li data-t="care" data-date="2026-11-12"><details class="mx-card" id="mx-1112-06">
+        <summary><span class="log">MX-1112-06 · 2026-11-12</span>
+        <h3>記事に出てくる実在の人の名前は、サイトに載せない</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>読者が困っていたこと</dt><dd>文章の中には、実在の主催者や講演者、家族が出てくるものがあります。サイトに書かれることに、同意してもらったわけではありません。</dd></div>
+          <div class="mx-mine"><dt>○ こうすることにした</dt><dd>実名は A君～D君 のような記号に替え、家族は続柄だけを書きます。隠すはずの言葉が原稿に見つからなければ、プログラムは止まります。隠し忘れたまま公開されることはありません。</dd></div>
+          <div class="mx-no"><dt>✕ しないことにした</dt><dd>公開していいか確かでないものは、いったん見送ります。とりあえず載せてから考えることはしません。</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>「会社名は伏せて、講演者は A君 のような記号に。載せられるものから載せよう」</p><footer class="log">改装した日の Robert の言葉</footer></blockquote>
+        </div>
+      </details></li>
+    </ul>
+  </section>
+  </div>
+
+  <section aria-labelledby="ground">
+    <h2 id="ground"><span class="log">GROUND CREW</span> 見えないところの地上クルー</h2>
+    <p class="sub">読者の目には触れません。それでも、毎回時間どおりに飛び立てるのは、この人たちのおかげです。</p>
+    <ul class="lb-ground"><li><p class="log">MX-1026-01</p><h3>Word を直しても、サイトは取り違えない</h3><p>サイトは原稿を「何行目」ではなく、言葉そのもので探します。せりふが変わると、プログラムが止まってどの一文かを知らせます。</p></li><li><p class="log">MX-1023-01</p><h3>壊しても、いつでも戻れる</h3><p>手を入れる前に毎回サイト全体のバックアップをとり、そのあと Git にも保存します。2つはたがいに独立しています。</p></li><li><p class="log">MX-1112-02</p><h3>公開前の自動点検</h3><p>スマートフォンの表示、文字の大きさ、代替テキスト、コントラスト、会社名など11種類。1つでも直すところがあれば、公開しません。</p></li><li><p class="log">MX-1113-06</p><h3>更新したら、開いた人にはすぐ新しい版</h3><p>JS と CSS の URL にファイルの指紋をつけて、スマートフォンに古いキャッシュが残らないようにしています。</p></li><li><p class="log">MX-1126-06</p><h3>プログラムを整理しても、サイトは一字も変わらない</h3><p>サイトを作るプログラムを、22個の小さなモジュールに分けました。1つ移すたびに前の版とファイルごとに比べ、まったく同じときだけ先へ進みます。</p></li><li><p class="log">MX-1126-11</p><h3>予約した記事は、時間どおりに自分で現れる</h3><p>時間になるまでは隠しておき、その時刻になると読者のブラウザーが開きます。夜中にもう一度公開し直す必要はありません。</p></li></ul>
+  </section>
+
+  <section aria-labelledby="h-deck">
+    <h2 id="h-deck">スライド版</h2>
+    <details class="lb-deck"><summary class="lb-entry lb-deck-card"><img class="lb-entry-art" src="../assets/decks/logbook/01-6a6b795a.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async">
+      <span class="lb-entry-text"><span class="log">スライド版 // パソコン版 19ページ · スマホ版 10枚</span>
+      <span class="case-card-title">機長の雙宇（ジュリアン）× チーフパーサーの子琦（ジニー）の点検記録</span>
+      <span class="case-card-ab">同じ整備日誌を、めくって読める雑誌にしました。1ページに1つの改装。目次もオレンジのボタンも押せます。スライドの中の文字は中国語（台湾の繁体字）です。</span>
+      <span class="deck-stamp log">第24版 · 制作日 2026-12-27　サイト最終更新 2026-12-27</span>
+      <span class="case-card-go"><span class="lb-deck-open">スライドを開く ▾</span><span class="lb-deck-close">スライドを閉じる ▴</span></span></span></summary>
+<div class="deck-pair"><div class="deck-pick" role="group" aria-label="バージョンを選ぶ" hidden><button type="button" class="ver-wide" data-pick="wide" aria-pressed="true"><span class="ver-tag">おすすめ</span>パソコン版 16:9 · 19ページ</button><button type="button" class="ver-tall" data-pick="tall" aria-pressed="false"><span class="ver-tag">おすすめ</span>スマホ版 4:5 · 10枚</button></div><div data-ratio="wide"><div class="slides is-wide is-book" data-jump="[&quot;表紙&quot;, &quot;目次&quot;, &quot;飛行記録&quot;, &quot;スーツケース：つや消しメタルに変更&quot;, &quot;私のパスポート：本物のようにめくれる&quot;, &quot;機種変更：荷物を移しても、減らない&quot;, &quot;オレンジのプラス：ここは開けます&quot;, &quot;初心 01 読みやすく&quot;, &quot;ガイド：パソコンは16:9、スマホは4:5&quot;, &quot;One more thing：コメントにも写真をつけられる&quot;, &quot;初心 02 見つけやすく&quot;, &quot;3篇を探す：ひとこと話すと、三篇をおすすめ&quot;, &quot;おすすめ航路：選ぶのが面倒なら、航路どおりに飛ぶ&quot;, &quot;初心 03 楽しく&quot;, &quot;ミニゲーム：38光年の航海&quot;, &quot;私のパスポート：プロフィールページが星間パスポートに&quot;, &quot;記事に出てくる実在の人の名前は、サイトに載せない&quot;, &quot;見えない地上スタッフ&quot;, &quot;結び&quot;]" data-hot="{&quot;2&quot;:[[5,23.33,21.56,29.96,4],[27.81,23.33,21.56,29.96,5],[50.62,23.33,21.56,29.96,6],[73.44,23.33,21.56,29.96,7],[5,55.33,21.56,29.96,8],[27.81,55.33,21.56,29.96,11],[50.62,55.33,21.56,29.96,14],[73.44,55.33,21.56,29.96,17],[5,88.7,10.05,6.11,3],[15.99,88.7,13.85,6.11,18]],&quot;3&quot;:[[5,38.89,21.88,9.7,8],[5,56.48,21.88,9.7,11],[5,74.07,21.88,9.7,14],[5,5,7.03,4.81,2]],&quot;4&quot;:[[5,72.76,16.13,7.87,&quot;logbook/index.html#mx-1227-06&quot;],[5,5,7.03,4.81,2]],&quot;5&quot;:[[5,82.09,16.13,7.87,&quot;logbook/index.html#mx-1226-10&quot;],[5,5,7.03,4.81,2]],&quot;6&quot;:[[5,69.55,16.13,7.87,&quot;logbook/index.html#mx-1227-05&quot;],[5,5,7.03,4.81,2]],&quot;7&quot;:[[5,72.76,16.13,7.87,&quot;logbook/index.html#mx-1226-13&quot;],[5,5,7.03,4.81,2]],&quot;8&quot;:[[5,70.81,10.82,7.87,&quot;logbook/index.html#read&quot;],[5,5,7.03,4.81,2]],&quot;9&quot;:[[5,82.09,16.13,7.87,&quot;logbook/index.html#mx-1115-14&quot;],[5,5,7.03,4.81,2]],&quot;10&quot;:[[5,72.76,16.13,7.87,&quot;logbook/index.html#mx-1212-23&quot;],[5,5,7.03,4.81,2]],&quot;11&quot;:[[5,70.81,10.82,7.87,&quot;logbook/index.html#find&quot;],[5,5,7.03,4.81,2]],&quot;12&quot;:[[5,60.22,16.13,7.87,&quot;logbook/index.html#mx-1107-08&quot;],[5,5,7.03,4.81,2]],&quot;13&quot;:[[5,78.39,16.13,7.87,&quot;logbook/index.html#mx-1130-01&quot;],[5,5,7.03,4.81,2]],&quot;14&quot;:[[5,78.96,10.82,7.87,&quot;logbook/index.html#fun&quot;],[5,5,7.03,4.81,2]],&quot;15&quot;:[[5,60.22,16.13,7.87,&quot;logbook/index.html#mx-1107-09&quot;],[5,5,7.03,4.81,2]],&quot;16&quot;:[[5,82.09,16.13,7.87,&quot;logbook/index.html#mx-1210-01&quot;],[5,5,7.03,4.81,2]],&quot;17&quot;:[[5,63.26,16.13,7.87,&quot;logbook/index.html#mx-1112-06&quot;],[5,5,7.03,4.81,2]],&quot;18&quot;:[[5,88.0,14.36,7.87,&quot;logbook/index.html#ground&quot;],[5,5,7.03,4.81,2]],&quot;19&quot;:[[78.87,77.5,16.13,7.87,&quot;logbook/index.html&quot;],[5,5,7.03,4.81,2]]}" role="region" aria-roledescription="スライド" aria-label="機長・雙宇 × チーフパーサー・子琦の整備記録、全19ページ"><p class="slides-hint">機長・雙宇 × チーフパーサー・子琦の整備記録・19ページ</p><div class="slides-track" tabindex="0"><figure><img src="../assets/decks/logbook/01-6a6b795a.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="スライド 1／19（画像の中の文字は中国語です）"></figure><figure><img src="../assets/decks/logbook/02-0435a84b.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="スライド 2／19（画像の中の文字は中国語です）"></figure><figure><img src="../assets/decks/logbook/03-26961666.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="スライド 3／19（画像の中の文字は中国語です）"></figure><figure><img src="../assets/decks/logbook/04-6aa2be23.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="スライド 4／19（画像の中の文字は中国語です）"></figure><figure><img src="../assets/decks/logbook/05-481389d3.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="スライド 5／19（画像の中の文字は中国語です）"></figure><figure><img src="../assets/decks/logbook/06-d93c6a3f.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="スライド 6／19（画像の中の文字は中国語です）"></figure><figure><img src="../assets/decks/logbook/07-18caae7c.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="スライド 7／19（画像の中の文字は中国語です）"></figure><figure><img src="../assets/decks/logbook/08-41e82a16.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="スライド 8／19（画像の中の文字は中国語です）"></figure><figure><img src="../assets/decks/logbook/09-8f47338f.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="スライド 9／19（画像の中の文字は中国語です）"></figure><figure><img src="../assets/decks/logbook/10-97446cb5.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="スライド 10／19（画像の中の文字は中国語です）"></figure><figure><img src="../assets/decks/logbook/11-5f42752e.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="スライド 11／19（画像の中の文字は中国語です）"></figure><figure><img src="../assets/decks/logbook/12-a25838fd.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="スライド 12／19（画像の中の文字は中国語です）"></figure><figure><img src="../assets/decks/logbook/13-30272ced.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="スライド 13／19（画像の中の文字は中国語です）"></figure><figure><img src="../assets/decks/logbook/14-0676c16b.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="スライド 14／19（画像の中の文字は中国語です）"></figure><figure><img src="../assets/decks/logbook/15-f5e74609.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="スライド 15／19（画像の中の文字は中国語です）"></figure><figure><img src="../assets/decks/logbook/16-d10cdfe4.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="スライド 16／19（画像の中の文字は中国語です）"></figure><figure><img src="../assets/decks/logbook/17-87ee94f1.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="スライド 17／19（画像の中の文字は中国語です）"></figure><figure><img src="../assets/decks/logbook/18-d6bfffba.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="スライド 18／19（画像の中の文字は中国語です）"></figure><figure><img src="../assets/decks/logbook/19-5f0989be.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="スライド 19／19（画像の中の文字は中国語です）"></figure></div><div class="slides-bar"><button type="button" data-dir="-1" aria-label="前のページ">←</button><span class="log slides-count" aria-live="polite">1 / 19</span><button type="button" data-dir="1" aria-label="次のページ">→</button></div></div></div><div data-ratio="tall" hidden><div class="slides is-book" data-jump="[&quot;表紙&quot;, &quot;目次&quot;, &quot;スーツケース：つや消しメタルに変更&quot;, &quot;私のパスポート：本物のようにめくれる&quot;, &quot;機種変更：荷物を移しても、減らない&quot;, &quot;オレンジのプラス：ここは開けます&quot;, &quot;初心 01 読みやすく&quot;, &quot;初心 02 見つけやすく&quot;, &quot;初心 03 楽しく&quot;, &quot;結び&quot;]" data-hot="{&quot;2&quot;:[[5.93,21.85,43.15,23.25,3],[50.93,21.85,43.15,23.25,4],[5.93,46.59,43.15,23.25,5],[50.93,46.59,43.15,23.25,6],[5.93,76.73,28.15,21.33,7],[35.93,76.73,28.15,21.33,8],[65.93,76.73,28.15,21.33,9]],&quot;3&quot;:[[5.93,83.89,34.77,7.63,&quot;logbook/index.html#mx-1227-06&quot;],[5.93,4,15.83,4.89,2]],&quot;4&quot;:[[5.93,83.89,34.77,7.63,&quot;logbook/index.html#mx-1226-10&quot;],[5.93,4,15.83,4.89,2]],&quot;5&quot;:[[5.93,78.34,34.77,7.63,&quot;logbook/index.html#mx-1227-05&quot;],[5.93,4,15.83,4.89,2]],&quot;6&quot;:[[5.93,83.89,34.77,7.63,&quot;logbook/index.html#mx-1226-13&quot;],[5.93,4,15.83,4.89,2]],&quot;7&quot;:[[5.93,85.85,23.11,7.63,&quot;logbook/index.html#read&quot;],[5.93,4,15.83,4.89,2]],&quot;8&quot;:[[5.93,85.85,23.11,7.63,&quot;logbook/index.html#find&quot;],[5.93,4,15.83,4.89,2]],&quot;9&quot;:[[5.93,85.85,23.11,7.63,&quot;logbook/index.html#fun&quot;],[5.93,4,15.83,4.89,2]],&quot;10&quot;:[[5.93,80.44,34.77,7.63,&quot;logbook/index.html&quot;],[5.93,4,15.83,4.89,2]]}" role="region" aria-roledescription="スライド" aria-label="機長・雙宇 × チーフパーサー・子琦の整備記録、全10枚"><p class="slides-hint">機長・雙宇 × チーフパーサー・子琦の整備記録・10枚</p><div class="slides-track" tabindex="0"><figure><img src="../assets/decks/logbook-tall/01-1925e68a.jpg" width="1200" height="1500" loading="lazy" draggable="false" alt="スライド 1／10（画像の中の文字は中国語です）"></figure><figure><img src="../assets/decks/logbook-tall/02-defe6dfd.jpg" width="1200" height="1500" loading="lazy" draggable="false" alt="スライド 2／10（画像の中の文字は中国語です）"></figure><figure><img src="../assets/decks/logbook-tall/03-c2e2caa6.jpg" width="1200" height="1500" loading="lazy" draggable="false" alt="スライド 3／10（画像の中の文字は中国語です）"></figure><figure><img src="../assets/decks/logbook-tall/04-67e76691.jpg" width="1200" height="1500" loading="lazy" draggable="false" alt="スライド 4／10（画像の中の文字は中国語です）"></figure><figure><img src="../assets/decks/logbook-tall/05-a76f26d2.jpg" width="1200" height="1500" loading="lazy" draggable="false" alt="スライド 5／10（画像の中の文字は中国語です）"></figure><figure><img src="../assets/decks/logbook-tall/06-ae0e2223.jpg" width="1200" height="1500" loading="lazy" draggable="false" alt="スライド 6／10（画像の中の文字は中国語です）"></figure><figure><img src="../assets/decks/logbook-tall/07-bc375d00.jpg" width="1200" height="1500" loading="lazy" draggable="false" alt="スライド 7／10（画像の中の文字は中国語です）"></figure><figure><img src="../assets/decks/logbook-tall/08-6b449f89.jpg" width="1200" height="1500" loading="lazy" draggable="false" alt="スライド 8／10（画像の中の文字は中国語です）"></figure><figure><img src="../assets/decks/logbook-tall/09-f94ae300.jpg" width="1200" height="1500" loading="lazy" draggable="false" alt="スライド 9／10（画像の中の文字は中国語です）"></figure><figure><img src="../assets/decks/logbook-tall/10-a79efde2.jpg" width="1200" height="1500" loading="lazy" draggable="false" alt="スライド 10／10（画像の中の文字は中国語です）"></figure></div><div class="slides-bar"><button type="button" data-dir="-1" aria-label="前の画像">←</button><span class="log slides-count" aria-live="polite">1 / 10</span><button type="button" data-dir="1" aria-label="次の画像">→</button></div></div></div></div><p class="book-dl"><a class="btn btn-s" href="../downloads/tech-log-16x9-v24.pdf" download="星羽號維修日誌_16x9_20261227_v24.pdf">↓ パソコン版 PDF · 3.1 MB</a><a class="btn btn-s" href="../downloads/tech-log-4x5-v24.pdf" download="星羽號維修日誌_4x5_20261227_v24.pdf">↓ スマホ版 PDF · 1.4 MB</a></p>
+    </details>
+  </section>
+  <nav class="lb-bridge" aria-label="ここから行く">
+    <p>このページは、仕事と創作の境目です。どちらを見てみますか？</p>
+    <div class="actions">
+      <a class="btn" href="../work/ja.html">仕事：レポートと事例集 →</a>
+      <a class="btn" href="../lsa/ja.html">創作：文章と物語 →</a>
+    </div>
+  </nav>
+  <p class="mt-note mt-end">この日本語版は、AI（Claude）が台湾の繁体字中国語から翻訳しました。正確でない部分があるかもしれません。 <a href="index.html" hreflang="zh-Hant-TW" rel="alternate">原文を読む</a></p>
+</div>
+<script src="../js/ja/logbook.js?v=d4fc4761"></script>
+
+</main>
+<footer class="site-footer" id="site-footer">
+  <div class="wrap">
+    <p><svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 15.2 C1.5 17.6 1.6 19.4 4.6 19 C8 18.6 14 16 18.4 12.6 C22.6 9.4 23.2 6.8 19.6 7.4" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/><path d="M19 2.5 Q19 4.5 21 4.5 Q19 4.5 19 6.5 Q19 4.5 17 4.5 Q19 4.5 19 2.5Z" fill="var(--accent)"/></svg>惑星LSA-711より</p>
+    <p><a href="https://www.linkedin.com/in/roberthuang1987" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://lsa711.substack.com/" target="_blank" rel="noopener">Substack</a> · <a href="https://vocus.cc/user/robert-lsa" target="_blank" rel="noopener">Vocus</a> · <a href="mailto:lsa711.cybertron@gmail.com">Email</a> · <a href="../contact/ja.html"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9 A8 8 0 0 0 15 20 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 14.5 L13 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M15 5 A5 5 0 0 1 19 9 M15 1.8 A8 8 0 0 1 22.2 9" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/></svg>メッセージを送る</a> · <a href="../qa/ja.html"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5 h16 a1.5 1.5 0 0 1 1.5 1.5 v9 a1.5 1.5 0 0 1 -1.5 1.5 h-9 l-4.5 3.5 v-3.5 h-2.5 a1.5 1.5 0 0 1 -1.5 -1.5 v-9 a1.5 1.5 0 0 1 1.5 -1.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 9.6 a2 2 0 1 1 2.6 1.9 c-.6.2 -.6.6 -.6 1.2" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="14.6" r="1.1" fill="var(--accent)"/></svg>よくある質問</a> · <a href="../deck-plan/ja.html?at=hangar"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12 C2.5 8 6 6 10 6 H19 L22 12 L19 18 H10 C6 18 2.5 16 2.5 12Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 6 V18 M15 6 V18" stroke="currentColor" stroke-width="1.4"/><circle cx="12.5" cy="12" r="1.8" fill="var(--accent)"/></svg>船内マップ</a></p>
+    <p>© 2026 Robert Huang 黃星翰</p>
+    <p class="license">文章と図版の文字は <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ja" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a> で公開しています。出典を記載すれば自由に共有できますが、商用利用と改変はできません。写真とキャラクターの画像は無断で使用できません。使用する前にご連絡ください。ツールの利用条件は各ページの表示に従います。</p>
+    <p class="disclaimer">このサイトの内容と見解はすべて Robert 個人によるもので、過去または現在の勤務先の立場を示すものではありません。投資の助言でもありません。</p>
+    <p class="privacy">このサイトは GoatCounter で匿名のアクセス数だけを数えています。Cookie は使わず、IP アドレスも保存せず、個人を追跡しません。「<svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20 C5 15.2 3 12 3.4 9.2 C3.9 5.9 8.2 4.8 12 8.6 C15.8 4.8 20.1 5.9 20.6 9.2 C21 12 19 15.2 12 20Z" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/></svg>共感」の数は Robert の Google スプレッドシートに保存されるため、このボタンがあるページは Google から数を読み込みます。ライト・ダークの設定、押した「共感」、読んだ手紙や書きとめた言葉は、あなたのブラウザの中だけに残ります。</p>
+  </div>
+</footer>
+<script src="../js/site.js?v=489d1dd7"></script>
+<script src="../js/ja/flip.js?v=28ce571f" onerror="document.documentElement.classList.remove('js')"></script>
+<script src="../js/resonate.js?v=90e3d6e1"></script>
+<!-- 瀏覽人次統計（GoatCounter，2026-10-22 起，代碼 lsa711）：不用 Cookie、不存 IP；後台 https://lsa711.goatcounter.com
+     寫 https:// 而不是 //：在本機直接打開檔案時才不會去找本機路徑而報錯（本機預覽本來就不計數） -->
+<!-- 同一頁有「…/cybertron」和「…/cybertron/index.html」兩種網址，GoatCounter 會拆成兩行算；統一去掉 index.html（2026-11-02） -->
+<script>window.goatcounter = {path: function(p) { return p.replace(/\/index\.html(?=$|\?)/, '') || '/'; }};</script>
+<script data-goatcounter="https://lsa711.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

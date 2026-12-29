@@ -1,0 +1,1006 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starwing maintenance log: how this site is designed | Robert Huang × LSA-711</title>
+<meta name="description" content="Easy to read, easy to find, a little fun, never cluttered or pushy: the judgment and trade-offs made for readers at every refit of this site.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="canonical" href="https://robert3h.github.io/lsa711/logbook/en.html">
+<link rel="alternate" hreflang="zh-Hant-TW" href="https://robert3h.github.io/lsa711/logbook/">
+<link rel="alternate" hreflang="en" href="https://robert3h.github.io/lsa711/logbook/en.html">
+<link rel="alternate" hreflang="ja" href="https://robert3h.github.io/lsa711/logbook/ja.html">
+<link rel="alternate" hreflang="ko" href="https://robert3h.github.io/lsa711/logbook/ko.html">
+<link rel="alternate" hreflang="x-default" href="https://robert3h.github.io/lsa711/logbook/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Robert Huang 黃星翰 × LSA-711">
+<meta property="og:title" content="Starwing maintenance log: how this site is designed | Robert Huang × LSA-711">
+<meta property="og:description" content="Easy to read, easy to find, a little fun, never cluttered or pushy: the judgment and trade-offs made for readers at every refit of this site.">
+<meta property="og:url" content="https://robert3h.github.io/lsa711/logbook/en.html">
+<meta property="og:image" content="https://robert3h.github.io/lsa711/assets/og/og-home.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Robert Huang 黃星翰：工作系統與創作系統 LSA-711">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<script>/* js：有 JS 才先收起翻頁書後面的頁（style.css）；接著在畫面出現前套用讀者上次選的主題，避免閃一下 */document.documentElement.classList.add('js');try{var t=localStorage.getItem('theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
+<link rel="stylesheet" href="../css/style.css?v=1087f22a">
+</head>
+<body>
+<script src="../js/lang-en.js?v=f6298d16"></script>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="site-name" href="../en/index.html"><img class="site-mark mark-dark" src="../assets/star-mark.png" width="20" height="20" alt="" aria-hidden="true"><img class="site-mark mark-light" src="../assets/star-mark-light.png" width="20" height="20" alt="" aria-hidden="true">Robert Huang 黃星翰</a>
+    <nav class="site-nav" aria-label="Main menu">
+      <ul>
+        <li><a href="../en/work/index.html">Work</a><span class="nav-sep" aria-hidden="true">｜</span></li>
+        <li><a href="../en/lsa/index.html">Creations<span class="nav-ext"> (LSA)</span></a><span class="nav-sep" aria-hidden="true">｜</span></li>
+        <li><a href="../en/about/index.html">My passport</a><span class="nav-sep" aria-hidden="true">｜</span></li>
+        <li class="nav-wide"><a href="../qa/en.html">FAQ</a></li>
+      </ul>
+    </nav>
+    <div class="lang-flags" role="group" aria-label="Language"><a class="flag" href="index.html" hreflang="zh-Hant-TW" lang="zh-Hant-TW" title="繁體中文"><img src="../assets/flags/flag-tw.svg" width="30" height="20" alt="繁體中文"></a><span class="flag is-on" lang="en" title="English" aria-current="true"><img src="../assets/flags/flag-us.svg" width="30" height="20" alt="English"></span><a class="flag" href="ja.html" hreflang="ja" lang="ja" title="日本語"><img src="../assets/flags/flag-jp.svg" width="30" height="20" alt="日本語"></a><a class="flag" href="ko.html" hreflang="ko" lang="ko" title="한국어"><img src="../assets/flags/flag-kr.svg" width="30" height="20" alt="한국어"></a></div><details class="lang-pick"><summary aria-label="Language：English"><img src="../assets/flags/flag-us.svg" width="30" height="20" alt=""><span aria-hidden="true">▾</span></summary><div class="lang-flags"><a class="flag" href="index.html" hreflang="zh-Hant-TW" lang="zh-Hant-TW" title="繁體中文"><img src="../assets/flags/flag-tw.svg" width="30" height="20" alt="繁體中文"></a><span class="flag is-on" lang="en" title="English" aria-current="true"><img src="../assets/flags/flag-us.svg" width="30" height="20" alt="English"></span><a class="flag" href="ja.html" hreflang="ja" lang="ja" title="日本語"><img src="../assets/flags/flag-jp.svg" width="30" height="20" alt="日本語"></a><a class="flag" href="ko.html" hreflang="ko" lang="ko" title="한국어"><img src="../assets/flags/flag-kr.svg" width="30" height="20" alt="한국어"></a></div></details>
+    <button type="button" class="theme-toggle" aria-pressed="false">Light mode</button>
+  </div>
+</header>
+<main id="main">
+
+<div class="wrap">
+  <header class="page-head lb-head">
+    <div class="lb-text">
+      <p class="log">SW711 TECH LOG // Starwing maintenance log</p>
+      <h1>How this site was designed</h1>
+      <p class="lead lb-lead"><span>Since her maiden voyage, this ship has gone into the hangar for a refit many times.</span><span>Every refit answers the same three questions.</span></p>
+      <div class="arc-card arc-pass lb-quick">
+        <span class="pass-main"><span class="pass-brand"><svg class="pass-star" viewBox="0 0 100 100" aria-hidden="true"><path fill="#d97757" transform="rotate(45 50 50)" d="M50 14C54 38 62 46 86 50C62 54 54 62 50 86C46 62 38 54 14 50C38 46 46 38 50 14Z"/><path fill="currentColor" d="M50 4C53 36 64 47 96 50C64 53 53 64 50 96C47 64 36 53 4 50C36 47 47 36 50 4Z"/></svg>STARWING</span>
+          <span class="log">QUICK BOARDING</span>
+          <span class="lb-quick-say"><img src="../assets/lab/avatar-ginni.jpg" width="40" height="40" alt="">Too many words? Take a quick flight through the slides with the Captain and me~ (They’re in Chinese, with plenty of pictures.)</span>
+          <span class="lb-quick-go"><a class="ver-wide" href="#h-deck" data-open="wide"><span class="ver-tag">Suggested</span>Desktop 16:9 · 19 images</a><a class="ver-tall" href="#h-deck" data-open="tall"><span class="ver-tag">Suggested</span>Phone 4:5 · 10 images</a></span></span>
+        <span class="pass-stub"><img src="../assets/lab/avatar-julian.jpg" width="44" height="44" alt=""><span class="log">CAPT.<br>JULIAN</span></span>
+      </div>
+      <ol class="lb-stack"><li><a href="#read"><span class="log">Aim 01</span><b>Easy to read</b><span>Reading should take no effort</span></a></li><li><a href="#find"><span class="log">Aim 02</span><b>Easy to find</b><span>You can find the piece you want</span></a></li><li><a href="#fun"><span class="log">Aim 03</span><b>A little fun, never cluttered, never pushy</b><span>Fun is a bonus, not a distraction</span></a></li></ol>
+    </div>
+    <figure class="lb-cover">
+      <img src="../assets/logbook/cover-6db1afa4.jpg" width="1280" height="720" alt="AI-generated character image: Captain Julian Chen in a dark grey uniform holds a glowing star chart. Cabin Manager Ginni Nagase stands beside him in a white uniform. Behind them are the wide windows of the Starwing’s cabin and a sky full of stars.">
+      <figcaption>Captain Julian and Cabin Manager Ginni. The characters are fictional and the image was generated with AI.</figcaption>
+    </figure>
+  </header>
+
+  <div class="arc-card arc-browse lb-browse" hidden>
+    <div class="arc-filters" role="group" aria-label="Browse by topic"><button type="button" class="arc-filter" data-t="" aria-pressed="true"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="5" width="9" height="9" rx="2"/><rect x="18" y="5" width="9" height="9" rx="2" fill="var(--accent)" stroke="var(--accent)"/><rect x="5" y="18" width="9" height="9" rx="2"/><rect x="18" y="18" width="9" height="9" rx="2"/></svg>All <span class="log">69</span></button><button type="button" class="arc-filter" data-t="ux" aria-pressed="false"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8c4-2 8-2 12 1v17c-4-3-8-3-12-1z"/><path d="M28 8c-4-2-8-2-12 1v17c4-3 8-3 12-1z"/><path d="M19.5 13h5" stroke="var(--accent)" stroke-width="2.4"/></svg>Reading <span class="log">10</span><i class="lb-sw" style="--tc:var(--t-ux)" aria-hidden="true"></i></button><button type="button" class="arc-filter" data-t="media" aria-pressed="false"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="8" width="18" height="14" rx="2"/><path d="M8 4h18a2 2 0 0 1 2 2v12"/><path d="M11 12l6 3-6 3z" fill="var(--accent)" stroke="var(--accent)"/></svg>Cards &amp; media <span class="log">11</span><i class="lb-sw" style="--tc:var(--t-media)" aria-hidden="true"></i></button><button type="button" class="arc-filter" data-t="search" aria-pressed="false"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/><circle cx="14" cy="14" r="3" fill="var(--accent)" stroke="var(--accent)"/></svg>Finding articles <span class="log">13</span><i class="lb-sw" style="--tc:var(--t-search)" aria-hidden="true"></i></button><button type="button" class="arc-filter" data-t="nav" aria-pressed="false"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12"/><path d="M20.5 11.5l-3 6-6 3 3-6z" fill="var(--accent)" stroke="var(--accent)"/></svg>Navigation <span class="log">13</span><i class="lb-sw" style="--tc:var(--t-nav)" aria-hidden="true"></i></button><button type="button" class="arc-filter" data-t="game" aria-pressed="false"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 11h14a5 5 0 0 1 5 5v2a4 4 0 0 1-7.2 2.4L19 18h-6l-1.8 2.4A4 4 0 0 1 4 18v-2a5 5 0 0 1 5-5z"/><path d="M10 14v4M8 16h4"/><circle cx="22" cy="16" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg>Games &amp; 3D <span class="log">12</span><i class="lb-sw" style="--tc:var(--t-game)" aria-hidden="true"></i></button><button type="button" class="arc-filter" data-t="talk" aria-pressed="false"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 7h22v14H14l-6 5v-5H5z"/><circle cx="11" cy="14" r="1.3" fill="currentColor"/><circle cx="16" cy="14" r="1.3" fill="currentColor"/><circle cx="21" cy="14" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg>With readers <span class="log">9</span><i class="lb-sw" style="--tc:var(--t-talk)" aria-hidden="true"></i></button></div>
+    <div class="arc-view" role="group" aria-label="Switch view"><button type="button" data-view="list" aria-pressed="true">List</button><button type="button" data-view="cal" aria-pressed="false">Calendar</button><button type="button" data-view="stats" aria-pressed="false">Share</button></div>
+  </div>
+  <div class="arc-cal lb-cal" hidden>
+    <div class="cal-year"><p class="log">2026</p><div class="cal-mos"><span class="cal-mo out" aria-hidden="true"><span class="cal-m">1</span></span><span class="cal-mo out" aria-hidden="true"><span class="cal-m">2</span></span><span class="cal-mo out" aria-hidden="true"><span class="cal-m">3</span></span><span class="cal-mo out" aria-hidden="true"><span class="cal-m">4</span></span><span class="cal-mo out" aria-hidden="true"><span class="cal-m">5</span></span><span class="cal-mo out" aria-hidden="true"><span class="cal-m">6</span></span><span class="cal-mo out" aria-hidden="true"><span class="cal-m">7</span></span><span class="cal-mo out" aria-hidden="true"><span class="cal-m">8</span></span><span class="cal-mo out" aria-hidden="true"><span class="cal-m">9</span></span><button type="button" class="cal-mo" data-ym="2026-10" aria-pressed="false"><span class="cal-m">10</span><span class="log cal-n">3</span><span class="cal-bar" aria-hidden="true"><i></i></span></button><button type="button" class="cal-mo" data-ym="2026-11" aria-pressed="false"><span class="cal-m">11</span><span class="log cal-n">33</span><span class="cal-bar" aria-hidden="true"><i></i></span></button><button type="button" class="cal-mo" data-ym="2026-12" aria-pressed="false"><span class="cal-m">12</span><span class="log cal-n">33</span><span class="cal-bar" aria-hidden="true"><i></i></span></button></div></div>
+    <div class="cal-body">
+      <div class="cal-months">
+      <section class="cal-month" data-ym="2026-12" hidden><h3 class="log">2026-12</h3>
+      <div class="cal-week" aria-hidden="true"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
+      <div class="cal-grid"><span class="cal-day blank"></span><span class="cal-day blank"></span><button type="button" class="cal-day has" data-date="2026-12-01"><span>1</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><span class="cal-day" data-date="2026-12-02">2</span><button type="button" class="cal-day has" data-date="2026-12-03"><span>3</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-12-04"><span>4</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><span class="cal-day" data-date="2026-12-05">5</span><span class="cal-day" data-date="2026-12-06">6</span><button type="button" class="cal-day has" data-date="2026-12-07"><span>7</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-12-08"><span>8</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><span class="cal-day" data-date="2026-12-09">9</span><button type="button" class="cal-day has" data-date="2026-12-10"><span>10</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-12-11"><span>11</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-12-12"><span>12</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-12-13"><span>13</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><span class="cal-day" data-date="2026-12-14">14</span><span class="cal-day" data-date="2026-12-15">15</span><span class="cal-day" data-date="2026-12-16">16</span><span class="cal-day" data-date="2026-12-17">17</span><span class="cal-day" data-date="2026-12-18">18</span><button type="button" class="cal-day has" data-date="2026-12-19"><span>19</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><span class="cal-day" data-date="2026-12-20">20</span><span class="cal-day" data-date="2026-12-21">21</span><button type="button" class="cal-day has" data-date="2026-12-22"><span>22</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><span class="cal-day" data-date="2026-12-23">23</span><span class="cal-day" data-date="2026-12-24">24</span><button type="button" class="cal-day has" data-date="2026-12-25"><span>25</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-12-26"><span>26</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-12-27"><span>27</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><span class="cal-day" data-date="2026-12-28">28</span><span class="cal-day" data-date="2026-12-29">29</span><span class="cal-day" data-date="2026-12-30">30</span><span class="cal-day" data-date="2026-12-31">31</span></div></section>
+      <section class="cal-month" data-ym="2026-11" hidden><h3 class="log">2026-11</h3>
+      <div class="cal-week" aria-hidden="true"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
+      <div class="cal-grid"><span class="cal-day" data-date="2026-11-01">1</span><button type="button" class="cal-day has" data-date="2026-11-02"><span>2</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><span class="cal-day" data-date="2026-11-03">3</span><span class="cal-day" data-date="2026-11-04">4</span><span class="cal-day" data-date="2026-11-05">5</span><button type="button" class="cal-day has" data-date="2026-11-06"><span>6</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-11-07"><span>7</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><span class="cal-day" data-date="2026-11-08">8</span><span class="cal-day" data-date="2026-11-09">9</span><span class="cal-day" data-date="2026-11-10">10</span><span class="cal-day" data-date="2026-11-11">11</span><button type="button" class="cal-day has" data-date="2026-11-12"><span>12</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-11-13"><span>13</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-11-14"><span>14</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-11-15"><span>15</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-11-16"><span>16</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-11-17"><span>17</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-11-18"><span>18</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-11-19"><span>19</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-11-20"><span>20</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><span class="cal-day" data-date="2026-11-21">21</span><button type="button" class="cal-day has" data-date="2026-11-22"><span>22</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><span class="cal-day" data-date="2026-11-23">23</span><button type="button" class="cal-day has" data-date="2026-11-24"><span>24</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><span class="cal-day" data-date="2026-11-25">25</span><span class="cal-day" data-date="2026-11-26">26</span><button type="button" class="cal-day has" data-date="2026-11-27"><span>27</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><span class="cal-day" data-date="2026-11-28">28</span><button type="button" class="cal-day has" data-date="2026-11-29"><span>29</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-11-30"><span>30</span><span class="cal-dots" aria-hidden="true"><i></i></span></button></div></section>
+      <section class="cal-month" data-ym="2026-10" hidden><h3 class="log">2026-10</h3>
+      <div class="cal-week" aria-hidden="true"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
+      <div class="cal-grid"><span class="cal-day blank"></span><span class="cal-day blank"></span><span class="cal-day blank"></span><span class="cal-day blank"></span><span class="cal-day" data-date="2026-10-01">1</span><span class="cal-day" data-date="2026-10-02">2</span><span class="cal-day" data-date="2026-10-03">3</span><span class="cal-day" data-date="2026-10-04">4</span><span class="cal-day" data-date="2026-10-05">5</span><span class="cal-day" data-date="2026-10-06">6</span><span class="cal-day" data-date="2026-10-07">7</span><span class="cal-day" data-date="2026-10-08">8</span><span class="cal-day" data-date="2026-10-09">9</span><span class="cal-day" data-date="2026-10-10">10</span><span class="cal-day" data-date="2026-10-11">11</span><span class="cal-day" data-date="2026-10-12">12</span><span class="cal-day" data-date="2026-10-13">13</span><span class="cal-day" data-date="2026-10-14">14</span><span class="cal-day" data-date="2026-10-15">15</span><span class="cal-day" data-date="2026-10-16">16</span><span class="cal-day" data-date="2026-10-17">17</span><span class="cal-day" data-date="2026-10-18">18</span><span class="cal-day" data-date="2026-10-19">19</span><span class="cal-day" data-date="2026-10-20">20</span><span class="cal-day" data-date="2026-10-21">21</span><button type="button" class="cal-day has" data-date="2026-10-22"><span>22</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><button type="button" class="cal-day has" data-date="2026-10-23"><span>23</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><span class="cal-day" data-date="2026-10-24">24</span><span class="cal-day" data-date="2026-10-25">25</span><span class="cal-day" data-date="2026-10-26">26</span><span class="cal-day" data-date="2026-10-27">27</span><span class="cal-day" data-date="2026-10-28">28</span><span class="cal-day" data-date="2026-10-29">29</span><button type="button" class="cal-day has" data-date="2026-10-30"><span>30</span><span class="cal-dots" aria-hidden="true"><i></i></span></button><span class="cal-day" data-date="2026-10-31">31</span></div></section>
+      </div>
+      <div class="cal-picked" aria-live="polite"><p class="log cal-pick-h"></p><ul class="mx-list mx-single"></ul></div>
+    </div>
+  </div>
+  <div class="lb-stats" hidden>
+    <figure class="lb-donut">
+      <svg viewBox="0 0 200 200" role="img" aria-label="Refits by topic: Reading 10, Cards &amp; media 11, Finding articles 13, Navigation 13, Games &amp; 3D 12, With readers 9, No topic (for the people in my stories) 1. Total: 69"><path d="M100.00 4.00A96 96 0 0 1 175.83 41.13L148.97 61.98A62 62 0 0 0 100.00 38.00Z" data-t="ux" data-tip="Reading · 10 refits · 14%" style="fill:var(--t-ux)"/><path d="M175.83 41.13A96 96 0 0 1 190.46 132.15L158.42 120.76A62 62 0 0 0 148.97 61.98Z" data-t="media" data-tip="Cards &amp; media · 11 refits · 16%" style="fill:var(--t-media)"/><path d="M190.46 132.15A96 96 0 0 1 104.37 195.90L102.82 161.94A62 62 0 0 0 158.42 120.76Z" data-t="search" data-tip="Finding articles · 13 refits · 19%" style="fill:var(--t-search)"/><path d="M104.37 195.90A96 96 0 0 1 12.84 140.24L43.71 125.99A62 62 0 0 0 102.82 161.94Z" data-t="nav" data-tip="Navigation · 13 refits · 19%" style="fill:var(--t-nav)"/><path d="M12.84 140.24A96 96 0 0 1 24.17 41.13L51.03 61.98A62 62 0 0 0 43.71 125.99Z" data-t="game" data-tip="Games &amp; 3D · 12 refits · 17%" style="fill:var(--t-game)"/><path d="M24.17 41.13A96 96 0 0 1 91.27 4.40L94.36 38.26A62 62 0 0 0 51.03 61.98Z" data-t="talk" data-tip="With readers · 9 refits · 13%" style="fill:var(--t-talk)"/><path d="M91.27 4.40A96 96 0 0 1 100.00 4.00L100.00 38.00A62 62 0 0 0 94.36 38.26Z" data-t="care" data-tip="No topic (for the people in my stories) · 1 refit · 1%" style="fill:var(--t-care)"/>
+        <text x="100" y="98" class="lb-donut-n">69</text><text x="100" y="122" class="lb-donut-u">refits</text></svg>
+      <figcaption class="log">As of 2026-12-27</figcaption>
+    </figure>
+    <ul class="lb-legend"><li><button type="button" class="lb-lg" data-t="ux" aria-pressed="false"><i class="lb-sw" style="--tc:var(--t-ux)"></i><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8c4-2 8-2 12 1v17c-4-3-8-3-12-1z"/><path d="M28 8c-4-2-8-2-12 1v17c4-3 8-3 12-1z"/><path d="M19.5 13h5" stroke="var(--accent)" stroke-width="2.4"/></svg><span class="lb-lg-n">Reading</span><span class="log">10 refits · 14%</span></button></li><li><button type="button" class="lb-lg" data-t="media" aria-pressed="false"><i class="lb-sw" style="--tc:var(--t-media)"></i><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="8" width="18" height="14" rx="2"/><path d="M8 4h18a2 2 0 0 1 2 2v12"/><path d="M11 12l6 3-6 3z" fill="var(--accent)" stroke="var(--accent)"/></svg><span class="lb-lg-n">Cards &amp; media</span><span class="log">11 refits · 16%</span></button></li><li><button type="button" class="lb-lg" data-t="search" aria-pressed="false"><i class="lb-sw" style="--tc:var(--t-search)"></i><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/><circle cx="14" cy="14" r="3" fill="var(--accent)" stroke="var(--accent)"/></svg><span class="lb-lg-n">Finding articles</span><span class="log">13 refits · 19%</span></button></li><li><button type="button" class="lb-lg" data-t="nav" aria-pressed="false"><i class="lb-sw" style="--tc:var(--t-nav)"></i><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12"/><path d="M20.5 11.5l-3 6-6 3 3-6z" fill="var(--accent)" stroke="var(--accent)"/></svg><span class="lb-lg-n">Navigation</span><span class="log">13 refits · 19%</span></button></li><li><button type="button" class="lb-lg" data-t="game" aria-pressed="false"><i class="lb-sw" style="--tc:var(--t-game)"></i><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 11h14a5 5 0 0 1 5 5v2a4 4 0 0 1-7.2 2.4L19 18h-6l-1.8 2.4A4 4 0 0 1 4 18v-2a5 5 0 0 1 5-5z"/><path d="M10 14v4M8 16h4"/><circle cx="22" cy="16" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg><span class="lb-lg-n">Games &amp; 3D</span><span class="log">12 refits · 17%</span></button></li><li><button type="button" class="lb-lg" data-t="talk" aria-pressed="false"><i class="lb-sw" style="--tc:var(--t-talk)"></i><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 7h22v14H14l-6 5v-5H5z"/><circle cx="11" cy="14" r="1.3" fill="currentColor"/><circle cx="16" cy="14" r="1.3" fill="currentColor"/><circle cx="21" cy="14" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg><span class="lb-lg-n">With readers</span><span class="log">9 refits · 13%</span></button></li><li><span class="lb-lg care"><i class="lb-sw" style="--tc:var(--t-care)"></i><span class="lb-lg-n">No topic (for the people in my stories)</span><span class="log">1 refit · 1%</span></span></li></ul>
+    <p class="lb-tip log" role="status" hidden></p>
+    <div class="lb-stats-picked" aria-live="polite"><p class="log lb-pick-h">Pick a slice or a label, and the refit cards of that kind are listed below.</p><ul class="mx-list mx-single"></ul></div>
+  </div>
+  <div class="lb-listview">
+  <section aria-labelledby="read">
+    <h2 id="read"><span class="log">Aim 01</span> Easy to read</h2>
+    <p class="sub">Reading should take no effort: you know where you are, the key lines stand out, and wide pictures turn to fit.</p>
+    <ul class="mx-list">
+      <li data-t="ux" data-date="2026-12-01"><details class="mx-card" id="mx-1201-06">
+        <summary><span class="log"><span class="mx-ico" title="Reading"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8c4-2 8-2 12 1v17c-4-3-8-3-12-1z"/><path d="M28 8c-4-2-8-2-12 1v17c4-3 8-3 12-1z"/><path d="M19.5 13h5" stroke="var(--accent)" stroke-width="2.4"/></svg></span>MX-1201-06 · 2026-12-01</span>
+        <h3>Icons: from emoji to hand-drawn lines</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>Buttons and footers used system emoji. They look different on every phone, and all those colors compete with the site.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>The recommended routes, avionics gauges, Resonates button, header and footer now share one set of line icons. The lines follow the text color, orange marks a single point, and light and dark modes switch on their own. Press Resonates, and the outline fills in.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>I didn’t replace every emoji on the site at once. The most visible ones went first, and any I missed will follow over time.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“Emoji are handy, but they’re not exactly pretty.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/archive/en.html?from=mx-1201-06#route-start">See the new icons on the recommended routes →</a>
+        </div>
+      </details></li>
+      <li data-t="media" data-date="2026-11-13"><details class="mx-card" id="mx-1113-10">
+        <summary><span class="log"><span class="mx-ico" title="Cards &amp; media"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="8" width="18" height="14" rx="2"/><path d="M8 4h18a2 2 0 0 1 2 2v12"/><path d="M11 12l6 3-6 3z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1113-10 · 2026-11-13</span>
+        <h3>Slides: the next one peeks out</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>Every slide set came with a line saying “Swipe left or right on your phone.” You had to read the instructions before you knew how to use it.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>Let the interface speak for itself. Each slide stops short of the full width, so the edge of the next one shows on the right and you know there’s more.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>The instructions came off 22 pages. If a design needs instructions, it isn’t clear enough yet.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“The best UI needs no explanation.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/gossip-flowchart/en.html?from=mx-1113-10#slides">See a set of slides →</a>
+        </div>
+      </details></li>
+      <li data-t="ux" data-date="2026-11-02"><details class="mx-card" id="mx-1102-06">
+        <summary><span class="log"><span class="mx-ico" title="Reading"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8c4-2 8-2 12 1v17c-4-3-8-3-12-1z"/><path d="M28 8c-4-2-8-2-12 1v17c4-3 8-3 12-1z"/><path d="M19.5 13h5" stroke="var(--accent)" stroke-width="2.4"/></svg></span>MX-1102-06 · 2026-11-02</span>
+        <h3>A position bar for long pages</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>Halfway down a long page, you lose track of which section you’re in and how much is left.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>One line under the header is enough: the current section, its number and a progress line. Tap ▾ to jump to another section. At the tip of the line, a tiny Starwing flies to the right.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>Pages with fewer than 3 sections don’t get the bar, and the text never shifts when it appears or folds away.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“Make it a little flashy.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/cybertron/en.html?from=mx-1102-06#toc-demo">Open the artbook and scroll down →</a>
+        </div>
+      </details></li>
+      <li data-t="ux" data-date="2026-11-13"><details class="mx-card" id="mx-1113-22">
+        <summary><span class="log"><span class="mx-ico" title="Reading"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8c4-2 8-2 12 1v17c-4-3-8-3-12-1z"/><path d="M28 8c-4-2-8-2-12 1v17c4-3 8-3 12-1z"/><path d="M19.5 13h5" stroke="var(--accent)" stroke-width="2.4"/></svg></span>MX-1113-22 · 2026-11-13</span>
+        <h3>What the author highlighted, readers can see</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>The lines I had set in bold and color in Word looked like any other sentence once they reached the site.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>The site now follows the Word file, but highlights turn teal. Orange means “you can press this” everywhere here, and a highlight shouldn’t be mistaken for a link.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>The 3 pieces that were bold from start to finish are left plain. When everything is highlighted, nothing is.</dd></div>
+        </dl>
+        <a class="mx-go btn btn-s" href="../lsa/gossip-flowchart/en.html?from=mx-1113-22#w-hi">Read a piece with highlights →</a>
+        </div>
+      </details></li>
+      <li data-t="media" data-date="2026-11-13"><details class="mx-card" id="mx-1113-02">
+        <summary><span class="log"><span class="mx-ico" title="Cards &amp; media"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="8" width="18" height="14" rx="2"/><path d="M8 4h18a2 2 0 0 1 2 2v12"/><path d="M11 12l6 3-6 3z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1113-02 · 2026-11-13</span>
+        <h3>In full screen, wide pictures turn by themselves</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>Hold your phone upright and a 16:9 picture shrinks to a thin strip in the middle of the screen.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>The site turns it for you, but only after you choose full screen yourself. Reach a tall picture or leave full screen, and everything goes back to how it was.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>No pop-up asking whether to turn it, and nothing turns on computers or tablets.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“Do it. A considerate UI is always worth doing.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/cybertron/en.html?from=mx-1113-02#album-00">Open an album on your phone →</a>
+        </div>
+      </details></li>
+      <li data-t="ux" data-date="2026-11-14"><details class="mx-card" id="mx-1114-06">
+        <summary><span class="log"><span class="mx-ico" title="Reading"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8c4-2 8-2 12 1v17c-4-3-8-3-12-1z"/><path d="M28 8c-4-2-8-2-12 1v17c4-3 8-3 12-1z"/><path d="M19.5 13h5" stroke="var(--accent)" stroke-width="2.4"/></svg></span>MX-1114-06 · 2026-11-14</span>
+        <h3>Dark mode: cards with visible edges</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>In dark mode, cards were almost as black as the background. You couldn’t tell where one card began or ended.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>Only the dark-mode border went one step lighter. You can see the edge without it stealing attention. Light mode was already clear, so it stayed the same.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>I didn’t push contrast to the limit. Outline every card heavily and the page turns into a wireframe.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“The edges of the black cards aren’t as clear as the white ones.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../en/work/index.html?from=mx-1114-06#theme-demo">Compare the portfolio cards in both modes →</a>
+        </div>
+      </details></li>
+      <li data-t="talk" data-date="2026-11-15"><details class="mx-card" id="mx-1115-07">
+        <summary><span class="log"><span class="mx-ico" title="With readers"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 7h22v14H14l-6 5v-5H5z"/><circle cx="11" cy="14" r="1.3" fill="currentColor"/><circle cx="16" cy="14" r="1.3" fill="currentColor"/><circle cx="21" cy="14" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1115-07 · 2026-11-15</span>
+        <h3>One more thing: comments, saved for the end of the piece</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>Some important follow-ups were written in LinkedIn and Vocus comments, where site-only readers never saw them. Spread them all through the article, though, and they’d bury the text.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>Comments marked in my manuscript as “OK for the personal site” now live under the signature in a “One more thing” section, folded by default, with its own stop on the position bar. Those split up by character limits are joined back together.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>Anything not marked as fine to publish stays off the site. What does go up loses any details that could identify a reader.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“It has that classic Steve Jobs ‘one more thing’ feel.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/gossip-flowchart/en.html?from=mx-1115-07#one-more-thing">See a One more thing →</a>
+        </div>
+      </details></li>
+      <li data-t="media" data-date="2026-11-15"><details class="mx-card" id="mx-1115-14">
+        <summary><span class="log"><span class="mx-ico" title="Cards &amp; media"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="8" width="18" height="14" rx="2"/><path d="M8 4h18a2 2 0 0 1 2 2v12"/><path d="M11 12l6 3-6 3z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1115-14 · 2026-11-15</span>
+        <h3>Guides: 16:9 on a computer, 4:5 on a phone</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>On a phone held upright, the text on 16:9 guided slides was so small you had to zoom in.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>Every newsletter now carries both shapes: 4:5 first on an upright phone, 16:9 first on a computer, with a “Suggested” tag on the one that fits. Switch whenever you like, or go full screen.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>I didn’t keep just one shape and ask readers to put up with it, and no pop-up asks which one you want.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“I think it looks great. I like it.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/lsa-013/en.html?from=mx-1115-14#deck-pick">See the guide to one newsletter →</a>
+        </div>
+      </details></li>
+      <li data-t="media" data-date="2026-11-19"><details class="mx-card" id="mx-1119-06">
+        <summary><span class="log"><span class="mx-ico" title="Cards &amp; media"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="8" width="18" height="14" rx="2"/><path d="M8 4h18a2 2 0 0 1 2 2v12"/><path d="M11 12l6 3-6 3z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1119-06 · 2026-11-19</span>
+        <h3>Dialogues: stills for both computers and phones</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>On a computer, one tall still filled the whole screen. You had to scroll a long way to reach the next line of dialogue.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>Each spot now holds stills in both shapes, and not one line of dialogue moved. A pair of buttons at the top opens with 4:5 on an upright phone and 16:9 on a computer, and one press switches the whole piece. When I add more 16:9 stills to the same folder, they appear by themselves.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>I didn’t put the 16:9 stills in a separate album, because that would split them from the dialogue. The hidden set isn’t downloaded.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“Really, truly awesome.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/egg-001/en.html?from=mx-1119-06#deck-pick">See an episode of the dialogues →</a>
+        </div>
+      </details></li>
+      <li data-t="ux" data-date="2026-11-20"><details class="mx-card" id="mx-1120-03">
+        <summary><span class="log"><span class="mx-ico" title="Reading"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8c4-2 8-2 12 1v17c-4-3-8-3-12-1z"/><path d="M28 8c-4-2-8-2-12 1v17c4-3 8-3 12-1z"/><path d="M19.5 13h5" stroke="var(--accent)" stroke-width="2.4"/></svg></span>MX-1120-03 · 2026-11-20</span>
+        <h3>Refit cards: title first, open the ones you want</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>The log kept growing. With every card open, it took a lot of scrolling to see what had changed.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>Computer or phone, it’s the same: you normally see just the number, date and title. The ＋ in the corner and a border that turns orange on hover show it can be opened. If you arrive from another page, that card is already open.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>No “Open all” button, and no “Tap a card to see more” instructions.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“I’d really like these refit cards to fold.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote>
+        </div>
+      </details></li>
+      <li data-t="media" data-date="2026-11-22"><details class="mx-card" id="mx-1122-01">
+        <summary><span class="log"><span class="mx-ico" title="Cards &amp; media"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="8" width="18" height="14" rx="2"/><path d="M8 4h18a2 2 0 0 1 2 2v12"/><path d="M11 12l6 3-6 3z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1122-01 · 2026-11-22</span>
+        <h3>One more thing: videos show their covers</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>My comments mention YouTube videos, singers’ Instagram pages and channels. Once moved to the site, only text was left, and readers had to go searching.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>Each video gets one large cover that opens YouTube in a new tab. Titles sit under their own covers, with notes and copyright once at the end. Pages with no single video, like an Instagram or channel page, get one orange link with ↗.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>No embedded player: until you press something, the page loads nothing from YouTube. And I don’t make a thumbnail card for every single link.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“Clean and professional.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/kim-lin-taipei/en.html?from=mx-1122-01#one-more-thing">See a One more thing with videos →</a>
+        </div>
+      </details></li>
+      <li data-t="ux" data-date="2026-11-24"><details class="mx-card" id="mx-1124-10">
+        <summary><span class="log"><span class="mx-ico" title="Reading"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8c4-2 8-2 12 1v17c-4-3-8-3-12-1z"/><path d="M28 8c-4-2-8-2-12 1v17c4-3 8-3 12-1z"/><path d="M19.5 13h5" stroke="var(--accent)" stroke-width="2.4"/></svg></span>MX-1124-10 · 2026-11-24</span>
+        <h3>Subheadings: see the shape of an article at a glance</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>Long articles were paragraphs from top to bottom. Subheadings were the same size as the text, so you couldn’t tell which part you were in or what came next.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>Short lines that I open with an emoji are my section titles, so the site turns them into subheadings at about 24px. Any wrong guess gets corrected line by line.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>I don’t go back and edit dozens of Word files. Memorable lines that don’t open with an emoji aren’t forced into being headings.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“Works great. Do the same for the other articles and life notes.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/handshake-export-control/en.html?from=mx-1124-10">Read a piece with subheadings →</a>
+        </div>
+      </details></li>
+      <li data-t="media" data-date="2026-12-12"><details class="mx-card" id="mx-1212-23">
+        <summary><span class="log"><span class="mx-ico" title="Cards &amp; media"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="8" width="18" height="14" rx="2"/><path d="M8 4h18a2 2 0 0 1 2 2v12"/><path d="M11 12l6 3-6 3z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1212-23 · 2026-12-12</span>
+        <h3>One more thing: comments can have photos too</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>The comment exchanges after an article were text only. When a shop or a dish came up, readers could only imagine it.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>The picture list can now say exactly which line of which comment a photo follows. The photo appears right there, with alt text like any other.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>Photos appear only with that line, and the layout of the article itself doesn’t move. Readers’ comments are still rephrased first, never quoted word for word.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“Can pictures go up too?”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/admire-not-worship/en.html?from=mx-1212-23">See the One more thing in “Admire, don’t worship” →</a>
+        </div>
+      </details></li>
+      <li data-t="ux" data-date="2026-12-25"><details class="mx-card" id="mx-1225-02">
+        <summary><span class="log"><span class="mx-ico" title="Reading"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8c4-2 8-2 12 1v17c-4-3-8-3-12-1z"/><path d="M28 8c-4-2-8-2-12 1v17c4-3 8-3 12-1z"/><path d="M19.5 13h5" stroke="var(--accent)" stroke-width="2.4"/></svg></span>MX-1225-02 · 2026-12-25</span>
+        <h3>Orange means you can press it</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>Some entrances were buttons and some were just a line of orange text. Readers had to guess what could be pressed.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>Nearly two hundred orange text links across the site became one kind of orange-bordered button. The rows of the five layers got a larger orange “＋” on the right, so it’s obvious they open.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>No “click here” notes. Links inside sentences stay as they were, so reading isn’t interrupted.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“On my site, orange means you can press it.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../en/lsa/index.html?from=mx-1225-02#h-layers">See the “＋” on the five layers →</a>
+        </div>
+      </details></li>
+      <li data-t="media" data-date="2026-12-25"><details class="mx-card" id="mx-1225-04">
+        <summary><span class="log"><span class="mx-ico" title="Cards &amp; media"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="8" width="18" height="14" rx="2"/><path d="M8 4h18a2 2 0 0 1 2 2v12"/><path d="M11 12l6 3-6 3z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1225-04 · 2026-12-25</span>
+        <h3>Guide cards: turn the pages like a book</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>Swiping cards to the left one at a time felt like a photo album. It never gave the feeling of finishing a book.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>The same cards are now bound into a book. Press either side, drag a page, or use the keyboard. Tall cards open as two pages on a computer and one at a time on a phone. In the manuals, the contents page and buttons work too, and the whole book downloads as a PDF.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>Sets that mix tall and wide pictures aren’t forced into a book. If your device is set to reduce motion, pages simply change.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“I love that paper-like feel when you turn the pages.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/starwing-crew/en.html?from=mx-1225-04#slides">Turn a few pages →</a>
+        </div>
+      </details></li>
+      <li data-t="media" data-date="2026-12-25"><details class="mx-card" id="mx-1225-09">
+        <summary><span class="log"><span class="mx-ico" title="Cards &amp; media"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="8" width="18" height="14" rx="2"/><path d="M8 4h18a2 2 0 0 1 2 2v12"/><path d="M11 12l6 3-6 3z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1225-09 · 2026-12-25</span>
+        <h3>Phone held sideways: the buttons move to the sides</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>Opening a wide manual on a phone looked full screen but wasn’t, so the picture didn’t turn. Once you did turn the phone, the buttons above and below ate into the height.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>Open a wide book and it goes full screen and turns sideways at once. Contents and Back move to the left, Close and Next to the right, and the book uses the full height. Close it, and you’re back where you were reading.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>Upright phones, tablets and computers stay as they were. If a phone’s browser won’t let the page turn, there’s no lecture and no forcing it.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“Full screen doesn’t turn sideways by itself.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/cybertron/en.html?from=mx-1225-09#album-00">Open the site guide on your phone →</a>
+        </div>
+      </details></li>
+      <li data-t="ux" data-date="2026-12-26"><details class="mx-card" id="mx-1226-08">
+        <summary><span class="log"><span class="mx-ico" title="Reading"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8c4-2 8-2 12 1v17c-4-3-8-3-12-1z"/><path d="M28 8c-4-2-8-2-12 1v17c4-3 8-3 12-1z"/><path d="M19.5 13h5" stroke="var(--accent)" stroke-width="2.4"/></svg></span>MX-1226-08 · 2026-12-26</span>
+        <h3>Before anything is erased, Ginni asks once more</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>Some of the “clear” buttons erased everything on the spot, with no chance to change your mind.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>Before clearing, Ginni tells you what you’d lose. The confirm button moves to the other side so a double tap won’t set it off, and tapping outside the window counts as “Keep it.” You can download all your records and bring them to a new phone.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>No typing “I’m sure,” and the cancel button is never hidden.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“There should be one more moment to confirm out loud.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/suitcase/en.html?from=mx-1226-08">Take your records from the suitcase →</a>
+        </div>
+      </details></li>
+      <li data-t="media" data-date="2026-12-26"><details class="mx-card" id="mx-1226-10">
+        <summary><span class="log"><span class="mx-ico" title="Cards &amp; media"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="8" width="18" height="14" rx="2"/><path d="M8 4h18a2 2 0 0 1 2 2v12"/><path d="M11 12l6 3-6 3z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1226-10 · 2026-12-26</span>
+        <h3>My Passport: flips like a real one</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>Manuals and cards could be turned like a book, yet the passport, the most book-like thing here, still slid sideways page by page.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>The passport now turns the same way: press either side, drag, or use the arrow keys. Two pages at once on a computer, one on a phone, and the cover lifts a corner first.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>Only the way it turns changed. Every page and stamp is exactly as it was.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“It doesn’t feel like a page-turning e-book.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../en/about/index.html?from=mx-1226-10">Turn the pages of my passport →</a>
+        </div>
+      </details></li>
+      <li data-t="talk" data-date="2026-12-27"><details class="mx-card" id="mx-1227-05">
+        <summary><span class="log"><span class="mx-ico" title="With readers"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 7h22v14H14l-6 5v-5H5z"/><circle cx="11" cy="14" r="1.3" fill="currentColor"/><circle cx="16" cy="14" r="1.3" fill="currentColor"/><circle cx="21" cy="14" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1227-05 · 2026-12-27</span>
+        <h3>Changing phones: move your luggage in, and nothing gets lost</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>Putting a saved file back used to overwrite everything on your phone. If the file was older, you ended up with fewer lit stars.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>Uploading now means “Bring it in”: the stars, stamps and stickers from both sides are kept, and duplicates count once. Before a download, Ginni asks whether to include your name and photo.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>If part of a file can’t be read, the site skips it and tells you how many items it skipped. It doesn’t pretend everything worked.</dd></div>
+        </dl>
+        <a class="mx-go btn btn-s" href="../lsa/suitcase/en.html?from=mx-1227-05">Move your records in the suitcase →</a>
+        </div>
+      </details></li>
+    </ul>
+  </section>
+  <section aria-labelledby="find">
+    <h2 id="find"><span class="log">Aim 02</span> Easy to find</h2>
+    <p class="sub">You can find the piece you want: a starting point for your first visit, and suggestions from a single sentence.</p>
+    <ul class="mx-list">
+      <li data-t="search" data-date="2026-11-06"><details class="mx-card" id="mx-1106-01">
+        <summary><span class="log"><span class="mx-ico" title="Finding articles"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/><circle cx="14" cy="14" r="3" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1106-01 · 2026-11-06</span>
+        <h3>First visit? Start with these three</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>A first-time visitor faces dozens of pieces and doesn’t know where to begin.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>The home page recommends three: one work case, one article and one dialogue, one of each kind.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>Not the newest ones, but the ones that make sense with no background.</dd></div>
+        </dl>
+        <a class="mx-go btn btn-s" href="../en/index.html?from=mx-1106-01#h-first">See the three on the home page →</a>
+        </div>
+      </details></li>
+      <li data-t="search" data-date="2026-10-22"><details class="mx-card" id="mx-1022-08">
+        <summary><span class="log"><span class="mx-ico" title="Finding articles"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/><circle cx="14" cy="14" r="3" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1022-08 · 2026-10-22</span>
+        <h3>All transmissions: every route on one page</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>My pieces are scattered across LinkedIn, Vocus and Substack. Finding one meant searching several platforms.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>One page lists everything I’ve published, month by month. You can show only life notes, newsletters or little dramas, and anything readable here opens right away.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>Drafts and private notes aren’t listed. Only pieces with a date in my Word catalogue count as published.</dd></div>
+        </dl>
+        <a class="mx-go btn btn-s" href="../lsa/archive/en.html?from=mx-1022-08">See all transmissions →</a>
+        </div>
+      </details></li>
+      <li data-t="search" data-date="2026-11-07"><details class="mx-card" id="mx-1107-08">
+        <summary><span class="log"><span class="mx-ico" title="Finding articles"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/><circle cx="14" cy="14" r="3" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1107-08 · 2026-11-07</span>
+        <h3>Find 3: say one sentence, get three articles</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>You can’t tell which piece speaks to you. All you can do is guess from the titles.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>Type a sentence about whatever has you stuck lately, and the site suggests 3 pieces with similar wording. If nothing comes close, it lists the situation behind each piece so you can choose yourself.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>What you type isn’t sent or recorded. The comparison happens only in your own browser.</dd></div>
+        </dl>
+        <a class="mx-go btn btn-s" href="../lsa/archive/en.html?from=mx-1107-08#finder-h">Try Find 3 →</a>
+        </div>
+      </details></li>
+      <li data-t="search" data-date="2026-11-13"><details class="mx-card" id="mx-1113-17">
+        <summary><span class="log"><span class="mx-ico" title="Finding articles"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/><circle cx="14" cy="14" r="3" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1113-17 · 2026-11-13</span>
+        <h3>Star map: replay and cruise</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>A list shows only titles. It can’t show how 71 transmissions relate to one another.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>So they’re drawn as seven star systems, with similar topics close together. There are two play buttons: one lights the stars in order of publication, the other sends the Starwing along the main route, stop by stop.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>Readers who prefer reduced motion see the finished map, with no animation.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“I like it a lot. Put it on the real page.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/archive/en.html?from=mx-1113-17#starmap">Switch All transmissions to the star map →</a>
+        </div>
+      </details></li>
+      <li data-t="nav" data-date="2026-11-14"><details class="mx-card" id="mx-1114-07">
+        <summary><span class="log"><span class="mx-ico" title="Navigation"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12"/><path d="M20.5 11.5l-3 6-6 3 3-6z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1114-07 · 2026-11-14</span>
+        <h3>Beyond work: the takeaway first, then the article</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>People who came for my work history didn’t see what the writing side had to do with them, and wouldn’t go out of their way to look.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>Three picks sit at the bottom of the work page. Each has its topic beside the date and one line on why it’s worth reading. You get the takeaway first, then decide whether to open it.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>No big banner at the top, and no feed of new posts. The work page is about reporting results.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“Conclusion first, then the reasoning. That suits professionals.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../en/work/index.html?from=mx-1114-07#h-read">See the three on the work page →</a>
+        </div>
+      </details></li>
+      <li data-t="nav" data-date="2026-11-15"><details class="mx-card" id="mx-1115-01">
+        <summary><span class="log"><span class="mx-ico" title="Navigation"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12"/><path d="M20.5 11.5l-3 6-6 3 3-6z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1115-01 · 2026-11-15</span>
+        <h3>“Take a look” lands on the exact spot and brings you back</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>Following a “take a look” link from this page often dropped you at the top of another page, and you had to find the feature yourself. To return, all you had was the Back button.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>Now you land on the feature itself, and a teal ring flashes around it. If there’s something to type, the box lights up, then the button. If you need to scroll, Ginni tells you. An orange “← Back to the maintenance log” button waits at the bottom left and returns you to the card you came from.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>No “please scroll down” notes. And when light and dark modes are demonstrated, your own choice isn’t changed.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“Readers should know what to press.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/archive/en.html?from=mx-1115-01#starmap">Try it once: go to the star map →</a>
+        </div>
+      </details></li>
+      <li data-t="talk" data-date="2026-11-16"><details class="mx-card" id="mx-1116-04">
+        <summary><span class="log"><span class="mx-ico" title="With readers"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 7h22v14H14l-6 5v-5H5z"/><circle cx="11" cy="14" r="1.3" fill="currentColor"/><circle cx="16" cy="14" r="1.3" fill="currentColor"/><circle cx="21" cy="14" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1116-04 · 2026-11-16</span>
+        <h3>Send me a message: it remembers which piece you came from</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>You finish a piece and want to respond. After pressing “Send me a message,” you had to type which one you’d read.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>Come from the bottom of an article and the message page shows “Replying to: (title)” and sends that along. If you’d rather not link it, press “✕ Clear.”</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>Text in the address is never shown directly. The page only accepts this site’s own article codes, so made-up ones don’t appear.</dd></div>
+        </dl>
+        <a class="mx-go btn btn-s" href="../lsa/gossip-flowchart/en.html?from=mx-1116-04#transmit-cta">Go to the end of an article →</a>
+        </div>
+      </details></li>
+      <li data-t="nav" data-date="2026-11-16"><details class="mx-card" id="mx-1116-05">
+        <summary><span class="log"><span class="mx-ico" title="Navigation"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12"/><path d="M20.5 11.5l-3 6-6 3 3-6z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1116-05 · 2026-11-16</span>
+        <h3>Home page: two boarding passes, choose your gate</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>A first-time visitor had to read two paragraphs to learn that work and writing are separate paths.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>The two entrances became two separate boarding passes, with FROM LSA-711 → TO WORK / LSA, a gate number and a Starwing flying across. The real counts below (cases, articles, easter eggs) are worked out by the program each time.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>No numbers typed by hand, and no “click here to enter.” The ticket already says where you’re going.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“The ship should fly a bit farther.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../en/index.html?from=mx-1116-05#gates">See the two boarding passes on the home page →</a>
+        </div>
+      </details></li>
+      <li data-t="nav" data-date="2026-11-17"><details class="mx-card" id="mx-1117-09">
+        <summary><span class="log"><span class="mx-ico" title="Navigation"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12"/><path d="M20.5 11.5l-3 6-6 3 3-6z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1117-09 · 2026-11-17</span>
+        <h3>Deck plan: lost? See the whole ship at a glance</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>As the site grew, first-time visitors couldn’t tell what places there were or where they stood.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>The whole site is drawn as the Starwing’s deck plan. The terminal is the runway, and every cabin from nose to tail can be pressed. Counts are worked out by the program, and the page you came from is marked “You are here.” It’s available in every language of the site.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>It isn’t squeezed into the top navigation. The navigation bar is already a map, and it’s full on phones. The links are at the bottom of every page and on the page-not-found (404) screen, where lost people look.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“The Starwing’s silhouette… that would be gorgeous, right?”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../en/deck-plan/index.html?from=mx-1117-09">Open the deck plan →</a>
+        </div>
+      </details></li>
+      <li data-t="nav" data-date="2026-11-17"><details class="mx-card" id="mx-1117-10">
+        <summary><span class="log"><span class="mx-ico" title="Navigation"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12"/><path d="M20.5 11.5l-3 6-6 3 3-6z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1117-10 · 2026-11-17</span>
+        <h3>Creations page: two doors, and the pictures tell you where they lead</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>The page opened with “Read articles” and “See stories &amp; visuals” as two small lines of text. The two most important entrances were the least noticeable things on it.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>They became two picture cards, side by side. Articles got the pair in everyday clothes against the city at night. Stories got them in uniform in the Starwing lounge. One shows everyday life, one shows the world of the story, and the whole card can be pressed.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>No repeated picture on the same page. The cards mention only what’s really behind them, with no numbers you couldn’t find inside.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“It needs to be more eye-catching.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../en/lsa/index.html?from=mx-1117-10#lsa-doors">See the picture cards on the Creations page →</a>
+        </div>
+      </details></li>
+      <li data-t="search" data-date="2026-11-19"><details class="mx-card" id="mx-1119-07">
+        <summary><span class="log"><span class="mx-ico" title="Finding articles"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/><circle cx="14" cy="14" r="3" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1119-07 · 2026-11-19</span>
+        <h3>All transmissions: three cards, each with someone in charge</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>The header held an intro, a guide, the article finder, tabs, filters and counts, stacked in layers. Every layer was equally loud, so you couldn’t tell where to look first.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>Now there are three cards. Cabin Manager Ginni asks what has you stuck lately (the lead, with a tinted background). Captain Julian’s boarding pass shows newcomers around. The last holds the list and filters. The first two sit side by side on a computer and stack on a phone.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>The characters aren’t there as decoration around the edges. Explanations the list already had, and repeated counts, were removed.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“That looks much better.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/archive/en.html?from=mx-1119-07">See the three cards on All transmissions →</a>
+        </div>
+      </details></li>
+      <li data-t="search" data-date="2026-11-27"><details class="mx-card" id="mx-1127-03">
+        <summary><span class="log"><span class="mx-ico" title="Finding articles"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/><circle cx="14" cy="14" r="3" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1127-03 · 2026-11-27</span>
+        <h3>Transmission calendar: press a day, see that day</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>To see which month I wrote the most, or what went out on a given day, you had to scroll all the way down the list.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>All transmissions gained a “Calendar” view: 12 boxes a year show how many pieces each month had. Press a month to open it, then a day to list that day’s transmissions. The latest day flashes blue three times.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>There’s no second set of data. The calendar is the same list, arranged another way, and scheduled pieces still stay hidden until their time.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“Show how many pieces each month has, laid out like a calendar.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/archive/en.html?from=mx-1127-03#calendar">Open the transmission calendar →</a>
+        </div>
+      </details></li>
+      <li data-t="nav" data-date="2026-11-27"><details class="mx-card" id="mx-1127-07">
+        <summary><span class="log"><span class="mx-ico" title="Navigation"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12"/><path d="M20.5 11.5l-3 6-6 3 3-6z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1127-07 · 2026-11-27</span>
+        <h3>Avionics bay: small tools get a room of their own</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>The small tools I build, such as a stock-market weather gauge, live on other sites, and nothing here led to them.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>Behind the cockpit there’s now an “Avionics bay.” Each tool is a gauge on the panel with its own line icon, and pressing it opens the tool’s own site in a new tab. The deck plan’s counts update to match.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>The tools’ code isn’t moved into this site, so each can be updated without affecting the other. They give no investment advice. The gauges only organize public information.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“market_weather is a kind of avionics system.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../en/avionics/index.html?from=mx-1127-07">Step into the avionics bay →</a>
+        </div>
+      </details></li>
+      <li data-t="search" data-date="2026-11-29"><details class="mx-card" id="mx-1129-08">
+        <summary><span class="log"><span class="mx-ico" title="Finding articles"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/><circle cx="14" cy="14" r="3" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1129-08 · 2026-11-29</span>
+        <h3>Cabin filters: they work in all three views</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>The cabin filter belonged to the list only. Switch to the calendar or star map and it folded away, so “a calendar of just the newsletters” was impossible.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>The filter moved to the top and is shared by the list, calendar and star map. The calendar counts only the cabin you picked, and on the star map the other stars fade. Each time you change views, Ginni explains in one line what to press.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>Stars you didn’t pick fade but don’t vanish, so the constellations keep their shape. The address remembers your choice, and a shared link opens the same way.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“The cabin filter doesn’t have to belong to the list alone.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/archive/en.html?from=mx-1129-08#calendar-B">See a calendar of newsletters only →</a>
+        </div>
+      </details></li>
+      <li data-t="search" data-date="2026-11-30"><details class="mx-card" id="mx-1130-01">
+        <summary><span class="log"><span class="mx-ico" title="Finding articles"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/><circle cx="14" cy="14" r="3" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1130-01 · 2026-11-30</span>
+        <h3>Recommended routes: don’t want to choose? Just follow the route</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>A first-time visitor faces dozens of transmissions and doesn’t know where to start. Find 3 needs a sentence ready in mind.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>Ginni suggests 5 routes. Hover to learn what a route is about and who it’s for, then press it to see the waypoints in order. There’s also a 🪂 airdrop that lands you on a random piece each time.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>A route just links existing pieces in a new order. Nothing extra is written for it. Airdrops only land on pieces on this site, never somewhere else.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“It’s like a capsule-toy machine, or the Kinder Surprise eggs of my childhood. There’s something in every one.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/archive/en.html?from=mx-1130-01#route-start">See the recommended routes →</a>
+        </div>
+      </details></li>
+      <li data-t="search" data-date="2026-12-07"><details class="mx-card" id="mx-1207-03">
+        <summary><span class="log"><span class="mx-ico" title="Finding articles"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/><circle cx="14" cy="14" r="3" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1207-03 · 2026-12-07</span>
+        <h3>Maintenance log: by topic, for the list and the calendar together</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>The log had passed forty refit cards, with more to come. To find one kind, or see what was changed on which days, you had to scroll from top to bottom.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>A filter card at the top sorts refits into 6 kinds: Reading, Cards &amp; media, Finding articles, Navigation, Games &amp; 3D, With readers. Pick one and the list keeps only that kind. In the calendar you see how many refits each month had and on which days, and pressing a day lists its cards.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>It works the same way as the filter on All transmissions. I didn’t invent another kind. The address remembers the topic and view you chose.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“Much easier to find things now.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="en.html?from=mx-1207-03#calendar">Switch to the calendar →</a>
+        </div>
+      </details></li>
+      <li data-t="search" data-date="2026-12-08"><details class="mx-card" id="mx-1208-04">
+        <summary><span class="log"><span class="mx-ico" title="Finding articles"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/><circle cx="14" cy="14" r="3" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1208-04 · 2026-12-08</span>
+        <h3>Maintenance log: see at a glance where the work goes</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>Card by card, you can’t tell which part of the ship is worked on most, or what a given month was about.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>The filter card gained a “Share” view: a donut and its labels show how many refits each of the 6 kinds had, and what share of the total, with the cutoff date. Press a slice to see only that kind. The thin bars in the calendar use the same colors.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>Orange isn’t used as a topic color, because here it means “you can press this.” Color is never the only cue either. The labels always give the name and the number.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“Let’s try a pie chart, or some chart that fits and that you can play with.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="en.html?from=mx-1208-04#stats">Switch to the share view →</a>
+        </div>
+      </details></li>
+      <li data-t="nav" data-date="2026-12-08"><details class="mx-card" id="mx-1208-05">
+        <summary><span class="log"><span class="mx-ico" title="Navigation"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12"/><path d="M20.5 11.5l-3 6-6 3 3-6z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1208-05 · 2026-12-08</span>
+        <h3>Work page: get to know me quickly</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>A first-time visitor to the work page had to read the whole history and the cases before working out what this person is good at.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>Below the header there’s now a “30-second briefing”: three sentences and a one-line profile. Switch to the “capability route map” and four cards line up what I did, the problem it solved, the core skills used, and the results in words and numbers. Each links to a case or my experience.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>It uses only experience and figures that were already public, with no new claims. My colleagues can see the work page too, so there’s no job-hunting language.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“If it takes cards or a switch to show it, do it.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../en/work/index.html?from=mx-1208-05#h-value">Read the 30-second briefing →</a>
+        </div>
+      </details></li>
+      <li data-t="nav" data-date="2026-12-11"><details class="mx-card" id="mx-1211-05">
+        <summary><span class="log"><span class="mx-ico" title="Navigation"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12"/><path d="M20.5 11.5l-3 6-6 3 3-6z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1211-05 · 2026-12-11</span>
+        <h3>Deck plan: a photo for every cabin</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>The deck plan had only cabin names and a line of text each. A dozen or so cabins all looked alike, and it was hard to pick one to enter first.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>Every cabin now has a photo of the captain and cabin manager in that very room. Put a photo in the folder and the next build applies it. Cropping favors the people, with separate layouts for phones and computers.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>Photos fade out at one side of the box. The cabin’s name and description still come first, so a dozen photos don’t crowd the page.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“Focus on the people as much as possible.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../en/deck-plan/index.html?from=mx-1211-05">See the deck plan →</a>
+        </div>
+      </details></li>
+      <li data-t="talk" data-date="2026-12-13"><details class="mx-card" id="mx-1213-09">
+        <summary><span class="log"><span class="mx-ico" title="With readers"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 7h22v14H14l-6 5v-5H5z"/><circle cx="11" cy="14" r="1.3" fill="currentColor"/><circle cx="16" cy="14" r="1.3" fill="currentColor"/><circle cx="21" cy="14" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1213-09 · 2026-12-13</span>
+        <h3>At the end of an article: share this piece</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>To pass an article to a friend, you had to copy the address yourself, and on a phone you first had to find the browser’s menu.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>Under “Resonates” there’s now a “Share this” button. On a phone it opens the iPhone or Android share sheet, with LINE and messages inside. On a computer it copies the link. What gets shared is the clean, official address.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>No row of social media buttons, and no code loaded from social platforms.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“Android and Apple should each have their own way of doing it.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/admire-not-worship/en.html?from=mx-1213-09">Go to the end of an article and share it →</a>
+        </div>
+      </details></li>
+      <li data-t="nav" data-date="2026-12-19"><details class="mx-card" id="mx-1219-03">
+        <summary><span class="log"><span class="mx-ico" title="Navigation"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12"/><path d="M20.5 11.5l-3 6-6 3 3-6z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1219-03 · 2026-12-19</span>
+        <h3>Creations: read, watch or play</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>This section had grown beyond words, with stories, visuals and mini games too. The name “Writing” covered only the articles.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>The second section was renamed “Creations” (LSA-711). It now opens with three cards: read articles, see stories &amp; visuals, play mini games &amp; avionics tools. Pick one and you’re off.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>The address /lsa/ stays, so old links still work. Earlier refit records keep the name they used at the time.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“Let’s go with ‘Creations LSA-711.’”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../en/lsa/index.html?from=mx-1219-03#lsa-doors">Pick a path →</a>
+        </div>
+      </details></li>
+      <li data-t="search" data-date="2026-12-22"><details class="mx-card" id="mx-1222-01">
+        <summary><span class="log"><span class="mx-ico" title="Finding articles"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/><circle cx="14" cy="14" r="3" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1222-01 · 2026-12-22</span>
+        <h3>Home page: say what has you stuck lately</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>“Find 3” was tucked inside All transmissions, where first-time visitors to the home page never saw it.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>A button now sits below the “First visit” section. It takes you straight to the input box, and one sentence gets you 3 pieces.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>The home page doesn’t get an identical input box of its own. One is enough.</dd></div>
+        </dl>
+        <a class="mx-go btn btn-s" href="../en/index.html?from=mx-1222-01#h-first">Find 3 from the home page →</a>
+        </div>
+      </details></li>
+      <li data-t="search" data-date="2026-12-25"><details class="mx-card" id="mx-1225-01">
+        <summary><span class="log"><span class="mx-ico" title="Finding articles"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/><circle cx="14" cy="14" r="3" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1225-01 · 2026-12-25</span>
+        <h3>Creations: five routes, five boarding passes</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>The Creations page showed the latest transmissions, but not which one to start with.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>The five recommended routes became five boarding passes. Each says who it suits and where it stops. Pick one and that route opens right away.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>Two duplicate entrances came off the same page. Add one thing, take one away.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“Do the route boarding passes and the subtraction together.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../en/lsa/index.html?from=mx-1225-01#h-routes">Pick a boarding pass →</a>
+        </div>
+      </details></li>
+      <li data-t="nav" data-date="2026-12-25"><details class="mx-card" id="mx-1225-13">
+        <summary><span class="log"><span class="mx-ico" title="Navigation"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12"/><path d="M20.5 11.5l-3 6-6 3 3-6z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1225-13 · 2026-12-25</span>
+        <h3>Star map: the pieces you’ve read light up</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>With more than eighty transmissions, you come back a few days later and can’t remember which ones you read or where you stopped.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>Finish a piece and a star lights up on the star map. Ginni shows you the way at the end of the article. Next time, the home page takes you back to where you stopped.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>The record stays in your own browser, with no sign-in. For first-time visitors, the home page looks the same as before.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“The star map should show up in front of readers by itself.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/archive/en.html#starmap">Open the star map →</a>
+        </div>
+      </details></li>
+      <li data-t="nav" data-date="2026-12-26"><details class="mx-card" id="mx-1226-13">
+        <summary><span class="log"><span class="mx-ico" title="Navigation"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12"/><path d="M20.5 11.5l-3 6-6 3 3-6z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1226-13 · 2026-12-26</span>
+        <h3>The orange plus: this can be opened</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>FAQ answers, work cases and refit cards all open up, but each had its own symbol. Some were almost too small to see.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>They all became an orange “＋” in a circle that turns into “－” when open. Wherever you see it, it means the same thing.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>Hints like “see details” were removed. The symbol explains itself.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“I think it stands out more, and it looks better too.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../qa/en.html?from=mx-1226-13">Open a question in the FAQ →</a>
+        </div>
+      </details></li>
+    </ul>
+  </section>
+  <section aria-labelledby="fun">
+    <h2 id="fun"><span class="log">Aim 03</span> A little fun, never cluttered, never pushy</h2>
+    <p class="sub">Fun is a bonus, not a distraction: games, 3D and music all wait until you press.</p>
+    <ul class="mx-list">
+      <li data-t="search" data-date="2026-11-12"><details class="mx-card" id="mx-1112-09">
+        <summary><span class="log"><span class="mx-ico" title="Finding articles"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/><circle cx="14" cy="14" r="3" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1112-09 · 2026-11-12</span>
+        <h3>Latest transmissions: only the 5 most recent dates</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>The writing page opened with all 75 transmissions spread out in front of you.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>Only the 5 most recent dates are listed, with everything from the same day together. For the rest, there’s one link right below.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>Not everything belongs in the first screen.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“That’s showing too much. The top 5 dates should be enough.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../en/lsa/index.html?from=mx-1112-09#h-latest">See the latest transmissions on the Creations page →</a>
+        </div>
+      </details></li>
+      <li data-t="media" data-date="2026-10-23"><details class="mx-card" id="mx-1023-02">
+        <summary><span class="log"><span class="mx-ico" title="Cards &amp; media"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="8" width="18" height="14" rx="2"/><path d="M8 4h18a2 2 0 0 1 2 2v12"/><path d="M11 12l6 3-6 3z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1023-02 · 2026-10-23</span>
+        <h3>Music and video start only when you press</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>You open a page and music suddenly plays, or your phone quietly downloads a video in the background.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>On the artbook page, a small card slides in at the bottom right and you choose [▶ Play] or [■ No thanks]. Videos download only after you press play. Your choice is remembered only in your own browser.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>No autoplay. And if the card says there’s music, there really is.</dd></div>
+        </dl>
+        <a class="mx-go btn btn-s" href="../lsa/cybertron/en.html?from=mx-1023-02#h-videos">Go to the artbook and have a listen →</a>
+        </div>
+      </details></li>
+      <li data-t="game" data-date="2026-11-07"><details class="mx-card" id="mx-1107-09">
+        <summary><span class="log"><span class="mx-ico" title="Games &amp; 3D"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 11h14a5 5 0 0 1 5 5v2a4 4 0 0 1-7.2 2.4L19 18h-6l-1.8 2.4A4 4 0 0 1 4 18v-2a5 5 0 0 1 5-5z"/><path d="M10 14v4M8 16h4"/><circle cx="22" cy="16" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1107-09 · 2026-11-07</span>
+        <h3>Mini game: the 38-light-year voyage</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>The articles are long, and some people want a relaxed look at what’s here first.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>So I made a 60-second mini game. You pilot the Starwing to LSA-711, and every signal you pick up is a real article. When you arrive, you get a list of the ones you received.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>Hitting noise only slows you down, so you can’t fail. There are no sound effects, and readers who prefer reduced motion go straight to the list.</dd></div>
+        </dl>
+        <a class="mx-go btn btn-s" href="../lsa/lab/voyage/en.html?from=mx-1107-09#voyage">Set off →</a>
+        </div>
+      </details></li>
+      <li data-t="game" data-date="2026-10-30"><details class="mx-card" id="mx-1030-01">
+        <summary><span class="log"><span class="mx-ico" title="Games &amp; 3D"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 11h14a5 5 0 0 1 5 5v2a4 4 0 0 1-7.2 2.4L19 18h-6l-1.8 2.4A4 4 0 0 1 4 18v-2a5 5 0 0 1 5-5z"/><path d="M10 14v4M8 16h4"/><circle cx="22" cy="16" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1030-01 · 2026-10-30</span>
+        <h3>3D tours: step in only if you want to look around</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>The artbook had only flat images, which couldn’t show what the ship looks like inside.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>The tours sit in the artbook and open in a new tab, so only people who want to explore go in. They work on phones too, with a note that a computer runs them more smoothly.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>They connect to no outside sites and store no reader data. I had the code read through once before it went up.</dd></div>
+        </dl>
+        <a class="mx-go btn btn-s" href="../lsa/cybertron/en.html?from=mx-1030-01#h-tours">Find the 3D tours in the artbook →</a>
+        </div>
+      </details></li>
+      <li data-t="nav" data-date="2026-11-14"><details class="mx-card" id="mx-1114-09">
+        <summary><span class="log"><span class="mx-ico" title="Navigation"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12"/><path d="M20.5 11.5l-3 6-6 3 3-6z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1114-09 · 2026-11-14</span>
+        <h3>Two crew members on the entrance card</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>The card linking work and writing was text only, so it was easy to scroll right past.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>Ginni and Julian joined the card. On a computer they’re on the right and fade out toward the left. On a phone they’re at the top and fade down into the card. The text never covers them, and the page you open shows the same picture.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>The picture doesn’t go behind the text. Words would cover their faces and be harder to read.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“Beautiful.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../en/work/index.html?from=mx-1114-09#logbook-entry">See the entrance card on the work page →</a>
+        </div>
+      </details></li>
+      <li data-t="game" data-date="2026-11-18"><details class="mx-card" id="mx-1118-02">
+        <summary><span class="log"><span class="mx-ico" title="Games &amp; 3D"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 11h14a5 5 0 0 1 5 5v2a4 4 0 0 1-7.2 2.4L19 18h-6l-1.8 2.4A4 4 0 0 1 4 18v-2a5 5 0 0 1 5-5z"/><path d="M10 14v4M8 16h4"/><circle cx="22" cy="16" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1118-02 · 2026-11-18</span>
+        <h3>The 38-light-year voyage: before takeoff, who am I?</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>The screen before takeoff had only instructions and a “Take off” button. The right half was empty, and nothing hinted at what you’d take home.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>Four cards now stand on the right, blurred to color with a big question mark. You can tell they’re different, but not what they are. Press any of them to take off, and the answer comes on arrival.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>The upgrade rules aren’t written anywhere. Even the words “boarding pass” are left out. The image files are only 16px wide, so opening them separately reveals nothing.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“Blur it until you can’t even make out a figure. That’s what makes it a surprise.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/lab/voyage/en.html?from=mx-1118-02#voyage">Take a guess →</a>
+        </div>
+      </details></li>
+      <li data-t="game" data-date="2026-11-17"><details class="mx-card" id="mx-1117-01">
+        <summary><span class="log"><span class="mx-ico" title="Games &amp; 3D"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 11h14a5 5 0 0 1 5 5v2a4 4 0 0 1-7.2 2.4L19 18h-6l-1.8 2.4A4 4 0 0 1 4 18v-2a5 5 0 0 1 5-5z"/><path d="M10 14v4M8 16h4"/><circle cx="22" cy="16" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1117-01 · 2026-11-17</span>
+        <h3>The 38-light-year voyage: land and get a boarding pass</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>When the mini game ended, that was it. There was nothing to take with you.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>On arrival, Ginni announces your cabin class. The more signals you picked up, the higher it is. The pass shows this trip’s destination, seat and signal count. Add your name if you like, and download it as a tall or wide PNG.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>The game page doesn’t spell out the upgrade rules. Your name isn’t sent anywhere and stays only in your browser. The pass’s colors depend on the cabin class alone, not on light or dark mode.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“White for Whitewing First is gorgeous, and it makes sense right away.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/lab/voyage/en.html?from=mx-1117-01#voyage">Set off and get a boarding pass →</a>
+        </div>
+      </details></li>
+      <li data-t="game" data-date="2026-12-03"><details class="mx-card" id="mx-1203-01">
+        <summary><span class="log"><span class="mx-ico" title="Games &amp; 3D"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 11h14a5 5 0 0 1 5 5v2a4 4 0 0 1-7.2 2.4L19 18h-6l-1.8 2.4A4 4 0 0 1 4 18v-2a5 5 0 0 1 5-5z"/><path d="M10 14v4M8 16h4"/><circle cx="22" cy="16" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1203-01 · 2026-12-03</span>
+        <h3>Opened in LINE: it moves to your browser by itself</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>Open the mini game from a LINE link and it runs in LINE’s built-in browser. You finish the flight, but the boarding pass won’t download.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>When the site detects LINE, it reopens the page in your phone’s own browser (Safari, Chrome). Once you’re there, it removes the extra piece it added to the address.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>No message asking you to “tap the corner and choose Open in browser.” If the switch can happen by itself, readers shouldn’t have to take an extra step. The address you share stays clean too.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“It switches to Chrome by itself.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/lab/voyage/en.html?from=mx-1203-01#voyage">Send it to yourself on LINE and try →</a>
+        </div>
+      </details></li>
+      <li data-t="game" data-date="2026-12-03"><details class="mx-card" id="mx-1203-02">
+        <summary><span class="log"><span class="mx-ico" title="Games &amp; 3D"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 11h14a5 5 0 0 1 5 5v2a4 4 0 0 1-7.2 2.4L19 18h-6l-1.8 2.4A4 4 0 0 1 4 18v-2a5 5 0 0 1 5-5z"/><path d="M10 14v4M8 16h4"/><circle cx="22" cy="16" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1203-02 · 2026-12-03</span>
+        <h3>Your own photo on the boarding pass</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>Readers wanted to replace the whole picture on the boarding pass with one of their own.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>Your photo fills the frame on the card, and you drag and zoom to crop it. The tall and wide versions share one focal point, so you see the finished pass right away. Changed your mind? One press brings back the original.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>The photo isn’t uploaded. It stays on your own device. And it isn’t shrunk into a little round avatar.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“Looks perfect~ Everything works.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/lab/voyage/en.html?from=mx-1203-02#voyage">Fly once and use your own photo →</a>
+        </div>
+      </details></li>
+      <li data-t="game" data-date="2026-12-03"><details class="mx-card" id="mx-1203-03">
+        <summary><span class="log"><span class="mx-ico" title="Games &amp; 3D"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 11h14a5 5 0 0 1 5 5v2a4 4 0 0 1-7.2 2.4L19 18h-6l-1.8 2.4A4 4 0 0 1 4 18v-2a5 5 0 0 1 5-5z"/><path d="M10 14v4M8 16h4"/><circle cx="22" cy="16" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1203-03 · 2026-12-03</span>
+        <h3>Warship mode: facing the Inner-Drain Nebula</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>After one flight, players wanted something more challenging, ideally with a big boss.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>It unlocks after your first flight. The Starwing becomes a warship and lasers away the inner drains: comparison, anxiety, people-pleasing. Then comes the boss, the Inner-Drain Nebula. Fragments don’t hurt you, they only drain energy. The laser uses energy too, so shooting at everything empties the tank first.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>There’s no stage you can lose. If it isn’t scattered in 30 seconds, the captain simply steers around it, and that doesn’t count as failure. The villain is my own creation, not borrowed.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“Make the Inner-Drain Nebula the villain.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/lab/voyage/en.html?from=mx-1203-03#voyage">Finish one flight to unlock warship mode →</a>
+        </div>
+      </details></li>
+      <li data-t="game" data-date="2026-12-03"><details class="mx-card" id="mx-1203-04">
+        <summary><span class="log"><span class="mx-ico" title="Games &amp; 3D"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 11h14a5 5 0 0 1 5 5v2a4 4 0 0 1-7.2 2.4L19 18h-6l-1.8 2.4A4 4 0 0 1 4 18v-2a5 5 0 0 1 5-5z"/><path d="M10 14v4M8 16h4"/><circle cx="22" cy="16" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1203-04 · 2026-12-03</span>
+        <h3>The railgun and the shoot-down scorecard</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>Holding down the laser worked about as well as saving your energy. There was no reward for holding back.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>A full tank fires one railgun shot that clears a whole line at once. Six new kinds of fragments joined, all named after needless drains I’ve written about: Fake frailty, Background app, Wait and see… On arrival, you get a scorecard of what you shot down.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>The scorecard has no ranking and no comparison with others. It only tells you how many needless drains you turned down this time.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“Just give me one huge railgun shot XDD”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/lab/voyage/en.html?from=mx-1203-04#voyage">Fill the tank and fire one →</a>
+        </div>
+      </details></li>
+      <li data-t="game" data-date="2026-12-03"><details class="mx-card" id="mx-1203-12">
+        <summary><span class="log"><span class="mx-ico" title="Games &amp; 3D"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 11h14a5 5 0 0 1 5 5v2a4 4 0 0 1-7.2 2.4L19 18h-6l-1.8 2.4A4 4 0 0 1 4 18v-2a5 5 0 0 1 5-5z"/><path d="M10 14v4M8 16h4"/><circle cx="22" cy="16" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1203-12 · 2026-12-03</span>
+        <h3>Inner-Drain Nebula: beat it to arrive</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>The boss was bypassed automatically after 30 seconds. The beam seemed to sweep over fragments without destroying them, so the fight never felt satisfying.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>The nebula must now be scattered before the voyage goes on. The eye in the middle is its weak spot, and a railgun hit there does double damage. You can hold up to two railgun shots. The beam now hits exactly as wide as it looks.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>You won’t get stuck if you can’t win. After 30 seconds, the captain tells you once how to handle it.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“A boss that’s a bit hard to kill.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/lab/voyage/en.html?from=mx-1203-12#voyage">Finish one flight, then take on the Inner-Drain Nebula →</a>
+        </div>
+      </details></li>
+      <li data-t="game" data-date="2026-12-04"><details class="mx-card" id="mx-1204-06">
+        <summary><span class="log"><span class="mx-ico" title="Games &amp; 3D"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 11h14a5 5 0 0 1 5 5v2a4 4 0 0 1-7.2 2.4L19 18h-6l-1.8 2.4A4 4 0 0 1 4 18v-2a5 5 0 0 1 5-5z"/><path d="M10 14v4M8 16h4"/><circle cx="22" cy="16" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1204-06 · 2026-12-04</span>
+        <h3>Railgun: swipe up on a phone, right-click on a computer</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>Once the energy was full, lifting your finger or pressing fire set off the railgun first. It was often wasted.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>On a phone, lifting your finger fires only the laser. Swipe up for the railgun. On a computer, left-click fires the laser and right-click (or the R key) fires the railgun. The laser uses only spare energy, so the golden shot stays saved. If you haven’t fired one yet, Ginni reminds you once where to press.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>When to use the big shot is up to the player. The hint appears only when someone can’t find it, with no pile of instructions up front.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“At first I was still looking for the super cannon’s switch XD”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/lab/voyage/en.html?from=mx-1204-06#voyage">Fill the tank, then swipe up or right-click →</a>
+        </div>
+      </details></li>
+      <li data-t="talk" data-date="2026-11-18"><details class="mx-card" id="mx-1118-03">
+        <summary><span class="log"><span class="mx-ico" title="With readers"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 7h22v14H14l-6 5v-5H5z"/><circle cx="11" cy="14" r="1.3" fill="currentColor"/><circle cx="16" cy="14" r="1.3" fill="currentColor"/><circle cx="21" cy="14" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1118-03 · 2026-11-18</span>
+        <h3>Send me a message: someone’s listening</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>The message page was just a form. It felt like talking to a blank wall.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>I added a still of the captain and cabin manager sharing a pair of wired earphones. On a computer it’s to the right of the form and stays with you as you scroll. On a phone it’s under the title. The caption: “Once your signal is sent, someone is listening closely.”</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>The photo is compressed to about 120KB so it doesn’t slow the page. The two of them fill the frame from left to right, so the computer version uses 4:3 instead of a tall crop that would cut someone out.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“They look like they’re really listening.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../en/contact/index.html?from=mx-1118-03">Go to the message page →</a>
+        </div>
+      </details></li>
+      <li data-t="media" data-date="2026-11-22"><details class="mx-card" id="mx-1122-05">
+        <summary><span class="log"><span class="mx-ico" title="Cards &amp; media"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="8" width="18" height="14" rx="2"/><path d="M8 4h18a2 2 0 0 1 2 2v12"/><path d="M11 12l6 3-6 3z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1122-05 · 2026-11-22</span>
+        <h3>Podcast intro: two minutes, just listen</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>Newsletters are long. You may want to hear the gist before deciding whether to read the whole thing.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>Ginni and Julian talk about the piece for around 2 minutes (characters and voices are AI-generated). The video is on YouTube. The article opens with just a recording-studio cover and a ▶, and it plays in a new tab only when you press it.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>The video isn’t stored on the site, embedded or autoplayed. The site stays light, and anyone who wants to listen presses play.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“It’s still better to keep the video on YouTube.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/lsa-000/en.html?from=mx-1122-05#podcast">Listen to the podcast intro for LSA_000 →</a>
+        </div>
+      </details></li>
+      <li data-t="nav" data-date="2026-12-10"><details class="mx-card" id="mx-1210-01">
+        <summary><span class="log"><span class="mx-ico" title="Navigation"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12"/><path d="M20.5 11.5l-3 6-6 3 3-6z" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1210-01 · 2026-12-10</span>
+        <h3>My Passport: the About page becomes an interstellar passport</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>The “About” page said the same things as the work page. It read like a second copy of my résumé.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>It became an LSA-711 interstellar passport you can page through: an ID page, three visa stamps for work, writing and AI collaboration, and a last page with a few words from the holder. Two pages open on a computer, one at a time on a phone. All the buttons are at the bottom, with full screen and light or dark modes.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>The regular edition comes first. Gold foil and watermarks are saved for the commemorative edition. Ginni mentions it only when you reach the last page, so nothing is thrown at you when you open it.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“That interstellar blue is really beautiful.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../en/about/index.html?from=mx-1210-01">Open my passport →</a>
+        </div>
+      </details></li>
+      <li data-t="game" data-date="2026-12-11"><details class="mx-card" id="mx-1211-06">
+        <summary><span class="log"><span class="mx-ico" title="Games &amp; 3D"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 11h14a5 5 0 0 1 5 5v2a4 4 0 0 1-7.2 2.4L19 18h-6l-1.8 2.4A4 4 0 0 1 4 18v-2a5 5 0 0 1 5-5z"/><path d="M10 14v4M8 16h4"/><circle cx="22" cy="16" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1211-06 · 2026-12-11</span>
+        <h3>Avionics bay: the orbit timer</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>When you want to focus, a phone timer is dull, and one glance at it lets the notifications pull you away.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>A timer that moves. As it counts down, the Starwing chases the station The Loop in orbit around Earth or LSA-711. Choose the passenger ship or the defense ship, and switch languages. You can also download it with one press and use it offline.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>Chimes and music are off by default, and you hear something only when you turn it on. Records stay in your own browser and aren’t uploaded.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“Make it closer in style to my LSA world.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a hreflang="zh-Hant-TW" class="mx-go btn btn-s" href="../avionics/orbit-timer/index.html?from=mx-1211-06">Open the orbit timer →</a>
+        </div>
+      </details></li>
+      <li data-t="ux" data-date="2026-12-12"><details class="mx-card" id="mx-1212-04">
+        <summary><span class="log"><span class="mx-ico" title="Reading"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8c4-2 8-2 12 1v17c-4-3-8-3-12-1z"/><path d="M28 8c-4-2-8-2-12 1v17c4-3 8-3 12-1z"/><path d="M19.5 13h5" stroke="var(--accent)" stroke-width="2.4"/></svg></span>MX-1212-04 · 2026-12-12</span>
+        <h3>Timer: the wing sisters speak up as you use it</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>The timer has several controls: orbit fast-forward, camera views, light and dark. Written instructions would go unread.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>The first time you use a control, the sister who suits it best says one line. Miss Starwing covers orbit fast-forward, Miss Goldwing the camera, and Miss Whitewing light and dark. For docking, Orangewing on The Loop calls out relative velocity 0.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>Each control is explained only once. Nobody speaks within a few seconds of someone else, so there’s no constant chatter in your ear.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“This is how I teach a UI.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a hreflang="zh-Hant-TW" class="mx-go btn btn-s" href="../avionics/orbit-timer/index.html?from=mx-1212-04">Drag the orbit fast-forward →</a>
+        </div>
+      </details></li>
+      <li data-t="game" data-date="2026-12-12"><details class="mx-card" id="mx-1212-10">
+        <summary><span class="log"><span class="mx-ico" title="Games &amp; 3D"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 11h14a5 5 0 0 1 5 5v2a4 4 0 0 1-7.2 2.4L19 18h-6l-1.8 2.4A4 4 0 0 1 4 18v-2a5 5 0 0 1 5-5z"/><path d="M10 14v4M8 16h4"/><circle cx="22" cy="16" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1212-10 · 2026-12-12</span>
+        <h3>Mini game 06: Five Star Gates</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>The five-layer questions sat inside the articles. You might read them without ever asking them of yourself, or knowing which piece to read next.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>The Starwing dives through five star gates. Each gate is one layer of questions, and three trails of light are the three answers. Steer into a trail and that’s your choice. Every layer gives you a matching article, so five layers make a five-piece reading list.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>For now it stands alone as its own mini game. I didn’t force it into the existing “pick up signals → battleship” path. That can wait until I’m happy with it.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“Those five-layer star gates can go live now.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/lab/gates/en.html?from=mx-1212-10">Fly through the five star gates →</a>
+        </div>
+      </details></li>
+      <li data-t="ux" data-date="2026-12-13"><details class="mx-card" id="mx-1213-06">
+        <summary><span class="log"><span class="mx-ico" title="Reading"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8c4-2 8-2 12 1v17c-4-3-8-3-12-1z"/><path d="M28 8c-4-2-8-2-12 1v17c4-3 8-3 12-1z"/><path d="M19.5 13h5" stroke="var(--accent)" stroke-width="2.4"/></svg></span>MX-1213-06 · 2026-12-13</span>
+        <h3>Timer: pomodoro mode</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>After a stretch of focus, people forget to rest and work until they’re worn out. Or they pick up the phone on a break and never come back.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>Focus for 25 minutes, dock, then refuel and rest at The Loop for 5 minutes. After four flights, there’s one 15-minute long break. While you rest, the refueling ring around the Starwing slowly fills, and with a minute left Ginni calls you back to your seat.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>When a break ends, the next flight doesn’t start by itself. It waits for you. The times are fixed for now, so there’s no pile of settings.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“Let the break wait for me to press. Keep the times fixed for now.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a hreflang="zh-Hant-TW" class="mx-go btn btn-s" href="../avionics/orbit-timer/index.html?from=mx-1213-06">Start the pomodoro timer →</a>
+        </div>
+      </details></li>
+      <li data-t="talk" data-date="2026-12-26"><details class="mx-card" id="mx-1226-07">
+        <summary><span class="log"><span class="mx-ico" title="With readers"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 7h22v14H14l-6 5v-5H5z"/><circle cx="11" cy="14" r="1.3" fill="currentColor"/><circle cx="16" cy="14" r="1.3" fill="currentColor"/><circle cx="21" cy="14" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1226-07 · 2026-12-26</span>
+        <h3>A new passport page for the places you’ve been</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>“About me” is a passport, but every stamp in it was Robert’s. Readers could only look.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>One more page is for readers. It opens with an entry stamp, then adds one for every cabin you’ve read and every route you’ve flown. Each time you turn to it, the stamps are pressed again one by one.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>No sign-in and no nagging about progress. A stamp you don’t have yet is just a dashed circle, and pressing it takes you there.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“It stamps the places you’ve been to.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../en/about/index.html?from=mx-1226-07#stamps">See my stamps →</a>
+        </div>
+      </details></li>
+      <li data-t="talk" data-date="2026-12-26"><details class="mx-card" id="mx-1226-05">
+        <summary><span class="log"><span class="mx-ico" title="With readers"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 7h22v14H14l-6 5v-5H5z"/><circle cx="11" cy="14" r="1.3" fill="currentColor"/><circle cx="16" cy="14" r="1.3" fill="currentColor"/><circle cx="21" cy="14" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1226-05 · 2026-12-26</span>
+        <h3>Download the passport with your name and photo</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>Once collected, the stamps could only be seen on the site. There was no keepsake to take home.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>The star map and entry stamps can be downloaded as images any time, with no need to complete the set. You can print your own name and photo in the passport, and whether to fill them in is up to you.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>The image is drawn on your own device. Your name and photo aren’t uploaded.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“Surely readers don’t want to download a photo of me.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../en/about/index.html?from=mx-1226-05#stamps">Make a passport of your own →</a>
+        </div>
+      </details></li>
+      <li data-t="talk" data-date="2026-12-26"><details class="mx-card" id="mx-1226-06">
+        <summary><span class="log"><span class="mx-ico" title="With readers"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 7h22v14H14l-6 5v-5H5z"/><circle cx="11" cy="14" r="1.3" fill="currentColor"/><circle cx="16" cy="14" r="1.3" fill="currentColor"/><circle cx="21" cy="14" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1226-06 · 2026-12-26</span>
+        <h3>My suitcase: places you’ve been become stickers</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>The boarding passes, passport and star map were on different pages. No single place showed you everywhere you’d been.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>A metal suitcase that gains a sticker for whatever you collect. Its surface is embossed with four-pointed stars. You can flip it, change its color, and download it as an image.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>No leaderboard, no countdown, and no notifications nagging you to come back.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“The stickers are what readers have collected.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/suitcase/en.html?from=mx-1226-06">See my suitcase →</a>
+        </div>
+      </details></li>
+      <li data-t="talk" data-date="2026-12-27"><details class="mx-card" id="mx-1227-06">
+        <summary><span class="log"><span class="mx-ico" title="With readers"><svg class="lb-ti" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 7h22v14H14l-6 5v-5H5z"/><circle cx="11" cy="14" r="1.3" fill="currentColor"/><circle cx="16" cy="14" r="1.3" fill="currentColor"/><circle cx="21" cy="14" r="1.8" fill="var(--accent)" stroke="var(--accent)"/></svg></span>MX-1227-06 · 2026-12-27</span>
+        <h3>Suitcase: now in matte metal</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>The first suitcase was a bit too bright. It looked like an illustration, not a metal case you could pick up and carry.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>The surface gained a very fine brushed texture and a soft light. The embossed stars now have a bright edge and a dark one, and the colors are a little deeper. The downloaded image changed to match.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>No shiny strip of reflection. Matte is enough.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“It should feel more like metal.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote><a class="mx-go btn btn-s" href="../lsa/suitcase/en.html?from=mx-1227-06">See the new suitcase →</a>
+        </div>
+      </details></li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="care">
+    <h2 id="care"><span class="log">Beyond the three aims</span> For the people in my stories</h2>
+    <ul class="mx-list mx-single">
+      <li data-t="care" data-date="2026-11-12"><details class="mx-card" id="mx-1112-06">
+        <summary><span class="log">MX-1112-06 · 2026-11-12</span>
+        <h3>Real people in the articles: their names don’t go on the site</h3></summary>
+        <div class="mx-body">
+        <dl class="mx-dl">
+          <div><dt>What readers ran into</dt><dd>Some pieces mention real organizers, speakers and family members. They never agreed to appear on a website.</dd></div>
+          <div class="mx-mine"><dt>○ What I chose to do</dt><dd>Real names become letters, such as Mr. A through Mr. D, and family members appear only by their relation to me. If the program can’t find a word it’s supposed to hide, it stops. Nothing goes live with a name left uncovered.</dd></div>
+          <div class="mx-no"><dt>✕ What I chose not to do</dt><dd>If I’m not sure something can be public, it waits. I don’t publish first and think later.</dd></div>
+        </dl>
+        <blockquote class="mx-quote"><p>“Mask company names, use codes like Mr. A for speakers, and publish what’s fine to publish.”</p><footer class="log">What Robert said on the day of the refit</footer></blockquote>
+        </div>
+      </details></li>
+    </ul>
+  </section>
+  </div>
+
+  <section aria-labelledby="ground">
+    <h2 id="ground"><span class="log">GROUND CREW</span> The ground crew you never see</h2>
+    <p class="sub">Readers never see these, but every on-time departure depends on them.</p>
+    <ul class="lb-ground"><li><p class="log">MX-1026-01</p><h3>Edit the Word file without breaking the site</h3><p>The site finds its place in the manuscript by the words, not by line number. If a line of dialogue changes, the program stops and says which one.</p></li><li><p class="log">MX-1023-01</p><h3>Break something, and there’s always a way back</h3><p>Before every change, the whole site is backed up and then saved in Git. The two are independent of each other.</p></li><li><p class="log">MX-1112-02</p><h3>An automatic check-up before launch</h3><p>Phone layout, text size, alt text, contrast, company names: 11 checks in all. If even one needs fixing, nothing goes live.</p></li><li><p class="log">MX-1113-06</p><h3>After an update, readers open the new version</h3><p>JS and CSS addresses carry a fingerprint of the file, so phones don’t get stuck on an old cache.</p></li><li><p class="log">MX-1126-06</p><h3>Tidy the code without changing a word on the site</h3><p>The program that builds the site was split into 22 small modules. After each move, every file was compared with the previous version, and work went on only if they were identical.</p></li><li><p class="log">MX-1126-11</p><h3>Scheduled pieces appear on time by themselves</h3><p>Until the time comes, a piece stays hidden, and the reader’s browser opens it when it’s due. Nobody has to publish again in the middle of the night.</p></li></ul>
+  </section>
+
+  <section aria-labelledby="h-deck">
+    <h2 id="h-deck">Slides</h2>
+    <details class="lb-deck"><summary class="lb-entry lb-deck-card"><img class="lb-entry-art" src="../assets/decks/logbook/01-6a6b795a.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async">
+      <span class="lb-entry-text"><span class="log">Slides // 19 pages for computers · 10 for phones</span>
+      <span class="case-card-title">Inspection notes from Captain Julian × Cabin Manager Ginni</span>
+      <span class="case-card-ab">The same maintenance log as a magazine you can page through, one refit per page. The contents page and orange buttons all work. The slides are in Traditional Chinese (Taiwan).</span>
+      <span class="deck-stamp log">Edition 24 · made on 2026-12-27; website last updated 2026-12-27</span>
+      <span class="case-card-go"><span class="lb-deck-open">Open the slides ▾</span><span class="lb-deck-close">Close the slides ▴</span></span></span></summary>
+<div class="deck-pair"><div class="deck-pick" role="group" aria-label="Choose a version" hidden><button type="button" class="ver-wide" data-pick="wide" aria-pressed="true"><span class="ver-tag">Suggested</span>Desktop 16:9 · 19 images</button><button type="button" class="ver-tall" data-pick="tall" aria-pressed="false"><span class="ver-tag">Suggested</span>Phone 4:5 · 10 images</button></div><div data-ratio="wide"><div class="slides is-wide is-book" data-jump="[&quot;Cover&quot;, &quot;Contents&quot;, &quot;Flight record&quot;, &quot;Suitcase: now in matte metal&quot;, &quot;My Passport: flips like a real one&quot;, &quot;Changing phones: move your luggage in, and nothing gets lost&quot;, &quot;The orange plus: this can be opened&quot;, &quot;Original aim 01: easy to read&quot;, &quot;Guides: 16:9 on a computer, 4:5 on a phone&quot;, &quot;One more thing: comments can have photos too&quot;, &quot;Original aim 02: easy to find&quot;, &quot;Find 3: say one sentence, get three articles&quot;, &quot;Recommended routes: don’t want to choose? Just follow the route&quot;, &quot;Original aim 03: fun&quot;, &quot;Mini game: the 38-light-year voyage&quot;, &quot;My Passport: the About page becomes an interstellar passport&quot;, &quot;Real people in the articles: their names don’t go on the site&quot;, &quot;The ground crew you never see&quot;, &quot;Closing&quot;]" data-hot="{&quot;2&quot;:[[5,23.33,21.56,29.96,4],[27.81,23.33,21.56,29.96,5],[50.62,23.33,21.56,29.96,6],[73.44,23.33,21.56,29.96,7],[5,55.33,21.56,29.96,8],[27.81,55.33,21.56,29.96,11],[50.62,55.33,21.56,29.96,14],[73.44,55.33,21.56,29.96,17],[5,88.7,10.05,6.11,3],[15.99,88.7,13.85,6.11,18]],&quot;3&quot;:[[5,38.89,21.88,9.7,8],[5,56.48,21.88,9.7,11],[5,74.07,21.88,9.7,14],[5,5,7.03,4.81,2]],&quot;4&quot;:[[5,72.76,16.13,7.87,&quot;logbook/index.html#mx-1227-06&quot;],[5,5,7.03,4.81,2]],&quot;5&quot;:[[5,82.09,16.13,7.87,&quot;logbook/index.html#mx-1226-10&quot;],[5,5,7.03,4.81,2]],&quot;6&quot;:[[5,69.55,16.13,7.87,&quot;logbook/index.html#mx-1227-05&quot;],[5,5,7.03,4.81,2]],&quot;7&quot;:[[5,72.76,16.13,7.87,&quot;logbook/index.html#mx-1226-13&quot;],[5,5,7.03,4.81,2]],&quot;8&quot;:[[5,70.81,10.82,7.87,&quot;logbook/index.html#read&quot;],[5,5,7.03,4.81,2]],&quot;9&quot;:[[5,82.09,16.13,7.87,&quot;logbook/index.html#mx-1115-14&quot;],[5,5,7.03,4.81,2]],&quot;10&quot;:[[5,72.76,16.13,7.87,&quot;logbook/index.html#mx-1212-23&quot;],[5,5,7.03,4.81,2]],&quot;11&quot;:[[5,70.81,10.82,7.87,&quot;logbook/index.html#find&quot;],[5,5,7.03,4.81,2]],&quot;12&quot;:[[5,60.22,16.13,7.87,&quot;logbook/index.html#mx-1107-08&quot;],[5,5,7.03,4.81,2]],&quot;13&quot;:[[5,78.39,16.13,7.87,&quot;logbook/index.html#mx-1130-01&quot;],[5,5,7.03,4.81,2]],&quot;14&quot;:[[5,78.96,10.82,7.87,&quot;logbook/index.html#fun&quot;],[5,5,7.03,4.81,2]],&quot;15&quot;:[[5,60.22,16.13,7.87,&quot;logbook/index.html#mx-1107-09&quot;],[5,5,7.03,4.81,2]],&quot;16&quot;:[[5,82.09,16.13,7.87,&quot;logbook/index.html#mx-1210-01&quot;],[5,5,7.03,4.81,2]],&quot;17&quot;:[[5,63.26,16.13,7.87,&quot;logbook/index.html#mx-1112-06&quot;],[5,5,7.03,4.81,2]],&quot;18&quot;:[[5,88.0,14.36,7.87,&quot;logbook/index.html#ground&quot;],[5,5,7.03,4.81,2]],&quot;19&quot;:[[78.87,77.5,16.13,7.87,&quot;logbook/index.html&quot;],[5,5,7.03,4.81,2]]}" role="region" aria-roledescription="slideshow" aria-label="Maintenance record by Captain Julian and Cabin Manager Ginni, 19 pages"><p class="slides-hint">Maintenance record by Captain Julian and Cabin Manager Ginni · 19 pages</p><div class="slides-track" tabindex="0"><figure><img src="../assets/decks/logbook/01-6a6b795a.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="Slide 1 of 19 (the text on the slide is in Traditional Chinese)"></figure><figure><img src="../assets/decks/logbook/02-0435a84b.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="Slide 2 of 19 (the text on the slide is in Traditional Chinese)"></figure><figure><img src="../assets/decks/logbook/03-26961666.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="Slide 3 of 19 (the text on the slide is in Traditional Chinese)"></figure><figure><img src="../assets/decks/logbook/04-6aa2be23.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="Slide 4 of 19 (the text on the slide is in Traditional Chinese)"></figure><figure><img src="../assets/decks/logbook/05-481389d3.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="Slide 5 of 19 (the text on the slide is in Traditional Chinese)"></figure><figure><img src="../assets/decks/logbook/06-d93c6a3f.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="Slide 6 of 19 (the text on the slide is in Traditional Chinese)"></figure><figure><img src="../assets/decks/logbook/07-18caae7c.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="Slide 7 of 19 (the text on the slide is in Traditional Chinese)"></figure><figure><img src="../assets/decks/logbook/08-41e82a16.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="Slide 8 of 19 (the text on the slide is in Traditional Chinese)"></figure><figure><img src="../assets/decks/logbook/09-8f47338f.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="Slide 9 of 19 (the text on the slide is in Traditional Chinese)"></figure><figure><img src="../assets/decks/logbook/10-97446cb5.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="Slide 10 of 19 (the text on the slide is in Traditional Chinese)"></figure><figure><img src="../assets/decks/logbook/11-5f42752e.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="Slide 11 of 19 (the text on the slide is in Traditional Chinese)"></figure><figure><img src="../assets/decks/logbook/12-a25838fd.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="Slide 12 of 19 (the text on the slide is in Traditional Chinese)"></figure><figure><img src="../assets/decks/logbook/13-30272ced.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="Slide 13 of 19 (the text on the slide is in Traditional Chinese)"></figure><figure><img src="../assets/decks/logbook/14-0676c16b.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="Slide 14 of 19 (the text on the slide is in Traditional Chinese)"></figure><figure><img src="../assets/decks/logbook/15-f5e74609.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="Slide 15 of 19 (the text on the slide is in Traditional Chinese)"></figure><figure><img src="../assets/decks/logbook/16-d10cdfe4.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="Slide 16 of 19 (the text on the slide is in Traditional Chinese)"></figure><figure><img src="../assets/decks/logbook/17-87ee94f1.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="Slide 17 of 19 (the text on the slide is in Traditional Chinese)"></figure><figure><img src="../assets/decks/logbook/18-d6bfffba.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="Slide 18 of 19 (the text on the slide is in Traditional Chinese)"></figure><figure><img src="../assets/decks/logbook/19-5f0989be.jpg" width="1920" height="1080" loading="lazy" draggable="false" alt="Slide 19 of 19 (the text on the slide is in Traditional Chinese)"></figure></div><div class="slides-bar"><button type="button" data-dir="-1" aria-label="Previous page">←</button><span class="log slides-count" aria-live="polite">1 / 19</span><button type="button" data-dir="1" aria-label="Next page">→</button></div></div></div><div data-ratio="tall" hidden><div class="slides is-book" data-jump="[&quot;Cover&quot;, &quot;Contents&quot;, &quot;Suitcase: now in matte metal&quot;, &quot;My Passport: flips like a real one&quot;, &quot;Changing phones: move your luggage in, and nothing gets lost&quot;, &quot;The orange plus: this can be opened&quot;, &quot;Original aim 01: easy to read&quot;, &quot;Original aim 02: easy to find&quot;, &quot;Original aim 03: fun&quot;, &quot;Closing&quot;]" data-hot="{&quot;2&quot;:[[5.93,21.85,43.15,23.25,3],[50.93,21.85,43.15,23.25,4],[5.93,46.59,43.15,23.25,5],[50.93,46.59,43.15,23.25,6],[5.93,76.73,28.15,21.33,7],[35.93,76.73,28.15,21.33,8],[65.93,76.73,28.15,21.33,9]],&quot;3&quot;:[[5.93,83.89,34.77,7.63,&quot;logbook/index.html#mx-1227-06&quot;],[5.93,4,15.83,4.89,2]],&quot;4&quot;:[[5.93,83.89,34.77,7.63,&quot;logbook/index.html#mx-1226-10&quot;],[5.93,4,15.83,4.89,2]],&quot;5&quot;:[[5.93,78.34,34.77,7.63,&quot;logbook/index.html#mx-1227-05&quot;],[5.93,4,15.83,4.89,2]],&quot;6&quot;:[[5.93,83.89,34.77,7.63,&quot;logbook/index.html#mx-1226-13&quot;],[5.93,4,15.83,4.89,2]],&quot;7&quot;:[[5.93,85.85,23.11,7.63,&quot;logbook/index.html#read&quot;],[5.93,4,15.83,4.89,2]],&quot;8&quot;:[[5.93,85.85,23.11,7.63,&quot;logbook/index.html#find&quot;],[5.93,4,15.83,4.89,2]],&quot;9&quot;:[[5.93,85.85,23.11,7.63,&quot;logbook/index.html#fun&quot;],[5.93,4,15.83,4.89,2]],&quot;10&quot;:[[5.93,80.44,34.77,7.63,&quot;logbook/index.html&quot;],[5.93,4,15.83,4.89,2]]}" role="region" aria-roledescription="slideshow" aria-label="Maintenance record by Captain Julian and Cabin Manager Ginni, 10 images"><p class="slides-hint">Maintenance record by Captain Julian and Cabin Manager Ginni · 10 images</p><div class="slides-track" tabindex="0"><figure><img src="../assets/decks/logbook-tall/01-1925e68a.jpg" width="1200" height="1500" loading="lazy" draggable="false" alt="Slide 1 of 10 (the text on the slide is in Traditional Chinese)"></figure><figure><img src="../assets/decks/logbook-tall/02-defe6dfd.jpg" width="1200" height="1500" loading="lazy" draggable="false" alt="Slide 2 of 10 (the text on the slide is in Traditional Chinese)"></figure><figure><img src="../assets/decks/logbook-tall/03-c2e2caa6.jpg" width="1200" height="1500" loading="lazy" draggable="false" alt="Slide 3 of 10 (the text on the slide is in Traditional Chinese)"></figure><figure><img src="../assets/decks/logbook-tall/04-67e76691.jpg" width="1200" height="1500" loading="lazy" draggable="false" alt="Slide 4 of 10 (the text on the slide is in Traditional Chinese)"></figure><figure><img src="../assets/decks/logbook-tall/05-a76f26d2.jpg" width="1200" height="1500" loading="lazy" draggable="false" alt="Slide 5 of 10 (the text on the slide is in Traditional Chinese)"></figure><figure><img src="../assets/decks/logbook-tall/06-ae0e2223.jpg" width="1200" height="1500" loading="lazy" draggable="false" alt="Slide 6 of 10 (the text on the slide is in Traditional Chinese)"></figure><figure><img src="../assets/decks/logbook-tall/07-bc375d00.jpg" width="1200" height="1500" loading="lazy" draggable="false" alt="Slide 7 of 10 (the text on the slide is in Traditional Chinese)"></figure><figure><img src="../assets/decks/logbook-tall/08-6b449f89.jpg" width="1200" height="1500" loading="lazy" draggable="false" alt="Slide 8 of 10 (the text on the slide is in Traditional Chinese)"></figure><figure><img src="../assets/decks/logbook-tall/09-f94ae300.jpg" width="1200" height="1500" loading="lazy" draggable="false" alt="Slide 9 of 10 (the text on the slide is in Traditional Chinese)"></figure><figure><img src="../assets/decks/logbook-tall/10-a79efde2.jpg" width="1200" height="1500" loading="lazy" draggable="false" alt="Slide 10 of 10 (the text on the slide is in Traditional Chinese)"></figure></div><div class="slides-bar"><button type="button" data-dir="-1" aria-label="Previous image">←</button><span class="log slides-count" aria-live="polite">1 / 10</span><button type="button" data-dir="1" aria-label="Next image">→</button></div></div></div></div><p class="book-dl"><a class="btn btn-s" href="../downloads/tech-log-16x9-v24.pdf" download="星羽號維修日誌_16x9_20261227_v24.pdf">↓ Desktop PDF · 3.1 MB</a><a class="btn btn-s" href="../downloads/tech-log-4x5-v24.pdf" download="星羽號維修日誌_4x5_20261227_v24.pdf">↓ Phone PDF · 1.4 MB</a></p>
+    </details>
+  </section>
+  <nav class="lb-bridge" aria-label="Where to go from here">
+    <p>This page is where work and writing meet. Which side would you like to see?</p>
+    <div class="actions">
+      <a class="btn" href="../en/work/index.html">Work: reports and portfolio →</a>
+      <a class="btn" href="../en/lsa/index.html">Creations: articles and stories →</a>
+    </div>
+  </nav>
+  <p class="mt-note mt-end">Translated with AI (Claude) from the original in Traditional Chinese (Taiwan). It may be inaccurate. <a href="index.html" hreflang="zh-Hant-TW" rel="alternate">Read the original</a></p>
+</div>
+<script src="../js/en/logbook.js?v=8931fa93"></script>
+
+</main>
+<footer class="site-footer" id="site-footer">
+  <div class="wrap">
+    <p><svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 15.2 C1.5 17.6 1.6 19.4 4.6 19 C8 18.6 14 16 18.4 12.6 C22.6 9.4 23.2 6.8 19.6 7.4" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/><path d="M19 2.5 Q19 4.5 21 4.5 Q19 4.5 19 6.5 Q19 4.5 17 4.5 Q19 4.5 19 2.5Z" fill="var(--accent)"/></svg>Transmitted from planet LSA-711</p>
+    <p><a href="https://www.linkedin.com/in/roberthuang1987" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://lsa711.substack.com/" target="_blank" rel="noopener">Substack</a> · <a href="https://vocus.cc/user/robert-lsa" target="_blank" rel="noopener">Vocus</a> · <a href="mailto:lsa711.cybertron@gmail.com">Email</a> · <a href="../en/contact/index.html"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9 A8 8 0 0 0 15 20 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 14.5 L13 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M15 5 A5 5 0 0 1 19 9 M15 1.8 A8 8 0 0 1 22.2 9" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/></svg>Send me a message</a> · <a href="../qa/en.html"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5 h16 a1.5 1.5 0 0 1 1.5 1.5 v9 a1.5 1.5 0 0 1 -1.5 1.5 h-9 l-4.5 3.5 v-3.5 h-2.5 a1.5 1.5 0 0 1 -1.5 -1.5 v-9 a1.5 1.5 0 0 1 1.5 -1.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 9.6 a2 2 0 1 1 2.6 1.9 c-.6.2 -.6.6 -.6 1.2" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="14.6" r="1.1" fill="var(--accent)"/></svg>FAQ</a> · <a href="../en/deck-plan/index.html?at=hangar"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12 C2.5 8 6 6 10 6 H19 L22 12 L19 18 H10 C6 18 2.5 16 2.5 12Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 6 V18 M15 6 V18" stroke="currentColor" stroke-width="1.4"/><circle cx="12.5" cy="12" r="1.8" fill="var(--accent)"/></svg>Deck plan (site map)</a></p>
+    <p>© 2026 Robert Huang 黃星翰</p>
+    <p class="license">Articles and card text are licensed under <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.en" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a>: feel free to share with credit; no commercial use, no modifications. Photos and character art: all rights reserved, so please ask before using them. Tools follow the license shown on their own page.</p>
+    <p class="disclaimer">All content and views on this site are Robert’s own independent observations and do not represent the position of any current or former employer. Nothing here is investment advice.</p>
+    <p class="privacy">This site counts anonymous visits with GoatCounter: no cookies, no stored IP addresses, no personal tracking. “<svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20 C5 15.2 3 12 3.4 9.2 C3.9 5.9 8.2 4.8 12 8.6 C15.8 4.8 20.1 5.9 20.6 9.2 C21 12 19 15.2 12 20Z" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/></svg>Resonates” counts are kept in Robert’s Google Sheet, so pages with that button fetch the count from Google. Your theme and music choice, the hearts you’ve given, the fragments you’ve collected, the articles you’ve read, and the stamps, stickers, name and photo in your passport and suitcase stay in your own browser.</p>
+  </div>
+</footer>
+<script src="../js/site.js?v=489d1dd7"></script>
+<script src="../js/flip.js?v=475d6338" onerror="document.documentElement.classList.remove('js')"></script>
+<script src="../js/resonate.js?v=90e3d6e1"></script>
+<!-- 瀏覽人次統計（GoatCounter，2026-10-22 起，代碼 lsa711）：不用 Cookie、不存 IP；後台 https://lsa711.goatcounter.com
+     寫 https:// 而不是 //：在本機直接打開檔案時才不會去找本機路徑而報錯（本機預覽本來就不計數） -->
+<!-- 同一頁有「…/cybertron」和「…/cybertron/index.html」兩種網址，GoatCounter 會拆成兩行算；統一去掉 index.html（2026-11-02） -->
+<script>window.goatcounter = {path: function(p) { return p.replace(/\/index\.html(?=$|\?)/, '') || '/'; }};</script>
+<script data-goatcounter="https://lsa711.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
