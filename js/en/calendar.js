@@ -36,7 +36,7 @@
     });
     months.forEach(function (m) {
       var p = m.dataset.ym.split('-');
-      m.querySelector('h3').textContent = p[0] + '-' + +p[1] + '· ' + (perM[m.dataset.ym] || 0) + ' sent';
+      m.querySelector('h3').textContent = p[0] + '-' + +p[1] + ' · ' + (perM[m.dataset.ym] || 0) + ' sent';
     });
     newest = '';
     has.forEach(function (b) {

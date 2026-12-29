@@ -7,6 +7,7 @@
   var _ = window.LSA_SAY;                                      // 外語頁的字（js/site.js、js/lang-xx.js）；中文頁原樣顯示
   var READ = 'lsa-read', LAST = 'lsa-last', DONE = 'lsa-done', SEEN = 'lsa-stamped', TICKET = 'lsa-ticket', ENTRY = 'lsa-entry';   // SEEN：護照上已經蓋過的章；ENTRY：第一次打開護照的日期
   var TOTAL = D.total;
+  var ROOT = (document.currentScript.getAttribute('src') || '').replace(/js\/reading\.js.*$/, '');      // 回到網站根目錄的路徑：英文首頁在 en/ 裡面，多一層（2026-12-29）
   function load(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
   function drop(k) { try { localStorage.removeItem(k); } catch (e) {} }
@@ -130,7 +131,7 @@
       again.hidden = !last;
       if (!last) return;
       // 外語首頁連同一種語言的文章；還沒翻的（D.zh）連中文
-      var url = function (s) { return 'lsa/' + s + '/' + (window.LSA_T && D.zh.indexOf(s) < 0 ? document.documentElement.lang : 'index') + '.html'; }, map = _('lsa/archive/index.html') + '#starmap';
+      var url = function (s) { return ROOT + 'lsa/' + s + '/' + (window.LSA_T && D.zh.indexOf(s) < 0 ? document.documentElement.lang : 'index') + '.html'; }, map = ROOT + _('lsa/archive/index.html') + '#starmap';
       var say, go, n = count();
       if (!last.done) { say = _('歡迎回來。〈{t}〉你讀到一半，我幫你夾了書籤。', { t: _(last.t) }); go = link(url(last.s) + '?resume=1', 'btn', _('接著讀 →')); }
       else if (n && n >= TOTAL) { say = _('歡迎回來。{n} 顆星，你全部點亮了。這張星海圖，現在是你的。', { n: TOTAL }); go = link(map, 'btn', _('看你的星海圖 →')); }

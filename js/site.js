@@ -180,14 +180,15 @@
   document.querySelectorAll('[data-fragment]').forEach(function (b) {
     var id = b.getAttribute('data-fragment');
     var total = +b.getAttribute('data-total');
-    function mark() { if (readFrags().indexOf(id) >= 0) { b.classList.add('got'); b.setAttribute('aria-label', '這段傳訊碎片已收到'); } }
+    function mark() { if (readFrags().indexOf(id) >= 0) { b.classList.add('got'); b.setAttribute('aria-label', tr('這段傳訊碎片已收到', 'Signal fragment collected', 'この通信のかけらは受け取り済み', '이미 받은 신호 조각')); } }
     mark();
     b.addEventListener('click', function () {
       var f = readFrags();
       if (f.indexOf(id) < 0) f.push(id);
       try { localStorage.setItem(FKEY, JSON.stringify(f)); } catch (e) {}
       mark();
-      say('收到傳訊碎片 ' + f.length + ' / ' + total + '。到「小遊戲 → 傳訊碎片」查看。');
+      say(tr('收到傳訊碎片 ', 'Signal fragment received: ', '通信のかけらを受け取りました：', '신호 조각을 받았어요: ') + f.length + ' / ' + total +
+        tr('。到「小遊戲 → 傳訊碎片」查看。', '. See them in Mini games → Signal fragments.', '。「ミニゲーム → 通信のかけら」で見られます。', '. ‘미니 게임 → 신호 조각’에서 볼 수 있어요.'));
     });
   });
 
@@ -599,8 +600,8 @@
     var ROOT = me ? me.getAttribute('src').replace(/js\/site\.js.*$/, '') : '';
     var back = document.createElement('a');
     back.className = 'mx-back';
-    back.href = ROOT + 'logbook/index.html#' + m[1];
-    back.textContent = '← 回維修日誌';
+    back.href = ROOT + 'logbook/' + tr('index', 'en', 'ja', 'ko') + '.html#' + m[1];      // 維修日誌有四種語言了（2026-12-29）：從哪一種來，就回哪一種
+    back.textContent = tr('← 回維修日誌', '← Back to the maintenance log', '← 整備日誌へ戻る', '← 정비 일지로 돌아가기');
     document.body.appendChild(back);
 
     var REDUCE = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -653,7 +654,8 @@
         say.className = 'mx-say';
         say.setAttribute('role', 'status');
         say.innerHTML = '<div class="qa-crew qa-crew-ginni"><img src="' + ROOT + 'assets/lab/avatar-ginni.jpg" width="40" height="40" alt="">' +
-          '<div><span class="qa-who">座艙長 永瀨子琦 · Ginni</span><p class="qa-bubble">往下捲捲看：頁首下面會出現一條細線，最前面的星羽號會跟著你往右飛喔。</p></div></div>';
+          '<div><span class="qa-who">' + tr('座艙長 永瀨子琦 · Ginni', 'Cabin Manager · Ginni', 'チーフパーサー 永瀨子琦（ジニー）', '사무장 지니 · Ginni') + '</span><p class="qa-bubble">' +
+          tr('往下捲捲看：頁首下面會出現一條細線，最前面的星羽號會跟著你往右飛喔。', 'Try scrolling down: a thin line appears under the header, and the Starwing at its tip flies to the right with you.', '下へスクロールしてみてください。ヘッダーの下に細い線が出て、先頭の星羽号があなたといっしょに右へ飛んでいきますよ。', '아래로 내려 보세요. 머리글 밑에 가는 선이 나타나고, 맨 앞의 싱위호가 당신을 따라 오른쪽으로 날아가요.') + '</p></div></div>';
         document.body.appendChild(say);
         function bye() {
           window.removeEventListener('scroll', seen);
@@ -676,7 +678,7 @@
         function set(t) { root.setAttribute('data-theme', t); paint(); }
         flash(el, true);
         root.classList.add('mx-fade');
-        timers.push(setTimeout(function () { set(other); say(other === 'dark' ? '先換成深色看看卡片的邊，等一下換回來' : '先換成淺色比比看，等一下換回深色'); flash(el, true); }, 1200));
+        timers.push(setTimeout(function () { set(other); say(other === 'dark' ? tr('先換成深色看看卡片的邊，等一下換回來', 'Switching to dark so you can see the card edges. It’ll change back in a moment.', 'カードの縁が見えるよう、いったん暗い表示にします。すぐに戻します', '카드 테두리를 볼 수 있게 잠깐 어두운 모드로 바꿀게요. 곧 되돌려요') : tr('先換成淺色比比看，等一下換回深色', 'Switching to light to compare. It’ll change back to dark in a moment.', '見比べられるよう、いったん明るい表示にします。すぐに暗い表示へ戻します', '비교해 볼 수 있게 잠깐 밝은 모드로 바꿀게요. 곧 어두운 모드로 되돌려요')); flash(el, true); }, 1200));
         timers.push(setTimeout(function () { set(mine); flash(el, true); }, 4600));
         timers.push(setTimeout(function () { root.classList.remove('mx-fade'); }, 5400));
         if (toggle) toggle.addEventListener('click', function () {

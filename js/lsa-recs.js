@@ -5,6 +5,14 @@
 //   <script src="https://robert3h.github.io/lsa711/js/lsa-recs.js" defer></script>
 // 文章清單是 LSA 建站時產生的 avionics/recs.json（來源 工具/航電艙推薦文章.csv），換文章只要改 LSA、工具不用動。
 // 讀不到清單（沒網路、本機直接開檔）就什麼都不顯示，工具本身照常用。
+// 外語讀者從這兩個工具按「 Robert Huang 黃星翰 」回網站，不要掉進中文首頁（2026-12-29 Robert：「 回到我的個人網站時，肯定只有預設英文是合理的 」）。
+//   從網站哪一種語言的頁點過來，就回那一種；看不出來、瀏覽器也沒有設中文的，回英文首頁。工具本身只有中文，這裡只改連回網站的那個連結。
+(function () {
+  var home = 'https://robert3h.github.io/lsa711/', ref = document.referrer, lang = 'zh', m;
+  if (ref.indexOf(home) === 0) { m = /\/(en|ja|ko)\.html(?:[?#]|$)/.exec(ref) || /\/lsa711\/(en)\//.exec(ref); if (m) lang = m[1]; }
+  else if (!(navigator.languages || [navigator.language || 'zh']).some(function (l) { return /^zh/i.test(l); })) lang = 'en';
+  if (lang !== 'zh') document.querySelectorAll('a[href="' + home + '"]').forEach(function (a) { a.href = home + (lang === 'en' ? 'en/' : lang + '.html'); });
+})();
 (function () {
   var box = document.querySelector('.lsa-recs[data-tool]');
   if (!box || !window.fetch) return;
