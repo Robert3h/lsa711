@@ -77,8 +77,8 @@
       onStateChange: function (e) {
         if (e.data === 1) hush();
         if (e.data !== 0) return;
-        if (document.fullscreenElement) document.exitFullscreen();
-        stop(); ready(); openBtn.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'nearest' }); openBtn.focus({ preventScroll: true });
+        var back = function () { stop(); ready(); openBtn.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'nearest' }); openBtn.focus({ preventScroll: true }); };
+        if (document.fullscreenElement) document.exitFullscreen().then(back, back); else back();      
       },
       onError: function () { outside = true; stop(); }      
     } });
@@ -92,8 +92,13 @@
       frame = document.createElement('iframe'); frame.title = $('.l15-hall h1').textContent;
       frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; frame.allowFullscreen = true;
       frame.referrerPolicy = 'strict-origin-when-cross-origin';      
-      frame.src = 'https://www.youtube-nocookie.com/embed/' + film.dataset.yt + '?autoplay=1&playsinline=1&rel=0&enablejsapi=1&cc_load_policy=1&cc_lang_pref=' + lang + '&hl=' + lang + '&origin=' + encodeURIComponent(location.origin);
+      
+      var full = !!(frame.requestFullscreen && document.fullscreenEnabled);
+      frame.src = 'https://www.youtube-nocookie.com/embed/' + film.dataset.yt + '?autoplay=1&playsinline=' + (full ? 1 : 0) + '&rel=0&enablejsapi=1&cc_load_policy=1&cc_lang_pref=' + lang + '&hl=' + lang + '&origin=' + encodeURIComponent(location.origin);
       play.hidden = true; film.insertBefore(frame, play); frame.focus({ preventScroll: true });
+      if (full) frame.requestFullscreen({ navigationUI: 'hide' }).then(function () {
+        if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {});      
+      }).catch(function () {});      
       if (window.YT && YT.Player) { hook(); return; }
       window.onYouTubeIframeAPIReady = hook;
       if (!$('#l15-api')) { var s = document.createElement('script'); s.id = 'l15-api'; s.src = 'https://www.youtube.com/iframe_api'; s.onerror = ready; document.head.appendChild(s); }      
