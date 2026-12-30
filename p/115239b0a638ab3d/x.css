@@ -193,7 +193,7 @@ a.l15-film-pic:hover .l15-film-play, a.l15-film-pic:focus-visible .l15-film-play
   background: repeating-linear-gradient(transparent 0 33px, var(--line) 33px 34px) local;
 }
 .l15-pc ::placeholder { color: #566b80; opacity: 1; }
-.l15-pc :is(textarea, input):disabled { color: var(--pen); -webkit-text-fill-color: var(--pen); opacity: 1; }
+.l15-pc :is(textarea, input[type="text"]):disabled { color: var(--pen); -webkit-text-fill-color: var(--pen); opacity: 1; }
 .l15-pc :is(textarea, input):focus-visible, .l15-pc button:focus-visible { outline: 2px solid var(--go); outline-offset: 4px; }
 .l15-by { display: flex; align-items: baseline; gap: 12px; border-bottom: 1px solid var(--line); }
 .l15-by input { flex: 1; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: 1.05rem; color: var(--pen); }

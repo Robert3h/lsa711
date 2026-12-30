@@ -32,12 +32,13 @@
   }
   stampBtn.addEventListener('click', function () {
     tray.hidden = !tray.hidden; stampBtn.setAttribute('aria-expanded', String(!tray.hidden));
-    var b = $('[data-big]', tray); if (b && !calm) new Image().src = b.dataset.big;      /* 打開郵票夾才先下載大圖，選到時不用等 */
   });
+  tray.addEventListener('pointerdown', function (e) { var l = e.target.closest('label'), b = l && $('[data-big]', l), x = l && $('input', l); if (b && !calm && !x.checked && !x.disabled) { new Image().src = b.dataset.big; if (b.dataset.act) new Image().src = b.dataset.act; } });      /* 手指碰到哪張，才先下載哪張的大圖 */
   picks.forEach(function (x) { x.addEventListener('change', function () { if (close) close(true); order = order.filter(function (y) { return y !== x; }); if (x.checked) order.push(x); stamps(x.checked && x); if (x.checked) connect(x); }); });
 
   /* 指尖相碰那張（影片第 9 鏡）：衣服上的顆粒順著手臂亮過來，在指尖碰到，光才往下落（2026-12-30，Robert 希望顆粒像會動一樣）。
-     讀者選了才演：先放大看清楚，再縮成郵票。郵票夾裡不動，免得大家都選會動的那張。點一下或捲動就提早收 */
+     讀者選了才演：先放大看清楚，再縮成郵票。郵票夾裡不動。點一下或捲動就提早收。
+     另外八張的動作在下面的 SCENE、act */
   var TIP = { x: .503, y: .43, end: .86 }, dots = null;
   function grains(im) {      /* 顆粒直接從照片裡找：比旁邊亮的小點。直接打開檔案時瀏覽器不給讀像素，就只有光 */
     if (dots) return dots; dots = [];
@@ -77,22 +78,102 @@
       requestAnimationFrame(draw);
     })(t0);
   }
+  /* 另外八張郵票（2026-12-30，Robert：「 幾乎每一張照片點下去都會有動畫的話，是不是其實也蠻好玩的 」）。
+     人物的臉不用程式去動：子琦眨眼、微笑（L16、L19）是影片裡的真動作，一格一格播。其他只動光、雲和螢幕，全部從照片算出來。
+     座標是把照片當成 1280×720 量的，換照片要重量。每一段最後都回到原本的照片，縮成郵票時才接得上 */
+  var LAST = 4.2, SCENE = {
+    L08: ['float pill(vec2 p, vec2 a, vec2 b, float r) { vec2 d = b - a; float h = clamp(dot(p - a, d) / dot(d, d), 0., 1.); return 1. - smoothstep(r, r + 4., length(p - a - d * h)); }',
+      'void msg(inout vec3 c, vec3 o, vec3 k, vec2 p, float i, vec2 a, vec2 b, float r) { float s = .5 + i * .27, on = smoothstep(s, s + .16, t) * (1. - smoothstep(0., .1, t - 2.75 - (5. - i) * .13)); c = mix(c, mix(k, o * (1. + .5 * exp(-pow((t - s - .16) * 7., 2.))), on), pill(p, a, b, r)); }',
+      '//main', 'vec3 k = vec3(.008, .062, .067); float face = smoothstep(1., 1.12, length((p - vec2(588., 451.)) / vec2(47., 17.)));',      /* 訊息一則一則寫好，再從最後一則開始，整段刪掉 */
+      'msg(c, o, k, p, 0., vec2(464., 304.), vec2(585., 290.), 13.); msg(c, o, k, p, 1., vec2(466., 325.), vec2(626., 313.), 15.); msg(c, o, k, p, 2., vec2(480., 354.), vec2(674., 340.), 19.);',
+      'msg(c, o, k, p, 3., vec2(539., 382.), vec2(680., 375.), 15.); msg(c, o, k, p, 4., vec2(591., 409.), vec2(787., 397.), 20.); msg(c, o, k, p, 5., vec2(641., 441.), vec2(759., 435.), 15.); c = mix(o, c, face);',
+      'c *= 1. + .3 * sin(t * 4.) * cool(o) * (spot(p - vec2(1018., 191.), 60.) + spot(p - vec2(1018., 262.), 60.));'],
+    L12: ['float pill(vec2 p) { vec2 a = vec2(744., 306.), d = vec2(122., -150.); float h = clamp(dot(p - a, d) / dot(d, d), 0., 1.); return 1. - smoothstep(12., 26., length(p - a - d * h)); }',
+      '//main', 'float far = distance(p, vec2(575., 590.)) + 26. * sin(p.x * .031) * sin(p.y * .043); c = mix(c, mix(vec3(.25, .7, 1.) * min(o.b, .1), o, smoothstep(far - 20., far + 50., (t - .35) * 520.)), smoothstep(.05, .2, o.r - o.b));',      /* 從台灣開始，燈一區一區亮起來 */
+      'c = mix(c, tex(p + vec2(95., 0.)), pill(p)); float f = clamp((t - 1.3) / 2.2, 0., 1.); vec2 q = p - vec2(-226., 324.) * (1. - f * f); c += max(tex(q) - tex(q + vec2(95., 0.)), 0.) * pill(q) * smoothstep(0., .12, f);'],
+    L15: ['//main', 'float d = abs(p.x - 641.), on = smoothstep(d - 10., d + 50., (t - .3) * 480.), up = smoothstep(d - 20., d + 90., (t - 1.2) * 640.);',
+      'c = o * mix(.42, 1., smoothstep(1., 2.6, t)); c = mix(c, o * mix(.15, 1.12, on), cool(o) * step(300., p.y)); c = mix(c, o * mix(.25, 1., up), smoothstep(.5, .8, lum(o)) * warm(o));',      /* 儀表從中間往兩邊亮，接著是艙頂的燈 */
+      'vec2 g = (p - vec2(641., 220.)) / 83.; float r = length(g), show = smoothstep(.7, 1.3, t); if (r < 1.) { float lon = asin(clamp(g.x / sqrt(max(1. - g.y * g.y, .001)), -1., 1.)); c = mix(o * .3, o, show) + vec3(.2, .75, .75) * (pow(abs(cos(1.5 * lon - t * 1.5)), 90.) * .5 + .1 * pow(r, 6.)) * show * (1. - smoothstep(.9, 1., r)); }'],
+    L18: ['//main', 'vec2 e = (p - vec2(548., 220.)) * vec2(1., 3.6); float k = smoothstep(152., 164., p.y) * (1. - smoothstep(280., 294., p.y)) * (1. - smoothstep(575., 604., p.x)), a = fract(t / 2.8), b = fract(t / 2.8 + .5);',
+      'vec2 f = vec2(e.y, -e.x / 3.6) * .42 * exp(-dot(e, e) / 26000.); c = mix(c, mix(tex(p - f * (a - .5)), tex(p - f * (b - .5)), abs(a * 2. - 1.)), k);',      /* 窗外的颱風慢慢轉，兩個人不動 */
+      'float h = (t - 1.1) / .8; vec2 u = normalize(vec2(-250., 78.)), m = p - mix(vec2(500., 36.), vec2(250., 114.), h); float s = -dot(m, u), w = abs(m.x * u.y - m.y * u.x); if (h > 0. && h < 1.) c += vec3(.75, .9, 1.) * (exp(-w * w / 2.5) * step(0., s) * exp(-s / 38.) + exp(-dot(m, m) / 9.)) * sin(h * 3.14) * step(p.y, 140.);',
+      'float y = smoothstep(505., 540., p.y) * smoothstep(.04, .3, o.r - o.b); c = mix(c, tex(p + vec2(2.6 * sin(p.y * .13 + t * 5.), 0.)), smoothstep(612., 640., p.y)); c *= 1. + .42 * y * sin(p.x * .05 + t * 3.2 + sin(p.y * .04) * 2.);'],
+    L28: ['//main', 'float door = smoothstep(376., 424., p.x) * (1. - smoothstep(842., 860., p.x)) * (1. - smoothstep(-6., 14., min(min(p.x - 372., 664. - p.x), min(p.y - 540., 672. - p.y))));',
+      'float d = length((p - vec2(615., 330.)) * vec2(1., 1.25)), a = (t - .35) * 250., on = smoothstep(d - 20., d + 60., a); c = o * mix(.52, 1., smoothstep(.8, 2.4, t));',      /* 大廳的燈由遠到近亮過來 */
+      'c = mix(c, o * (mix(mix(.48, .16, smoothstep(.22, .55, lum(o))), 1., on) + .55 * exp(-pow((a - d - 30.) / 34., 2.)) * smoothstep(.3, .7, lum(o))), door);']
+  };
+  function frag(L) {
+    var i = L.indexOf('//main');
+    return ['precision highp float; uniform sampler2D T; uniform float t; varying vec2 v; vec3 tex(vec2 q) { return texture2D(T, q / vec2(1280., 720.)).rgb; }',
+      'float lum(vec3 c) { return dot(c, vec3(.3, .59, .11)); } float warm(vec3 c) { return smoothstep(.08, .28, c.r - c.b); } float cool(vec3 c) { return smoothstep(.05, .2, c.b - c.r); } float spot(vec2 d, float r) { return exp(-dot(d, d) / (r * r)); }'].concat(L.slice(0, i),
+      'void main() { vec2 p = v * vec2(1280., 720.); vec3 o = tex(p), c = o;', L.slice(i + 1), 'gl_FragColor = vec4(mix(o, c, smoothstep(0., .3, t) * (1. - smoothstep(' + (LAST - .5).toFixed(1) + ', ' + LAST.toFixed(1) + ', t))), 1.); }').join('\n');
+  }
+  function scene(cv, im, v, W) {      /* 回傳多久以後收起來；瀏覽器畫不出來就只放大看一下 */
+    var k = Math.min(window.devicePixelRatio || 1, 2), run = null, t0 = performance.now(); cv.width = Math.round(W * k); cv.height = Math.round(cv.width * 9 / 16);
+    try { run = v === 'L32' ? paint(cv, [im, rings(im)], sky32()) : SCENE[v] && paint(cv, [im], frag(SCENE[v])); } catch (e) {}
+    if (!run) { cv.remove(); return Promise.resolve(1400); }
+    (function draw(now) {
+      var s = Math.max(0, now - t0) / 1000; if (!cv.isConnected || s > LAST) { run.end(); cv.remove(); return; }
+      run({ t: s, off: -900 * Math.pow(1 - Math.min(1, s / 2.9), 2.4) }); requestAnimationFrame(draw);
+    })(t0);
+    return Promise.resolve(LAST * 1000);
+  }
+  function act(cv, from) {      /* 連格圖：每列 8 格、一格 512×288、每秒 24 格（工具/lsa-015/做眨眼連格.py） */
+    var im = new Image(), n = +from.dataset.n; im.src = from.dataset.act; cv.width = 1024; cv.height = 576;
+    return Promise.race([im.decode().then(function () { return true; }, function () {}), wait(6000)]).then(function (ok) {
+      if (!ok) return 900; var c = cv.getContext('2d'), t0 = performance.now(); c.imageSmoothingQuality = 'high';
+      (function draw(now) {
+        var s = Math.max(0, now - t0) / 1000, i = Math.min(n - 1, Math.floor(s * 24)), out = n / 24 + .3 - s; if (!cv.isConnected || out <= 0) { cv.remove(); return; }
+        c.clearRect(0, 0, 1024, 576); c.globalAlpha = Math.min(1, s / .3 + .02, out / .35); c.drawImage(im, i % 8 * 512 + .5, Math.floor(i / 8) * 288 + .5, 511, 287, 0, 0, 1024, 576); requestAnimationFrame(draw);
+      })(t0);
+      return n / 24 * 1000 + 450;
+    });
+  }
+  /* 用顯示卡畫一張照片：回傳「 畫一格 」的函式，不支援就回傳 null */
+  function paint(cv, pics, code) {
+    var gl = cv.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' }), P, u = {}; if (!gl) return null; P = gl.createProgram();
+    [[gl.VERTEX_SHADER, 'attribute vec2 a; varying vec2 v; void main() { v = vec2(a.x, -a.y) * .5 + .5; gl_Position = vec4(a, 0., 1.); }'], [gl.FRAGMENT_SHADER, code]].forEach(function (x) { var s = gl.createShader(x[0]); gl.shaderSource(s, x[1]); gl.compileShader(s); gl.attachShader(P, s); });
+    gl.linkProgram(P); if (!gl.getProgramParameter(P, gl.LINK_STATUS)) return null; gl.useProgram(P);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(gl.getAttribLocation(P, 'a'), 2, gl.FLOAT, false, 0, 0);
+    pics.forEach(function (im, i) {
+      gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im);
+      [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(function (x) { gl.texParameteri(gl.TEXTURE_2D, x[0], x[1]); });
+      gl.uniform1i(gl.getUniformLocation(P, 'TM'[i]), i);
+    });
+    ['t', 'off'].forEach(function (n) { u[n] = gl.getUniformLocation(P, n); }); gl.viewport(0, 0, cv.width, cv.height);
+    function run(o) { for (var n in o) gl.uniform1f(u[n], o[n]); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    run.end = function () { var x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); };
+    return run;
+  }
+  /* 星球那張郵票：和明信片背面同一套畫法，只是星羽號停在星球前面，所以拿掉船以後，用星球同一圈、往下一點的地方補起來 */
+  function sky32() {
+    var s = SKY;
+    [['C = vec2(997., 487.), E = vec2(1222., 452.)', 'C = vec2(990., 497.), E = vec2(1219., 460.)'], ['smoothstep(13., 24., abs(q.y - 417. + .0796 * q.x))', 'smoothstep(24., 36., abs(q.y - 419. + .089 * q.x))'], ['smoothstep(443.5, 445.5, distance(q, C)) * ', ''], ['step(q.x, 580.)', '(1. - smoothstep(698., 706., q.x))'],
+      ['vec3 base(vec2 q) { return mix(tex(q), K, band(q)); }', 'vec3 under(vec2 q) { vec2 d = q - C; return mix(tex(C + vec2(d.x * .9916 + d.y * .1296, d.y * .9916 - d.x * .1296)), K, smoothstep(456., 480., length(d))); } vec3 base(vec2 q) { return mix(tex(q), under(q), band(q)); }'],
+      ['/ 442.', '/ 449.'], ['-.0796 * off', '-.089 * off'], ['smoothstep(488., 512., q.x)', 'smoothstep(575., 600., q.x)'], ['mix(1., smoothstep(-.03, .03, h.r - h.b), smoothstep(556., 560., q.x))', '1.'], ['if (r > 1.) c += hull * max(h - K, 0.)', 'h = max(h - under(q), 0.); h = mix(h, vec3(1.06, 1., .94) * dot(h, vec3(.3, .5, .2)), smoothstep(590., 612., q.x)); c += h'],
+      ['gl_FragColor = vec4(c, 1.)', 'gl_FragColor = vec4(mix(tex(p), c, smoothstep(0., .3, t) * (1. - smoothstep(' + (LAST - .7).toFixed(1) + ', ' + LAST.toFixed(1) + ', t))), 1.)']
+    ].forEach(function (x) { s = s.split(x[0]).join(x[1]); });
+    return s;
+  }
   var close = null;
   function connect(x) {
     var from = $('img', x.parentNode), to = stampBtn.lastChild; if (!from.dataset.big || calm || !to.animate) return; if (close) close(true);
     var a = from.getBoundingClientRect(), pc = card.getBoundingClientRect(), top = (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 72) + (parseFloat(getComputedStyle(card).scrollMarginTop) || 0);
     var W = Math.min(pc.width - 34, 640, (innerHeight - top - 40) * 16 / 9), H = W * 9 / 16, X = pc.left + (pc.width - W) / 2, Y = top + Math.max(16, (innerHeight - top - H) / 2 - 20);
-    var box_ = document.createElement('div'), im = new Image(), cv = document.createElement('canvas'), timer = 0;
+    var tip = x.value === 'L09', box_ = document.createElement('div'), im = new Image(), cv = document.createElement('canvas'), timer = 0;
     box_.className = 'l15-show'; box_.setAttribute('aria-hidden', 'true'); box_.style.cssText = 'left:' + X + 'px;top:' + Y + 'px;width:' + W + 'px;height:' + H + 'px'; im.alt = ''; im.src = from.src; box_.appendChild(im); document.body.appendChild(box_); to.style.visibility = 'hidden';
     function at(r) { return 'translate(' + (r.left - X) + 'px,' + (r.top - Y) + 'px) scale(' + r.width / W + ',' + r.height / H + ')'; }
     box_.animate([{ transform: at(a) }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
     var big = new Image(); big.src = from.dataset.big;
-    Promise.race([big.decode().catch(function () {}), wait(1500)]).then(function () { if (!box_.isConnected) return; if (big.naturalWidth) im.src = big.src; else big = im; box_.appendChild(cv); glow(cv, big, W, H, W < 420 ? 520 : 900, 9); timer = setTimeout(close, 4300); });
+    Promise.race([big.decode().catch(function () {}), wait(1500)]).then(function () { if (!box_.isConnected) return; if (big.naturalWidth) im.src = big.src; else big = im; box_.appendChild(cv);
+      if (tip) { glow(cv, big, W, H, W < 420 ? 520 : 900, 9); timer = setTimeout(close, 4300); return; }
+      (from.dataset.act ? act(cv, from) : scene(cv, big, x.value, W)).then(function (ms) { if (!done) timer = setTimeout(close, ms); });
+    });
     function early(e) { if (e.type !== 'keydown' || e.key !== 'Shift') close(); }
     var L = ['pointerdown', 'wheel', 'touchmove', 'keydown'], done = false;
     close = function (now) {
       if (done) return; done = true; close = null; clearTimeout(timer); box_.style.pointerEvents = 'none'; L.forEach(function (n) { removeEventListener(n, early, true); });
-      function land() { box_.remove(); to.style.visibility = ''; if (!to.isConnected || now === true) return; var c2 = document.createElement('canvas'), i2 = $('img', to); to.appendChild(c2); glow(c2, big.naturalWidth ? big : i2, 116, 65, 240, 7.2); }
+      function land() { box_.remove(); to.style.visibility = ''; if (!to.isConnected || now === true || !tip) return; var c2 = document.createElement('canvas'), i2 = $('img', to); to.appendChild(c2); glow(c2, big.naturalWidth ? big : i2, 116, 65, 240, 7.2); }
       if (now === true || !to.isConnected) { land(); return; }
       var spot = $('.l15-to', card), r = to.getBoundingClientRect(), hid = r.top < top - 8 || r.bottom > innerHeight;
       if (hid) spot.scrollIntoView({ block: 'start', behavior: 'smooth' });      /* 手機：貼郵票的地方在畫面外，先帶過去再縮 */
@@ -239,23 +320,14 @@
     '  if (r > 1.) c += hull * max(h - K, 0.) * band(q) * mix(1., .95 + .28 * sin(q.x * .05 + t * 7.) * smoothstep(0., 500., q.x) + min(-off / 500., .7), tail);',
     '  gl_FragColor = vec4(c, 1.); }'].join('\n'), flying = null;
   function sky() {
-    var pic = $('img', back), cv, gl, u = {}, t0 = 0, last = 0, seen = true, raf = 0;
+    var pic = $('img', back), cv, run, t0 = 0, last = 0, seen = true, raf = 0;
     if (flying) { flying(); return; }
     if (calm || !window.IntersectionObserver) return;
     (pic.decode ? pic.decode() : Promise.resolve()).then(function () {
       if (flying) return;
       cv = document.createElement('canvas'); cv.className = 'l15-sky'; cv.setAttribute('aria-hidden', 'true');
-      gl = cv.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' }); if (!gl) return;
       var W = Math.min(1600, Math.round((pic.clientWidth || 800) * Math.min(2, devicePixelRatio || 1))); cv.width = W; cv.height = Math.round(W * 9 / 16);
-      var P = gl.createProgram();
-      [[gl.VERTEX_SHADER, 'attribute vec2 a; varying vec2 v; void main() { v = vec2(a.x, -a.y) * .5 + .5; gl_Position = vec4(a, 0., 1.); }'], [gl.FRAGMENT_SHADER, SKY]].forEach(function (x) { var s = gl.createShader(x[0]); gl.shaderSource(s, x[1]); gl.compileShader(s); gl.attachShader(P, s); });
-      gl.linkProgram(P); if (!gl.getProgramParameter(P, gl.LINK_STATUS)) return; gl.useProgram(P);
-      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(P, 0, 'a'); gl.vertexAttribPointer(gl.getAttribLocation(P, 'a'), 2, gl.FLOAT, false, 0, 0);
-      [pic, rings(pic)].forEach(function (im, i) {
-        gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im);
-        [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(function (x) { gl.texParameteri(gl.TEXTURE_2D, x[0], x[1]); });
-      });
-      ['T', 'M', 't', 'off'].forEach(function (n) { u[n] = gl.getUniformLocation(P, n); }); gl.uniform1i(u.T, 0); gl.uniform1i(u.M, 1); gl.viewport(0, 0, cv.width, cv.height);
+      run = paint(cv, [pic, rings(pic)], SKY); if (!run) return;
       cv.addEventListener('webglcontextlost', function () { cancelAnimationFrame(raf); raf = 0; seen = false; cv.remove(); });
       flying = function () { t0 = 0; if (seen && !raf) raf = requestAnimationFrame(draw); };
       new IntersectionObserver(function (L) { seen = L[L.length - 1].isIntersecting && cv.isConnected; if (seen && !raf) raf = requestAnimationFrame(draw); }).observe(cv);
@@ -264,7 +336,7 @@
     function draw(now) {
       raf = 0; if (!seen || back.hidden) return; raf = requestAnimationFrame(draw);
       if (!t0) t0 = now; var s = (now - t0) / 1000; if (s > 6 && now - last < 32) return; last = now;      /* 飛進來那幾秒用全速，之後一秒 30 格就夠，省電 */
-      var x = Math.min(1, Math.max(0, (s - .5) / 4.2)); gl.uniform1f(u.t, s); gl.uniform1f(u.off, -640 * Math.pow(1 - x, 3) + 3 * x * (Math.sin(s * .45) - 1)); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      var x = Math.min(1, Math.max(0, (s - .5) / 4.2)); run({ t: s, off: -640 * Math.pow(1 - x, 3) + 3 * x * (Math.sin(s * .45) - 1) });
     }
   }
   /* 星環蓋在星球前面的那一段不能跟著雲流動：挑出偏暖色的地方，稍微擴大、柔化，當成遮罩 */
