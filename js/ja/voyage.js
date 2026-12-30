@@ -580,7 +580,7 @@
     ctx.globalAlpha = 1;
 
     var font = '12px ' + getComputedStyle(document.body).fontFamily;
-    // 出發：地球軌道上的 The Loop（設定集：直徑約 1 km 的第二代重力場站，外環不轉、中央有中心塔）
+    // 出發：地球軌道上的 The Loop（直徑 1.2 km 的第二代重力場站，外環不轉、中央有中心塔）
     if (s.t < 7) {
       var a = Math.max(0, 1 - s.t / 7), oy = H - 30 + s.t * 26;
       ctx.globalAlpha = a;
