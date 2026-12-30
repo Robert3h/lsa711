@@ -82,6 +82,7 @@ window.LSA_T = {
 "為什麼有些人際連結讓人一見如故，有些卻讓人感到內耗與疲憊": "Why some connections feel like old friends, while others leave you drained",
 "LSA原點：當理性徹底當機的那一刻起，我才開始真正認識自己": "Origin: the moment my rationality crashed was when I truly began to know myself",
 "即將實質併購的前夕默默啟動了一個探索性的 Project LSA-711": "On the eve of a real merger, I quietly started an exploratory Project LSA-711",
+"藏在星球裡的話": "Words Hidden in a Planet",
 "先寫一點想說的話吧，一句就夠了。": "Please write something first. Even one sentence is enough.",
 "傳送中…": "Sending…",
 "訊號沒有送出去。請稍後再試，或直接寄信到 {v}。": "The signal didn’t get through. Please try again in a moment, or email {v}.",

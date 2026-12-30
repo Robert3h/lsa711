@@ -7,6 +7,7 @@
   var $ = function (s, r) { return (r || document).querySelector(s); }, all = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
   var T = JSON.parse(form.dataset.say), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var fields = $('.l15-all', form), card = $('#l15-pc'), first = $('#l15-first'), stampBtn = $('.l15-stamp', form), tray = $('#l15-tray'), more = $('.l15-more', form), title = $('#l15-reply-t');
+  var hook = $('.l15-hook', form), note = $('.l15-tiny', form), after = false;      
   var id = '', busy = false, order = [], official = $('a', title).href, box = { get: function (s) { try { return JSON.parse(s.getItem(KEY)); } catch (e) { return null; } }, set: function (s, v) { try { v ? s.setItem(KEY, JSON.stringify(v)) : s.removeItem(KEY); } catch (e) {} } };
 
   
@@ -37,7 +38,7 @@
   
   function keep() {
     var f = {}; all('input, textarea, select', form).forEach(function (x) { if (x.type === 'checkbox' || x.type === 'radio' ? x.checked : x.value) (f[x.name] = f[x.name] || []).push(x.value); });
-    box.set(sessionStorage, Object.keys(f).length ? { id: id, f: f } : null); marks(f);
+    box.set(sessionStorage, Object.keys(f).length ? { id: id, f: f, after: after } : null); marks(f);
   }
   function marks(f) {      
     all('.l15-ask', form).forEach(function (d) { d.classList.toggle('done', all('input, textarea, select', d).some(function (x) { return f[x.name]; })); });
@@ -61,9 +62,11 @@
 
   
   document.addEventListener('l15-use', function (e) {
-    if (form.hidden) again();
-    var v = first.value.trim(); if (v.indexOf(e.detail) < 0) first.value = ((v ? v + '\n' : '') + e.detail).slice(0, 320);
-    keep();
+    var d = e.detail, v, text; if (busy) return;
+    if (after) again();
+    v = first.value.trim(); text = v.indexOf(d.say) < 0 ? (v ? v + '\n' : '') + d.say : first.value;
+    if (text.length > first.maxLength) { d.got = 'full'; d.left = Math.max(0, first.maxLength - v.length - 1); return; }      
+    first.value = text; d.got = 'ok'; keep();
   });
   all('.l15-use').forEach(function (b) { b.hidden = false; });
 
@@ -75,7 +78,7 @@
       skip: g('skip'), next: g('next'), name: g('name'), email: g('email'), collab: f.getAll('collab'), why: g('why'), scenes: f.getAll('scenes') };
   }
   function post(d) {
-    if (MODE === 'local') return wait(700).then(function () { return {}; });
+    if (MODE === 'local') return wait(700).then(function () { return location.protocol === 'file:' ? {} : fetch('/api/card-afterword').then(function (r) { return r.ok ? r.json() : {}; }); }).catch(function () { return {}; });      
     var h = { 'Content-Type': 'application/json' }, c = new AbortController(), t = setTimeout(function () { c.abort(); }, 22000);
     if (MODE !== 'send') h['x-lsa-check'] = 'test-only';
     return fetch(URL_, { method: 'POST', headers: h, body: JSON.stringify(d), credentials: 'omit', mode: 'cors', redirect: 'error', referrerPolicy: 'no-referrer', cache: 'no-store', signal: c.signal })
@@ -95,7 +98,7 @@
     b.addEventListener('click', function () {
       if (busy) return;
       var d = letter(), mail = form.elements.email;
-      if (![d.art, d.hook, d.keep, d.skip, d.next, d.why].concat(d.ratings, d.collab, d.scenes).some(Boolean)) { say(go, T.empty, false); if (!more.contains(go)) first.focus({ preventScroll: true }); return; }
+      if (![d.art, d.hook, d.keep, d.skip, d.next, d.why].concat(d.ratings, d.collab, d.scenes).some(Boolean)) { say(go, after ? T.pick : T.empty, false); if (!more.contains(go)) first.focus({ preventScroll: true }); return; }
       if (d.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) { more.open = true; say(go, T.mail, false); mail.focus(); return; }
       busy = true; fields.disabled = true; b.textContent = T.wait; say(go, ''); $('img', back).loading = 'eager';
       post(d).then(arrived, function (why) { unlock(); say(go, why === 'bad' ? T.bad : T.lost, why !== 'bad'); b.focus({ preventScroll: true }); });      
@@ -109,13 +112,21 @@
   function arrived(d) {
     var now = new Date(); box.set(sessionStorage, null); box.set(localStorage, { sent: +now });
     $('.l15-mark .d', card).textContent = now.getFullYear() + '.' + two(now.getMonth() + 1) + '.' + two(now.getDate());
-    tray.hidden = true; stampBtn.setAttribute('aria-expanded', 'false'); extra(d.afterword);
+    tray.hidden = true; stampBtn.setAttribute('aria-expanded', 'false'); if (d.afterword || !after) extra(d.afterword);
     if (MODE !== 'send') { var t = $('.l15-try', back); t.hidden = false; t.textContent = MODE === 'local' ? '這是電腦上的試看，沒有寄出。' : '這是預覽：欄位都通過檢查，但沒有寄出，也沒有存進試算表。'; }
-    var top = card.getBoundingClientRect().top, line = (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 72) + (parseFloat(getComputedStyle(card).scrollMarginTop) || 0), pic = $('img', back);
+    var side = after ? back : card, top = side.getBoundingClientRect().top, line = (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 72) + (parseFloat(getComputedStyle(side).scrollMarginTop) || 0), pic = $('img', back);
     var away = top < line - 8 || top > innerHeight * .5;      
-    if (away) card.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
+    if (away) side.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
     wait(away ? 800 : 0).then(function () { card.classList.add('sent'); return Promise.all([wait(1300), Promise.race([pic.decode ? pic.decode().catch(function () {}) : 0, wait(2500)])]); })
-      .then(function () { turn(card, back, function () { form.hidden = true; back.hidden = false; $('h3', back).focus({ preventScroll: true }); }); });
+      .then(function () { turn(side, back, function () { rest(); $('h3', back).focus({ preventScroll: true }); }); });
+  }
+  function view(sent) { after = sent; hook.hidden = card.hidden = sent; back.hidden = !sent; }
+  
+  function rest() {
+    var from = id.slice(0, 24), asks = all('.l15-ask', form), left;
+    asks.forEach(function (d) { if (d.classList.contains('done')) d.hidden = true; d.open = false; });
+    left = asks.some(function (d) { return !d.hidden; }); more.hidden = note.hidden = !left;
+    fill(); id = from + id.slice(24); view(true); unlock(); all('.l15-status', form).forEach(function (p) { p.textContent = ''; });
   }
   function wait(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
   function turn(a, b, change) {
@@ -132,19 +143,27 @@
   function extra(w) {
     var o = $('.l15-omt', back), ix = ['en', 'ja', 'ko'].indexOf(document.documentElement.lang.slice(0, 2)), L = w && w.locales || {};
     o.textContent = ''; o.hidden = !(w && w.code); if (o.hidden) return;
-    function add(tag, text, cls) { if (!text) return; var x = document.createElement(tag); x.textContent = text; if (cls) x.className = cls; o.appendChild(x); }
+    function name(s) { return ix ? s : s.replace(/Shuangyu/g, 'Julian').replace(/Ziqi/g, 'Ginni'); }      
+    function add(tag, text, cls) { if (!text) return; var x = document.createElement(tag); x.textContent = name(text); if (cls) x.className = cls; o.appendChild(x); }
     function line(k, i) { return ix >= 0 && L.text && L.text[i] && L.text[i][ix] || w[k]; }
-    add('h4', 'One More Thing＋'); add('p', line('aside', 0)); add('p', line('invite', 1));
-    add('strong', ix >= 0 && L.codeTranslations && L.codeTranslations[ix] || w.code); add('p', line('coffee', 2)); add('p', line('punch', 3));
-    (w.stills || []).forEach(function (s) {
+    add('h4', 'One More Thing＋');
+    
+    (w.stills || []).slice().reverse().forEach(function (s) {
       var i = document.createElement('img'), t = (L.labels || []).filter(function (x) { return x[0] === s.alt; })[0];
-      i.src = new URL(s.src, URL_).href; i.alt = ix >= 0 && t && t[ix + 1] || s.alt || ''; o.appendChild(i);
+      i.src = new URL(s.src, URL_).href; i.alt = ix >= 0 && t && t[ix + 1] || s.alt || ''; i.alt = name(i.alt); o.appendChild(i);
     });
+    add('p', line('aside', 0));
+    
+    var jl = document.createElement('div'), pass = document.createElement('div'), face = $('img', o); jl.className = 'l15-jl'; pass.className = 'l15-pass';
+    if (face) { var pic = document.createElement('span'), im = document.createElement('img'); pic.className = 'l15-jl-pic'; im.src = face.src; im.alt = ''; pic.appendChild(im); jl.appendChild(pic); }
+    [['p', T.who, 'log'], ['p', T.jl, 'l15-jl-say']].forEach(function (x) { var e = document.createElement(x[0]); e.textContent = x[1]; e.className = x[2]; jl.appendChild(e); });
+    [['p', line('invite', 1)], ['small', T.tag], ['strong', ix >= 0 && L.codeTranslations && L.codeTranslations[ix] || w.code]].forEach(function (x) { if (!x[1]) return; var e = document.createElement(x[0]); e.textContent = x[1]; pass.appendChild(e); });
+    jl.appendChild(pass); o.appendChild(jl); add('p', line('coffee', 2)); add('p', line('punch', 3));
   }
-  function again() { back.hidden = true; form.hidden = false; card.classList.remove('sent'); $('.l15-omt', back).textContent = ''; unlock(); fill(); all('.l15-status', form).forEach(function (p) { p.textContent = ''; }); }
+  function again() { view(false); more.hidden = note.hidden = false; all('.l15-ask', form).forEach(function (d) { d.hidden = false; }); card.classList.remove('sent'); $('.l15-omt', back).textContent = ''; unlock(); fill(box.get(sessionStorage)); keep(); all('.l15-status', form).forEach(function (p) { p.textContent = ''; }); }
   $('.l15-again', back).addEventListener('click', function () { turn(back, card, function () { again(); first.focus({ preventScroll: true }); }); });
 
   if (window.IntersectionObserver) new IntersectionObserver(function (e) { document.body.classList.toggle('l15-writing', e[e.length - 1].isIntersecting); }).observe($('#reply'));
   var draft = box.get(sessionStorage), done = box.get(localStorage);
-  fill(draft); if (done && done.sent && !draft) { form.hidden = true; back.hidden = false; }      
+  fill(draft); if (done && done.sent && (!draft || draft.after)) view(true);      
 })();

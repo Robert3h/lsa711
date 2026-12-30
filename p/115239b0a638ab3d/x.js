@@ -6,13 +6,13 @@
   
   var T = {
     zh: { seen: '看完了，拆信', a1: '第一個跑回你\u2060／\u2060妳腦海裡的是……', a2: '剛剛沒有留也沒關係，現在寫也可以。', lamp: '房子裡亮起了第二盞燈', q: ['「\u00a0', '\u00a0」'],
-      back: '剛剛藏在這裡的那句，還給你\u2060／\u2060妳。', lit: '藏好了。右邊那盞燈是我的，左邊那盞，是你\u2060／\u2060妳剛剛點亮的。', used: '寫好了，在下面那張明信片上。' },
+      back: '剛剛藏在這裡的那句，還給你\u2060／\u2060妳。', lit: '藏好了。右邊那盞燈是我的，左邊那盞，是你\u2060／\u2060妳剛剛點亮的。', used: '寫好了，在下面那張明信片上。', full: '明信片只剩 {left} 個字的空間，這句有 {need} 個字，所以我先沒有寫上去。兩邊的字都還在，改短一點，再按一次。' },
     en: { seen: 'I’ve watched it. Open the letter', a1: 'The first thing that came back to you…', a2: 'If you didn’t leave anything earlier, you still can.', lamp: 'A second light has come on in the house', q: ['“', '”'],
-      back: 'The words you hid here earlier. They’re yours again.', lit: 'Safely hidden. The light on the right is mine. The one on the left, you just lit.', used: 'Done. It’s on the card below.' },
+      back: 'The words you hid here earlier. They’re yours again.', lit: 'Safely hidden. The light on the right is mine. The one on the left, you just lit.', used: 'Done. It’s on the card below.', full: 'The card has room for {left} more characters, and this line has {need}, so I haven’t added it. Nothing was lost on either side. Shorten one of them, then press again.' },
     ja: { seen: '観終わったので、手紙を開ける', a1: '真っ先に頭に浮かんだのは……', a2: 'さっき書かなかった方も、今からで大丈夫です。', lamp: '家に二つ目の明かりが灯った', q: ['「', '」'],
-      back: 'さっきここに隠した言葉を、あなたにお返しします。', lit: '隠しておきました。右の明かりは僕の。左の明かりは、今あなたが灯したものです。', used: '書き写しました。下のカードにあります。' },
+      back: 'さっきここに隠した言葉を、あなたにお返しします。', lit: '隠しておきました。右の明かりは僕の。左の明かりは、今あなたが灯したものです。', used: '書き写しました。下のカードにあります。', full: 'カードの残りはあと{left}文字、この言葉は{need}文字なので、まだ書き写していません。どちらの文もそのまま残っています。少し短くしてから、もう一度押してください。' },
     ko: { seen: '다 봤어요, 편지 뜯기', a1: '가장 먼저 떠오른 건……', a2: '아까 남기지 않으셨어도 괜찮아요. 지금 쓰셔도 돼요.', lamp: '집에 두 번째 불이 켜졌다', q: ['“', '”'],
-      back: '아까 여기에 숨겨 둔 말, 돌려드릴게요.', lit: '잘 숨겨 뒀어요. 오른쪽 불빛은 제 것, 왼쪽 불빛은 방금 당신이 켠 거예요.', used: '옮겨 썼어요. 아래 엽서에 있어요.' }
+      back: '아까 여기에 숨겨 둔 말, 돌려드릴게요.', lit: '잘 숨겨 뒀어요. 오른쪽 불빛은 제 것, 왼쪽 불빛은 방금 당신이 켠 거예요.', used: '옮겨 썼어요. 아래 엽서에 있어요.', full: '엽서에는 {left}자가 남았는데 이 말은 {need}자라서 아직 옮기지 않았어요. 양쪽 글은 모두 그대로 있어요. 조금 줄인 다음 다시 눌러 주세요.' }
   }[(root.lang || 'zh').slice(0, 2)];
   var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var letter = $('#l15-letter'), openBtn = $('#l15-open'), film = $('#l15-film'), seen = $('#l15-seen'), tune = $('#l15-tune');
@@ -27,6 +27,14 @@
     dispatchEvent(new Event('scroll')); setTimeout(function () { dispatchEvent(new Event('resize')); }, 150);
   }
   openBtn.addEventListener('click', openLetter);
+  
+  var wish = $('#l15-wish'), now = $('#l15-now');
+  function ask() { try { if ((JSON.parse(localStorage.getItem('l15-preview-card')) || {}).sent) return; } catch (e) {} wish.hidden = now.hidden = false; }
+  now.addEventListener('click', function () {
+    root.classList.remove('l15-sealed'); mem.open = 1; save(); $('#l15-top').hidden = false;
+    var go = function () { $('#reply').scrollIntoView({ behavior: 'instant', block: 'start' }); };
+    go(); dispatchEvent(new Event('scroll')); setTimeout(function () { dispatchEvent(new Event('resize')); go(); if (matchMedia('(hover: hover)').matches) $('#l15-first').focus({ preventScroll: true }); }, 180);      
+  });
   if (location.hash === '#reply') { root.classList.remove('l15-sealed'); addEventListener('load', function () { document.getElementById('reply').scrollIntoView(); }); }      
 
   
@@ -41,8 +49,12 @@
       mini = document.createElement('button'); mini.type = 'button'; mini.className = 'to-top l15-mini'; mini.addEventListener('click', toggle);
       $('.tx-dock').appendChild(mini);
     }
-    if (mini) { mini.innerHTML = ICON[+on]; mini.title = word; mini.setAttribute('aria-label', word); mini.parentNode.classList.toggle('l15-on', on); }
+    if (mini) { mini.innerHTML = ICON[+on]; mini.title = word; mini.setAttribute('aria-label', word); mini.parentNode.classList.toggle('l15-on', on); dock(); }
   }
+  
+  var near = [];
+  function dock() { if (mini) mini.style.display = near.indexOf(go) > -1 || notes && near.indexOf(three) > -1 ? 'none' : ''; }
+  if (window.IntersectionObserver) { var eye = new IntersectionObserver(function (L) { L.forEach(function (e) { near = near.filter(function (x) { return x !== e.target; }); if (e.isIntersecting) near.push(e.target); }); dock(); }); eye.observe(go); eye.observe(three); }
   function volume(to, ms, done) {      
     clearInterval(ramp); var from = bgm.volume, n = 0, all = Math.max(1, Math.round(ms / 40));
     ramp = setInterval(function () { n++; bgm.volume = from + (to - from) * n / all; if (n >= all) { clearInterval(ramp); if (done) done(); } }, 40);
@@ -69,7 +81,7 @@
 
   
   var play = $('#l15-play'), out = $('#l15-out'), frame = null, player = null, outside = location.protocol === 'file:';   
-  function ready() { openBtn.textContent = T.seen; openBtn.classList.add('primary'); if (!mem.went) { mem.went = Date.now(); save(); } }
+  function ready() { openBtn.textContent = T.seen; openBtn.classList.add('primary'); ask(); if (!mem.went) { mem.went = Date.now(); save(); } }
   function stop() { if (frame) { frame.remove(); frame = player = null; play.hidden = false; } }
   function hook() {
     if (!frame || player) return;
@@ -77,7 +89,7 @@
       onStateChange: function (e) {
         if (e.data === 1) hush();
         if (e.data !== 0) return;
-        var back = function () { stop(); ready(); openBtn.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'nearest' }); openBtn.focus({ preventScroll: true }); };
+        var back = function () { stop(); ready(); $('#l15-doors').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'nearest' }); openBtn.focus({ preventScroll: true }); };
         if (document.fullscreenElement) document.exitFullscreen().then(back, back); else back();      
       },
       onError: function () { outside = true; stop(); }      
@@ -152,7 +164,8 @@
     });
     $('.l15-edit', l).addEventListener('click', function () { var s = mem.say; delete mem.say; draw(); ta.value = s; ta.focus({ preventScroll: true }); mem.say = s; });   
     $('.l15-use', l).addEventListener('click', function () {      
-      document.dispatchEvent(new CustomEvent('l15-use', { detail: mem.say })); var n = $('.l15-kept-note', l); n.textContent = T.used; n.focus({ preventScroll: true });
+      var d = { say: mem.say }, n = $('.l15-kept-note', l); document.dispatchEvent(new CustomEvent('l15-use', { detail: d }));      
+      if (d.got) { n.textContent = d.got === 'full' ? T.full.replace('{left}', d.left).replace('{need}', d.say.length) : T.used; n.focus({ preventScroll: true }); }
     });
   });
   draw();

@@ -1,0 +1,277 @@
+/* LSA_015〈藏在星球裡的話〉專屬樣式（2026-12-28）。只有這一頁用，所以不放進 style.css；class 一律 l15- 開頭，不和全站撞名 */
+/* 放映廳：電影還沒看完以前，燈是暗的，所以這一塊不跟著深色／淺色主題變 */
+.l15-hall, .l15-lake { padding-top: 0; padding-bottom: 0; }   /* 全站 section 上方有 48px 留白，這兩塊不要 */
+.article.l15 { max-width: none; }
+.l15-in { max-width: var(--measure); margin: 0 auto; }
+.l15-hall { --night: #050b14; --screen-ink: #efe9dd; --screen-muted: #a9b3bf; background: var(--night); color: var(--screen-ink); }
+.l15-sealed .l15-letter, .l15-sealed .site-footer, .l15-sealed .float-nav { display: none; }   /* 信還沒拆：底下什麼都沒有 */
+main { overflow-x: clip; }
+.l15-hall-in { display: grid; gap: 20px; padding: 26px 0 40px; }
+.l15-hall-a, .l15-hall-b { padding: 0 20px; }
+.l15-hall p { margin: 0 0 .7em; line-height: 1.8; text-wrap: pretty; }
+.l15-hall-a p:last-child { margin-bottom: 0; }
+.l15-hall p.l15-big { font-size: clamp(2rem, 8.6vw, 2.5rem); font-weight: 700; line-height: 1.3; margin: .45em 0 .4em; }
+.l15-hall-b { color: var(--screen-muted); }
+.l15-hall-b p { margin-bottom: 1em; }
+.l15-film-pic { position: relative; display: block; }
+.l15-hall .l15-cc { margin: 0; padding: 10px 20px 0; font-size: .9rem; line-height: 1.6; color: var(--screen-muted); }   /* 外語配音還沒好時，在海報下面說明字幕在哪裡 */
+.article .l15-ai { color: var(--muted); font-size: .85rem; margin: 6px 0 0; }
+a.l15-film-pic { color: inherit; text-decoration: none; }
+a.l15-film-pic::after { content: none !important; }
+.l15-film-pic[hidden] { display: none; }
+.l15-film iframe { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 0; background: #000; }   /* 播放器和封面一樣大，按下去畫面不會跳 */
+.l15-hall .l15-yt { margin: 0; padding: 0 20px; font-size: .9rem; }
+.l15-yt a { display: inline-flex; align-items: center; min-height: 44px; color: #d97757; }
+.l15-film-play.l15-film-wait { background: #1b222d; color: #d5dbe4; }   /* 還沒開放：不用橘色，橘色代表可以按 */
+.l15-film img { width: 100%; }
+.l15-film-play {
+  position: absolute; left: 6.4%; top: 63%; display: inline-flex; align-items: center; gap: 10px;
+  min-height: 44px; padding: 0 16px 0 13px; border-radius: 4px; background: #d97757; color: #0f1113; font-weight: 700;
+}
+.l15-film-play svg { width: 15px; height: 17px; flex: none; }
+.l15-film-play .t { font-family: var(--font-log); font-weight: 400; font-size: .9em; margin-left: .35em; }
+/* 按下去之前就知道會有聲音（2026-12-30，Robert 要的） */
+.l15-film-play > span { padding: 9px 0 10px; line-height: 1.3; }
+.l15-film-play small { display: flex; align-items: center; gap: 6px; margin-top: 3px; font-size: .8125rem; font-weight: 500; line-height: 1.3; }
+.l15-film-play small svg { width: 14px; height: 14px; }
+a.l15-film-pic:hover .l15-film-play, a.l15-film-pic:focus-visible .l15-film-play { background: #eb9474; }
+.l15-hall p.l15-once { color: var(--screen-ink); font-size: 1.25rem; font-weight: 700; line-height: 1.55; }
+/* 子琦的請託：影片看完才出現 */
+.l15-wish { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 14px; align-items: start; margin: 1.4em 0 1em; color: var(--screen-ink); }
+.l15-face { width: 64px; height: 64px; border-radius: 50%; overflow: hidden; } .l15-face img { display: block; width: 136px; max-width: none; height: auto; margin: -10px 0 0 -17px; }
+.l15-hall .l15-wish p { margin: 0; font-size: 1rem; line-height: 1.7; } .l15-hall .l15-wish .log { font-size: .8rem; color: var(--screen-muted); }
+.l15-doors { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.l15-top a { display: inline-flex; align-items: center; min-height: 44px; } .l15-reply .l15-top { margin-top: 1em; }
+.l15-hall .btn { --accent: #d97757; --on-accent: #0f1113; --accent-strong: #eb9474; --surface: #101a28; min-height: 48px; }
+:is(.l15-wish, #l15-now, .l15-top)[hidden], html:not(.l15-sealed) :is(.l15-doors, .l15-wish) { display: none; }
+
+@media (min-width: 960px) {
+  /* 電腦：左邊讀信、右邊銀幕，剛好一個畫面放得下。底下真的沒有東西，「 先不要往下滑 」是真的 */
+  .l15-hall-in {
+    grid-template-columns: minmax(19rem, 25rem) minmax(0, 1fr); grid-template-rows: auto auto; align-content: center;
+    column-gap: clamp(28px, 3.5vw, 64px); row-gap: 1em; min-height: calc(100vh - var(--header-h)); padding: 16px 0 16px clamp(24px, 4vw, 72px);
+  }
+  .l15-hall-a, .l15-hall-b { padding: 0; }
+  .l15-hall .l15-yt, .l15-hall .l15-cc { padding-left: 0; }
+  .l15-film { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+  .l15-hall-a { align-self: end; } .l15-hall-b { align-self: start; font-size: .95rem; }
+  .l15-hall p { margin-bottom: .45em; line-height: 1.7; }
+  .l15-hall-b p { margin-bottom: .7em; }
+  .l15-hall p.l15-big { font-size: 2.5rem; line-height: 1.3; }
+  .l15-film-play { min-height: 56px; font-size: 1.12rem; padding: 0 28px 0 24px; }
+}
+
+/* 英文、日文、韓文同樣的話比較長：左欄放寬、大字小一點，筆電上一個畫面才放得下 */
+@media (min-width: 960px) {
+  :root:not([lang^="zh"]) .l15-hall-in { grid-template-columns: minmax(23rem, 33rem) minmax(0, 1fr); column-gap: clamp(24px, 3vw, 56px); }
+  :root:not([lang^="zh"]) .l15-hall p.l15-big { font-size: 2.1rem; }
+  .l15-cc { padding: 10px 0 0; }
+}
+/* 日文會從詞的中間斷行，第一屏字大又少，看起來特別明顯 */
+:root[lang="ja"] .l15-hall p { word-break: auto-phrase; }
+@media (max-width: 959px) { :root[lang="ja"] .l15-hall p.l15-big { font-size: clamp(1.7rem, 7.6vw, 2.2rem); } }
+
+@media (min-width: 960px) and (min-height: 800px) {
+  .l15-hall-in { grid-template-columns: minmax(19rem, 27rem) minmax(0, 1fr); row-gap: 1.8em; }
+  .l15-hall p { font-size: 1.06rem; margin-bottom: .7em; line-height: 1.8; } .l15-hall-b p { font-size: 1rem; margin-bottom: 1em; }
+  .l15-hall p.l15-big { font-size: 3rem; line-height: 1.3; }
+}
+
+/* 信 */
+.l15-letter .article-head { padding: 28px 0 16px; margin-bottom: 40px; }
+.l15-letter .prose > .l15-tune + h2 { border-top: 0; margin-top: .6em; }
+.l15-letter h2:focus { outline: none; }
+.js .l15-letter.l15-arrive { animation: l15-arrive .7s ease both; }
+@keyframes l15-arrive { from { opacity: 0; } }
+.prose figure.portrait img { max-width: min(380px, 100%); }
+.prose .l15-last { margin-top: 2.4em; }
+.prose :is(p.said-ginni, p.l15-key) { font-size: 1.22em; font-weight: 700; line-height: 1.75; }   /* 片頭那兩句：全信最重要的一段引言；和寫這些東西的初衷（2026-12-30，Robert 要粗體、醒目） */
+.prose .l15-from { color: var(--muted); font-size: .95rem; }
+.l15-five { margin: 0 0 1.4em; }
+.l15-five .q { margin: 0 0 1.3em; }
+.l15-five dt { font-weight: 700; } .l15-five dt .log { font-size: 1.15em; margin-right: 8px; font-weight: 400; }
+.l15-five dd { margin: 2px 0 0; text-wrap: pretty; }
+/* 子琦介紹配樂：拆信後第一眼。照片裡她手邊就有一台音響，不用另外解釋這是音樂 */
+.l15-tune { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 16px; align-items: start; margin: 0 0 2.4em; padding: 14px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); scroll-margin-top: calc(var(--toc-offset, 52px) + 14px); }
+.l15-tune:focus { outline: none; }
+.l15-tune img { display: block; width: 100%; height: auto; border-radius: 4px; }
+.l15-tune-t { display: contents; } .l15-tune p { margin: 0; }
+.l15-tune .log { font-size: .8rem; }
+.l15-tune-t > .log { align-self: end; grid-column: 2; grid-row: 1; } .l15-tune img { grid-row: 1 / span 2; }
+.l15-tune { row-gap: 6px; } .l15-tune-say { grid-column: 2; font-size: .98rem; line-height: 1.65; text-wrap: pretty; }
+.l15-tune-row { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 8px; }
+:is(#l15-tune-go, #l15-three) { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; min-width: 9.5em; } :is(#l15-tune-go, #l15-three)[hidden] { display: none; }
+:is(#l15-tune-go, #l15-three, .l15-mini) svg { width: 16px; height: 16px; flex: none; }
+.l15-tune-now { display: grid; line-height: 1.5; font-size: .9rem; color: var(--muted); } .l15-tune-now b { color: var(--ink); font-size: 1rem; }
+.l15-tune audio { grid-column: 1 / -1; width: 100%; } .l15-tune audio:not([controls]) { display: none; }
+.l15-three[hidden] { display: none; }
+.l15-mini { display: grid; place-items: center; color: var(--accent); }
+@media (min-width: 600px) {
+  .l15-tune { grid-template-columns: 212px minmax(0, 1fr); column-gap: 24px; padding: 18px; }
+  .l15-tune-t { display: flex; flex-direction: column; justify-content: center; gap: 10px; align-self: center; } .l15-tune-t > .log { align-self: start; }
+  .l15-tune-say { font-size: 1.05rem; line-height: 1.75; }
+}
+/* 湖邊的房子：影片 1:20 那一幕。亮幾盞燈，看讀者有沒有留話，不是裝飾 */
+.l15-lake { --screen-ink: #efe9dd; --screen-muted: #a9b3bf; position: relative; background: #02070c; color: var(--screen-ink); margin: 2.2em calc(50% - 50vw) 2.6em; }
+.l15-lake-view { position: relative; }
+.l15-lake-view img { width: 100%; }
+.l15-lake-view .l15-ripple, .l15-lake-view .l15-lamp { position: absolute; inset: 0; opacity: 0; }
+.l15-lake.l15-lamp-on .l15-ripple, .l15-lake.l15-lamp-on .l15-lamp { opacity: 1; }
+.l15-lake.l15-go .l15-ripple { transition: opacity 1.4s ease-out .95s; }
+.l15-lake.l15-go .l15-lamp { transition: opacity 1.1s ease-in 2s; }
+.l15-lake-view::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 14%; background: linear-gradient(transparent, #02070c); }
+.l15-lake-panel { position: relative; padding: 4px 20px 26px; min-height: 218px; }
+.l15-keep label { display: block; margin: 0 0 8px; line-height: 1.7; }
+.l15-keep textarea {
+  display: block; width: 100%; font: inherit; font-size: 1.05rem; line-height: 1.7; color: var(--screen-ink); background: #0a1520; resize: vertical;
+  border: 1px solid #5f7284; border-radius: 4px; padding: 10px 14px;
+}
+.l15-keep textarea::placeholder { color: #8b9aa8; opacity: 1; }
+.l15-keep textarea:focus-visible { outline: 2px solid #d97757; outline-offset: 2px; }
+.l15-keep-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 14px; }
+.l15-lake .btn { --accent: #d97757; --on-accent: #0f1113; --accent-strong: #eb9474; --surface: #101a28; min-height: 46px; }
+.prose .l15-lake .l15-tiny { margin: 0; font-size: .9rem; color: var(--screen-muted); }
+.l15-kept-say { font-size: clamp(1.35rem, 5.4vw, 1.9rem); line-height: 1.6; font-weight: 600; margin: 0 0 .5em !important; overflow-wrap: anywhere; white-space: pre-line; text-wrap: balance; }
+.l15-kept-note:focus { outline: none; }
+.l15-kept-say.l15-long { font-size: 1.2rem; line-height: 1.7; }
+.l15-kept-note { margin: 0 !important; line-height: 1.8; }
+.l15-edit { font: inherit; font-size: .95rem; color: #d97757; background: none; border: 0; padding: 10px 4px; min-height: 44px; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+.l15-edit:hover { color: #eb9474; }
+#l15-lake1 .l15-kept-say, #l15-lake1 .l15-use { display: none; }   /* 前面只說「 藏好了 」，不把話顯示出來；讀到信末才還給讀者 */
+.l15-mote { position: absolute; z-index: 3; width: 7px; height: 7px; margin: -3.5px; border-radius: 50%; background: #eaf8ff; box-shadow: 0 0 10px 3px rgba(150, 215, 255, .85); pointer-events: none; }
+/* 剛留下那句話：先看光點落水、燈亮，字才出來 */
+.l15-lake.l15-go .l15-kept { animation: l15-arrive .8s ease 2.3s both; }
+@media (min-width: 760px) {
+  /* 電腦：字直接寫在湖面上 */
+  .l15-lake { margin-inline: calc(50% - min(50vw - 24px, 30rem)); }
+  .l15-lake-view::after { height: 62%; background: radial-gradient(ellipse 62% 100% at 14% 100%, rgba(2, 7, 12, .86), transparent); opacity: 0; }
+  .l15-lake.l15-lamp-on .l15-lake-view::after { opacity: 1; }
+  .l15-lake.l15-go .l15-lake-view::after { transition: opacity .8s ease 2.3s; }
+  .l15-lake-panel { position: absolute; left: 0; bottom: 0; width: min(56%, 34rem); min-height: 0; padding: 0 0 26px 34px; }
+  .l15-kept { text-shadow: 0 0 6px #02070c, 0 0 18px #02070c, 0 0 30px #02070c; }
+  .l15-keep textarea { background: rgba(6, 16, 26, .88); }
+}
+@media (prefers-reduced-motion: reduce) { .l15-lake.l15-go .l15-ripple, .l15-lake.l15-go .l15-lamp { transition: opacity .3s linear; } .l15-lake.l15-go .l15-kept { animation: none; } .js .l15-letter.l15-arrive { animation: none; } }
+/* 日文換行照詞（其他頁的同一條在 style.css） */
+:root[lang="ja"] :is(.l15-big, .l15-kept-say) { word-break: normal; word-break: auto-phrase; }
+
+/* ---------- 信末的星際明信片（2026-12-29） ----------
+   紙色不跟深淺主題變：它是一張紙，深色頁面上最亮的一塊就是「 寫在這裡 」。淺藍是航空郵簡的紙；橘色照全站的意思，只給可以按的東西 */
+.l15-reply { --paper: #e3eaf0; --pen: #14263a; --mid: #4a5f74; --line: #a3b5c6; --go: #a8431f; --go2: #87320f; margin: 2.2em 0 2.4em; }
+.l15-reply, .l15-pc, .l15-back { scroll-margin-top: var(--toc-offset, 52px); }   /* 頁首下面還有位置條，和小標同一個算法 */
+.l15-reply p { margin: 0; }
+#l15-reply-t { font-weight: 700; font-size: 1.1em; margin-bottom: 1em; }
+#l15-reply-t .btn { min-height: 52px; display: inline-flex; align-items: center; padding: 10px 24px; font-size: 1.05rem; }
+.l15-card[hidden], .l15-hook[hidden], .l15-pc[hidden], .l15-back[hidden], .l15-tray[hidden], .l15-omt[hidden], .l15-try[hidden], .l15-use[hidden] { display: none; }
+.l15-seg { display: inline-block; }
+.l15-card fieldset { border: 0; margin: 0; padding: 0; min-width: 0; } .l15-card legend { padding: 0; }
+.l15-hook { display: grid; gap: 4px; }
+.l15-hook b { font-size: 1.6rem; line-height: 1.35; }
+.l15-pc, .l15-back { position: relative; background: var(--paper); color: var(--pen); border-radius: 5px; box-shadow: 0 1px 2px rgba(20, 38, 58, .3), 0 12px 30px rgba(20, 38, 58, .18); }
+.l15-pc { display: grid; gap: 16px; padding: 28px 18px 18px; margin: 22px 0 16px; line-height: 1.6; }
+.l15-pc::before {      /* 航空信的斜紋邊 */
+  content: ""; position: absolute; inset: 0 0 auto; height: 9px; border-radius: 5px 5px 0 0;
+  background: repeating-linear-gradient(120deg, #2b567f 0 15px, transparent 15px 26px, #7fa0bb 26px 41px, transparent 41px 52px);
+}
+.l15-adr { display: contents; }
+.l15-to { order: -2; position: relative; display: flex; justify-content: space-between; gap: 12px; min-height: 86px; }
+.l15-tray { order: -1; }
+.l15-to p { display: grid; align-content: start; font-size: .92rem; line-height: 1.55; }
+.l15-to b { font-size: 1.45rem; line-height: 1.3; } .l15-to span { white-space: nowrap; }
+.l15-pc small { font-family: var(--font-log); font-size: .75rem; letter-spacing: .14em; color: var(--mid); }
+.l15-msg label { display: block; font-weight: 700; font-size: 1.12rem; line-height: 1.55; margin: 0 0 8px; text-wrap: balance; }
+.l15-msg textarea {      /* 橫線跟著字一起捲 */
+  display: block; width: 100%; min-height: 170px; border: 0; border-radius: 2px; padding: 0 2px; resize: vertical; font: inherit; font-size: 1.12rem; line-height: 34px; color: var(--pen);
+  background: repeating-linear-gradient(transparent 0 33px, var(--line) 33px 34px) local;
+}
+.l15-pc ::placeholder { color: #566b80; opacity: 1; }
+.l15-pc :is(textarea, input):disabled { color: var(--pen); -webkit-text-fill-color: var(--pen); opacity: 1; }
+.l15-pc :is(textarea, input):focus-visible, .l15-pc button:focus-visible { outline: 2px solid var(--go); outline-offset: 4px; }
+.l15-by { display: flex; align-items: baseline; gap: 12px; border-bottom: 1px solid var(--line); }
+.l15-by input { flex: 1; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: 1.05rem; color: var(--pen); }
+.l15-by input:focus-visible { outline: 0; } .l15-by:focus-within { border-color: var(--go); box-shadow: 0 1px 0 var(--go); }
+.l15-go .btn { --accent: var(--go); --on-accent: #fff; --accent-strong: var(--go2); width: 100%; min-height: 54px; font-size: 1.12rem; }
+.l15-status { font-size: .95rem; line-height: 1.6; } .l15-status:empty { display: none; }
+.l15-go .l15-status { margin-top: 10px; } .l15-status.bad { font-weight: 600; }
+.l15-pc .l15-status a { color: var(--go); } .l15-status a { display: inline-block; }
+
+/* 郵票：空的虛線框是「 貼在這裡 」；貼了幾張就看到幾張 */
+.l15-stamp { flex: none; display: flex; align-items: flex-start; padding: 0; border: 0; background: none; font: inherit; color: var(--go); cursor: pointer; align-self: start; }
+.l15-slot { display: grid; place-items: center; width: 112px; min-height: 80px; padding: 6px; border: 2px dashed currentColor; border-radius: 3px; font-weight: 700; font-size: .95rem; line-height: 1.4; }
+.l15-stamp:hover .l15-slot { background: rgba(168, 67, 31, .1); color: var(--go2); }
+.l15-st { --r: 2.6px; display: block; width: 112px; padding: 7px; background: #fff; transform: rotate(1.6deg);
+  -webkit-mask: radial-gradient(var(--r), #0000 97%, #000) round calc(-1.5 * var(--r)) calc(-1.5 * var(--r)) / calc(3 * var(--r)) calc(3 * var(--r)), linear-gradient(#000 0 0) no-repeat 50% / calc(100% - 3 * var(--r)) calc(100% - 3 * var(--r));
+  mask: radial-gradient(var(--r), #0000 97%, #000) round calc(-1.5 * var(--r)) calc(-1.5 * var(--r)) / calc(3 * var(--r)) calc(3 * var(--r)), linear-gradient(#000 0 0) no-repeat 50% / calc(100% - 3 * var(--r)) calc(100% - 3 * var(--r)); }
+.l15-st + .l15-st { margin-left: -82px; transform: rotate(-2.4deg); } .l15-st + .l15-st + .l15-st { transform: rotate(2.2deg); }
+.l15-stamp.on { filter: drop-shadow(0 1px 1.5px rgba(20, 38, 58, .55)); }
+.l15-st img, .l15-tray img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+.l15-new { animation: l15-stick .26s cubic-bezier(.2, .8, .3, 1); }
+@keyframes l15-stick { from { opacity: 0; transform: rotate(-6deg) scale(1.35); } }
+.l15-tray legend { font-weight: 700; margin-bottom: 8px; }
+.l15-tray > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.l15-tray label { position: relative; cursor: pointer; border-radius: 2px; } .l15-tray input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: inherit; }
+.l15-tray label:hover img { filter: brightness(1.12); }
+.l15-tray label:has(:checked) { outline: 3px solid var(--go); outline-offset: 1px; } .l15-tray label:has(:focus-visible) { outline: 3px solid var(--pen); outline-offset: 2px; }
+.l15-tray label:has(:checked)::after { content: "✓"; position: absolute; right: 0; bottom: 0; width: 24px; height: 24px; display: grid; place-items: center; background: var(--go); color: #fff; font-weight: 700; font-size: .9rem; }
+.l15-tray label:has(:disabled) { cursor: default; opacity: .4; }
+.l15-reply .l15-tray p { font-size: .88rem; color: var(--mid); margin-top: 8px; }
+
+/* 寄到了：郵戳蓋在郵票上，然後整張翻面 */
+.l15-mark { position: absolute; right: 20px; top: 2px; width: 188px; height: auto; color: var(--pen); opacity: 0; transform: rotate(-8deg); pointer-events: none; mix-blend-mode: multiply; }
+.l15-mark text { font-family: var(--font-log); font-weight: 700; } .l15-mark .r { font-size: 12px; letter-spacing: 1.2px; } .l15-mark .d { font-size: 13.5px; }
+.sent .l15-mark { opacity: .9; animation: l15-press .4s cubic-bezier(.2, .8, .3, 1); }
+@keyframes l15-press { 0% { opacity: 0; transform: rotate(-8deg) scale(1.7); } 60% { opacity: 1; transform: rotate(-8deg) scale(.95); } }
+.sent .l15-go { visibility: hidden; }
+.l15-back { padding: 10px; margin: 22px 0 16px; } .l15-back > img { display: block; width: 100%; height: auto; border-radius: 2px; }
+.l15-back-t { display: grid; gap: 12px; padding: 20px 10px 12px; line-height: 1.8; }
+.l15-back-t h3 { margin: 0; font-size: 1.55rem; line-height: 1.35; } .l15-back-t h3:focus { outline: 0; }
+.l15-back-by, .l15-try { font-size: .95rem; color: var(--mid); } .l15-try { font-weight: 700; color: var(--go2); }
+.l15-again { justify-self: start; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: .95rem; color: var(--go); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; } .l15-again:hover { color: var(--go2); }
+.l15-omt { display: grid; gap: 10px; padding-top: 18px; border-top: 1px dashed var(--line); white-space: pre-line; }
+.l15-omt h4 { margin: 0; font-size: 1.1rem; } .l15-omt strong { color: var(--pen); font-size: 1.15rem; overflow-wrap: anywhere; } .l15-omt img { display: block; width: 100%; height: auto; border-radius: 2px; }
+
+/* 雙宇摘下眼鏡來說話，下面那張深色的票是兌換密語：整張紙上最深的一塊，一眼就看到。它不能按，所以不用橘色 */
+.l15-jl { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 4px 14px; align-content: start; margin: 10px 0 6px; white-space: normal; }
+.l15-jl-pic { position: relative; overflow: hidden; aspect-ratio: 1; grid-row: 1 / span 2; border-radius: 4px; background: #07142a; } .l15-omt .l15-jl-pic img { position: absolute; width: 348%; max-width: none; left: -174%; top: 0; }
+.l15-jl .log { font-size: .8rem; color: var(--mid); align-self: end; } .l15-jl-say { align-self: start; line-height: 1.7; text-wrap: pretty; }
+.l15-pass { grid-column: 1 / -1; display: grid; justify-items: center; gap: 6px; margin-top: 12px; padding: 20px 16px 22px; text-align: center; background: var(--pen); color: #fff; border-radius: 6px; outline: 2px dashed rgba(255, 255, 255, .4); outline-offset: -9px; }
+.l15-pass small { font-size: .85rem; letter-spacing: .12em; color: #b9cbdc; margin-top: 6px; } .l15-omt .l15-pass strong { color: #fff; font-size: 1.5rem; line-height: 1.35; user-select: all; }
+
+/* 想多聊一點：回到網站自己的顏色，一題一列，想答哪題就開哪題 */
+.l15-reply .l15-tiny { font-size: .88rem; line-height: 1.7; color: var(--muted); }
+.l15-more { margin-top: 22px; border: 1px solid var(--rule); border-radius: 8px; line-height: 1.7; }
+.l15-more summary { list-style: none; cursor: pointer; position: relative; display: grid; gap: 2px; padding: 14px 60px 14px 16px; min-height: 44px; } .l15-more summary::-webkit-details-marker { display: none; }
+.l15-more > summary b { font-size: 1.08rem; } .l15-more > summary span { font-size: .9rem; color: var(--muted); }
+.l15-more summary::after { content: ""; position: absolute; right: 14px; top: 50%; width: 34px; height: 34px; margin-top: -17px; border: 1.5px solid var(--accent); border-radius: 50%; color: var(--accent);
+  background: linear-gradient(currentColor, currentColor) center / 14px 2px no-repeat, linear-gradient(currentColor, currentColor) center / 2px 14px no-repeat; transition: background-size .15s ease; }
+.l15-more[open] > summary::after, .l15-ask[open] > summary::after { background-size: 14px 2px, 2px 2px; }
+.l15-more summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; } .l15-more summary:hover { color: var(--accent); }
+.l15-more > div { padding: 0 16px 18px; }
+.l15-ask { border-top: 1px solid var(--rule); } .l15-ask > summary { padding: 13px 44px 13px 0; font-weight: 600; text-wrap: balance; } .l15-ask > summary::after { right: 0; width: 28px; height: 28px; margin-top: -14px; background-size: 12px 2px, 2px 12px; }
+.l15-ask.done > summary::before { content: "✓"; position: absolute; right: 38px; top: 50%; transform: translateY(-50%); color: var(--data); font-weight: 700; }
+.l15-ask.done > summary { padding-right: 66px; }
+.l15-ask > div { display: grid; gap: 12px; padding: 2px 0 20px; }
+.l15-ask legend { font-weight: 600; margin-bottom: 10px; }
+.l15-more :is(select, textarea, input[type="email"]) { display: block; width: 100%; min-height: 48px; padding: 10px 12px; font: inherit; font-size: 1rem; line-height: 1.6; color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; }
+.l15-more textarea { resize: vertical; } .l15-more ::placeholder { color: var(--muted); opacity: 1; }
+.l15-more :is(select, textarea, input[type="email"]):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.l15-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.l15-chips label, .l15-rate label { position: relative; cursor: pointer; } .l15-chips input, .l15-rate input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.l15-chips span, .l15-rate label span { display: grid; place-items: center; min-height: 44px; padding: 6px 14px; border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); font-size: .98rem; line-height: 1.5; }
+:is(.l15-chips, .l15-rate) label:hover span { border-color: var(--muted); } :is(.l15-chips, .l15-rate) input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+:is(.l15-chips, .l15-rate) input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.l15-scale { display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: .9rem; color: var(--muted); }
+.l15-ask h4 { margin: 10px 0 -2px; font-size: 1rem; } .l15-rate legend { font-weight: 400; margin-bottom: 6px; }
+.l15-rate div { display: flex; flex-wrap: wrap; gap: 6px; } .l15-rate label { flex: 1 1 40px; max-width: 46px; } .l15-rate label span { padding: 6px 4px; } .l15-rate .na { flex: none; max-width: none; } .l15-rate .na span { padding: 6px 9px; white-space: nowrap; }
+.l15-mail { display: grid; gap: 6px; padding: 16px 0 18px; border-top: 1px solid var(--rule); font-weight: 600; } .l15-mail input { font-weight: 400; }
+
+@media (min-width: 760px) {
+  .l15-pc, .l15-back { margin-inline: calc(50% - min(50vw - 24px, 25rem)); }
+  .l15-pc { grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr); gap: 0; padding: 38px 30px 28px; }
+  .l15-msg { display: flex; flex-direction: column; padding-right: 28px; border-right: 1px solid var(--line); } .l15-msg textarea { flex: 1; min-height: 238px; }
+  .l15-adr { display: flex; flex-direction: column; gap: 16px; padding-left: 28px; } .l15-by { margin-top: auto; }
+  .l15-back { padding: 14px; } .l15-back-t { padding: 24px 22px 14px; }
+  .l15-omt { grid-template-columns: 1fr 1fr; } .l15-omt > :not(img) { grid-column: 1 / -1; } .l15-jl { grid-template-columns: 132px minmax(0, 1fr); column-gap: 20px; } .l15-omt .l15-pass strong { font-size: 1.9rem; }
+}
+.l15-writing .tx-dock:not(.l15-on), .l15-writing .tx-dock > :not(.l15-mini) { display: none; }   /* 明信片在畫面上時，右下角的浮動按鈕先收起來，不蓋住寄出鈕；正在播音樂時只留暫停 */
+@media (prefers-reduced-motion: reduce) { .l15-new, .sent .l15-mark { animation: none; } }
