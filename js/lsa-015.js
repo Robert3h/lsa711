@@ -154,18 +154,41 @@
   function fly(l, from) {
     if (calm || !l.animate) return;
     var b = l.getBoundingClientRect(), v = $('.l15-lake-view', l).getBoundingClientRect();
-    var x0 = from.left + from.width / 2 - b.left, y0 = from.top + from.height / 2 - b.top, x1 = v.width * .25, y1 = v.height * .84, top = v.height * .3;
+    var x0 = from.left + from.width / 2 - b.left, y0 = Math.min(from.top + from.height / 2, innerHeight - 30) - b.top, x1 = v.width * .25, y1 = v.height * .84, top = v.height * .3;
     var m = document.createElement('span'); m.className = 'l15-mote'; l.appendChild(m);
     var f = [], n = 24; for (var i = 0; i <= n; i++) { var t = i / n, u = 1 - t, cx = (x0 + x1) / 2, cy = 2 * top - (y0 + y1) / 2;
       f.push({ transform: 'translate(' + (u * u * x0 + 2 * u * t * cx + t * t * x1) + 'px,' + (u * u * y0 + 2 * u * t * cy + t * t * y1) + 'px)', opacity: t < .06 ? 0 : t > .97 ? 0 : 1 }); }
     m.style.left = m.style.top = '0'; m.animate(f, { duration: 1100, easing: 'cubic-bezier(.35,0,.65,1)', fill: 'both' }).onfinish = function () { m.remove(); };
   }
+  /* 等畫面停穩（捲動、手機鍵盤收起都結束）才往下做，最多等 1.4 秒 */
+  function still(done, least) {
+    var t0 = performance.now(), last = '', same = 0;
+    (function look() {
+      var v = window.visualViewport, at = Math.round(scrollY) + '/' + Math.round(v ? v.height + v.offsetTop : innerHeight), ms = performance.now() - t0;
+      same = at === last ? same + 1 : 0; last = at;
+      if (ms > least && same > 5 || ms > 1400) done(); else requestAnimationFrame(look);
+    })();
+  }
+  /* 光點落水、亮燈要在讀者眼前發生（2026-12-30，Robert 用手機看到光點在畫面外就飛完了）：手機先收鍵盤，湖景不在畫面裡就先帶過去，停穩了才開始。
+     電腦上湖景本來就看得到，不捲動 */
+  function bring(l, go) {
+    var view = $('.l15-lake-view', l), touch = matchMedia('(pointer: coarse)').matches;
+    function off() {
+      var b = view.getBoundingClientRect(), line = (parseFloat(getComputedStyle(root).scrollPaddingTop) || 72) + (parseFloat(getComputedStyle(view).scrollMarginTop) || 0);
+      return b.top + b.height * .3 < line || b.top + b.height * .92 > innerHeight;
+    }
+    function show(how) { view.scrollIntoView({ block: 'start', behavior: how }); }
+    if (touch && document.activeElement) document.activeElement.blur();
+    var away = off(); if (!touch && !away) { go(); return; }
+    if (away) show(calm ? 'auto' : 'smooth');
+    still(function () { if (off()) show('instant'); go(); }, touch ? 500 : 250);      /* 鍵盤收起時手機自己也會挪畫面，所以最後再對一次 */
+  }
   lakes.forEach(function (l) {
-    var ta = $('textarea', l);
+    var ta = $('textarea', l), wait = false;
     $('.l15-keep', l).addEventListener('submit', function (e) {
-      e.preventDefault(); var s = ta.value.trim().replace(/\n{2,}/g, '\n'); if (!s) { if (mem.say) { delete mem.say; save(); draw(); } ta.focus({ preventScroll: true }); return; }   /* 清空再按＝收回那句話，燈也熄掉 */
-      var from = ta.getBoundingClientRect(); mem.say = s; save(); fly(l, from); draw(l);
-      $('.l15-kept-note', l).focus({ preventScroll: true });
+      e.preventDefault(); if (wait) return; var s = ta.value.trim().replace(/\n{2,}/g, '\n'); if (!s) { if (mem.say) { delete mem.say; save(); draw(); } ta.focus({ preventScroll: true }); return; }   /* 清空再按＝收回那句話，燈也熄掉 */
+      mem.say = s; save(); wait = true;
+      bring(l, function () { wait = false; fly(l, ta.getBoundingClientRect()); draw(l); $('.l15-kept-note', l).focus({ preventScroll: true }); });
     });
     $('.l15-edit', l).addEventListener('click', function () { var s = mem.say; delete mem.say; draw(); ta.value = s; ta.focus({ preventScroll: true }); mem.say = s; });   /* 還沒按「 先留著 」以前，舊的那句仍然留著 */
     $('.l15-use', l).addEventListener('click', function () {      /* 不捲動：讀者照原本的速度往下讀，讀到明信片時話已經在上面 */

@@ -1,6 +1,8 @@
 // LSA_015 信末的星際明信片（2026-12-29）：寫一句，或貼一張劇照當郵票，就能寄給 Robert；寄到了，明信片才翻面。
 // 規則照收件交接 v27：只有讀者自己按下「 寄給 Robert 」才會送出；網址、錯誤訊息、統計都不帶讀者寫的字。
-// 草稿放 sessionStorage（換語言、重新整理都還在，關掉分頁就沒了），寄到就清掉；localStorage 只記寄過的時間。回來的加映內容不存。
+// 草稿放 sessionStorage（換語言、重新整理都還在，關掉分頁就沒了）；localStorage 只記寄過的時間。回來的加映內容不存。
+// 寄到的答案也留在這個分頁（sessionStorage，關掉分頁就沒了）：同一次造訪又寄，會帶上之前全部的答案，試算表同代號只留最後一筆，一個人就只算一封
+// （2026-12-30，Robert：「 先寄出，後來又想多分享，會變成兩筆 」；試算表那邊由墨羽改好）。
 (function () {
   var form = document.getElementById('l15-card'), back = document.getElementById('l15-back'), KEY = 'lsa-015-card', URL_ = 'https://lsa711-letter-015.cozydulse256.chatgpt.site/send';
   if (!form) return;
@@ -11,7 +13,7 @@
   var T = JSON.parse(form.dataset.say), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var fields = $('.l15-all', form), card = $('#l15-pc'), first = $('#l15-first'), stampBtn = $('.l15-stamp', form), tray = $('#l15-tray'), more = $('.l15-more', form), title = $('#l15-reply-t');
   var hook = $('.l15-hook', form), note = $('.l15-tiny', form), after = false;      /* after：已經寄過，明信片停在背面，下面的題目可以接著答 */
-  var id = '', busy = false, order = [], official = $('a', title).href, box = { get: function (s) { try { return JSON.parse(s.getItem(KEY)); } catch (e) { return null; } }, set: function (s, v) { try { v ? s.setItem(KEY, JSON.stringify(v)) : s.removeItem(KEY); } catch (e) {} } };
+  var id = '', busy = false, order = [], official = $('a', title).href, SENT = 'lsa-015-sent', past = null, box = { get: function (s, k) { try { return JSON.parse(s.getItem(k || KEY)); } catch (e) { return null; } }, set: function (s, v, k) { try { v ? s.setItem(k || KEY, JSON.stringify(v)) : s.removeItem(k || KEY); } catch (e) {} } };
 
   /* 「 傳訊給我 」的按鈕變成明信片的標題 */
   title.textContent = title.textContent; form.hidden = false;
@@ -28,8 +30,79 @@
     stampBtn.setAttribute('aria-label', T.stamp + (order.length ? ' ' + order.length + ' / 3' : ''));
     picks.forEach(function (x) { x.disabled = order.length > 2 && !x.checked; });
   }
-  stampBtn.addEventListener('click', function () { tray.hidden = !tray.hidden; stampBtn.setAttribute('aria-expanded', String(!tray.hidden)); });
-  picks.forEach(function (x) { x.addEventListener('change', function () { order = order.filter(function (y) { return y !== x; }); if (x.checked) order.push(x); stamps(x.checked && x); }); });
+  stampBtn.addEventListener('click', function () {
+    tray.hidden = !tray.hidden; stampBtn.setAttribute('aria-expanded', String(!tray.hidden));
+    var b = $('[data-big]', tray); if (b && !calm) new Image().src = b.dataset.big;      /* 打開郵票夾才先下載大圖，選到時不用等 */
+  });
+  picks.forEach(function (x) { x.addEventListener('change', function () { if (close) close(true); order = order.filter(function (y) { return y !== x; }); if (x.checked) order.push(x); stamps(x.checked && x); if (x.checked) connect(x); }); });
+
+  /* 指尖相碰那張（影片第 9 鏡）：衣服上的顆粒順著手臂亮過來，在指尖碰到，光才往下落（2026-12-30，Robert 希望顆粒像會動一樣）。
+     讀者選了才演：先放大看清楚，再縮成郵票。郵票夾裡不動，免得大家都選會動的那張。點一下或捲動就提早收 */
+  var TIP = { x: .503, y: .43, end: .86 }, dots = null;
+  function grains(im) {      /* 顆粒直接從照片裡找：比旁邊亮的小點。直接打開檔案時瀏覽器不給讀像素，就只有光 */
+    if (dots) return dots; dots = [];
+    try {
+      var w = 960, h = 540, c = document.createElement('canvas'), g, d, x, y, i, L = new Float32Array(w * h); c.width = w; c.height = h; g = c.getContext('2d'); g.drawImage(im, 0, 0, w, h); d = g.getImageData(0, 0, w, h).data;
+      for (i = 0; i < L.length; i++) L[i] = d[i * 4] * .3 + d[i * 4 + 1] * .59 + d[i * 4 + 2] * .11;
+      for (y = 3; y < h - 3; y++) for (x = 3; x < w - 3; x++) {
+        i = y * w + x; var v = L[i]; if (v < 40 || v <= L[i - 1] || v < L[i + 1] || v <= L[i - w] || v < L[i + w]) continue;
+        if (v - (L[i - 3] + L[i + 3] + L[i - 3 * w] + L[i + 3 * w]) / 4 < 9) continue;
+        dots.push({ x: x / w, y: y / h, c: [0, 1, 2].map(function (k) { return Math.min(255, Math.round(d[i * 4 + k] * 1.5 + 46)); }).join(','), p: Math.random() * 6.28, s: 1.6 + Math.random() * 2.6, o: Math.random() });
+      }
+      dots.sort(function (a, b) { return a.o - b.o; });
+    } catch (e) {}
+    return dots;
+  }
+  function glow(cv, im, W, H, many, secs) {
+    var k = Math.min(window.devicePixelRatio || 1, 2), c = cv.getContext('2d'), G = grains(im).slice(0, many), t0 = performance.now(), tx = TIP.x * W, ty = TIP.y * H, end = TIP.end * H, u = W / 560;
+    var motes = Array.from({ length: Math.round(many / 14) }, function (_, i) { var l = i % 2; return { x: l ? .1 + Math.random() * .16 : .74 + Math.random() * .16, y: .38 + Math.random() * .34, d: Math.random() * .8, w: Math.random() * 6.28 }; });
+    cv.width = W * k; cv.height = H * k; c.scale(k, k); c.globalCompositeOperation = 'lighter';
+    function ball(x, y, r, a) { var g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(226,246,255,' + a + ')'); g.addColorStop(.3, 'rgba(110,196,255,' + a * .5 + ')'); g.addColorStop(1, 'rgba(70,150,255,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); }
+    (function draw(now) {
+      var t = (now - t0) / 1000, m = t % 3.6, out = Math.min(1, t * 4, Math.max(0, (secs - t) * 1.6)); if (!cv.isConnected) return; if (t > secs) { cv.remove(); return; }
+      c.clearRect(0, 0, W, H);
+      var front = .56 * (1 - m / 1.3);
+      G.forEach(function (g) {
+        var dx = TIP.x - g.x, dy = TIP.y - g.y, r = Math.sqrt(dx * dx + dy * dy * .32), near = m < 1.5 ? Math.exp(-Math.pow((r - front) / .055, 2)) : 0, a = Math.pow(Math.max(0, Math.sin(g.p + t * g.s)), 6) * .85 + near, z = (1.1 + near * 1.3) * Math.max(.75, u);
+        if (a < .04) return; c.globalAlpha = Math.min(1, a) * out; c.fillStyle = 'rgb(' + g.c + ')'; c.fillRect((g.x + dx * near * .035) * W - z / 2, (g.y + dy * near * .035) * H - z / 2, z, z);
+      });
+      motes.forEach(function (q) {      /* 有幾顆真的離開衣服，飄到指尖 */
+        var s = (m - q.d * .6) / 1.1; if (s <= 0 || s >= 1) return; var e = s * s * (3 - 2 * s), x = (q.x + (TIP.x - q.x) * e) * W, y = (q.y + (TIP.y - q.y) * e + Math.sin(q.w + s * 5) * .018 * (1 - e)) * H;
+        c.globalAlpha = Math.sin(s * 3.14) * out; ball(x, y, 5 * Math.max(.6, u), .9);
+      });
+      c.globalAlpha = out; var hit = m - 1.2; if (hit > 0) {      /* 碰到了：指尖亮一下，光沿著那條線往下 */
+        ball(tx, ty, W * (.03 + .07 * Math.exp(-hit * 2.6)), .35 + .65 * Math.exp(-hit * 2));
+        for (var j = 0; j < 3; j++) { var f = (hit - j * .42) / 1.15; if (f <= 0 || f >= 1) continue; f = f * f * .55 + f * .45; for (var n = 0; n < 9; n++) { var yy = ty + (end - ty) * f - n * H * .011; if (yy > ty) ball(tx, yy, (n ? 4.4 - n * .3 : 8) * Math.max(.55, u), (1 - n / 9) * (1 - f * .75)); } }
+      }
+      requestAnimationFrame(draw);
+    })(t0);
+  }
+  var close = null;
+  function connect(x) {
+    var from = $('img', x.parentNode), to = stampBtn.lastChild; if (!from.dataset.big || calm || !to.animate) return; if (close) close(true);
+    var a = from.getBoundingClientRect(), pc = card.getBoundingClientRect(), top = (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 72) + (parseFloat(getComputedStyle(card).scrollMarginTop) || 0);
+    var W = Math.min(pc.width - 34, 640, (innerHeight - top - 40) * 16 / 9), H = W * 9 / 16, X = pc.left + (pc.width - W) / 2, Y = top + Math.max(16, (innerHeight - top - H) / 2 - 20);
+    var box_ = document.createElement('div'), im = new Image(), cv = document.createElement('canvas'), timer = 0;
+    box_.className = 'l15-show'; box_.setAttribute('aria-hidden', 'true'); box_.style.cssText = 'left:' + X + 'px;top:' + Y + 'px;width:' + W + 'px;height:' + H + 'px'; im.alt = ''; im.src = from.src; box_.appendChild(im); document.body.appendChild(box_); to.style.visibility = 'hidden';
+    function at(r) { return 'translate(' + (r.left - X) + 'px,' + (r.top - Y) + 'px) scale(' + r.width / W + ',' + r.height / H + ')'; }
+    box_.animate([{ transform: at(a) }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    var big = new Image(); big.src = from.dataset.big;
+    Promise.race([big.decode().catch(function () {}), wait(1500)]).then(function () { if (!box_.isConnected) return; if (big.naturalWidth) im.src = big.src; else big = im; box_.appendChild(cv); glow(cv, big, W, H, W < 420 ? 520 : 900, 9); timer = setTimeout(close, 4300); });
+    function early(e) { if (e.type !== 'keydown' || e.key !== 'Shift') close(); }
+    var L = ['pointerdown', 'wheel', 'touchmove', 'keydown'], done = false;
+    close = function (now) {
+      if (done) return; done = true; close = null; clearTimeout(timer); box_.style.pointerEvents = 'none'; L.forEach(function (n) { removeEventListener(n, early, true); });
+      function land() { box_.remove(); to.style.visibility = ''; if (!to.isConnected || now === true) return; var c2 = document.createElement('canvas'), i2 = $('img', to); to.appendChild(c2); glow(c2, big.naturalWidth ? big : i2, 116, 65, 240, 7.2); }
+      if (now === true || !to.isConnected) { land(); return; }
+      var spot = $('.l15-to', card), r = to.getBoundingClientRect(), hid = r.top < top - 8 || r.bottom > innerHeight;
+      if (hid) spot.scrollIntoView({ block: 'start', behavior: 'smooth' });      /* 手機：貼郵票的地方在畫面外，先帶過去再縮 */
+      wait(hid ? 620 : 0).then(function () {
+        if (!to.isConnected) { land(); return; }
+        box_.animate([{ transform: 'none' }, { transform: at($('img', to).getBoundingClientRect()) }], { duration: 520, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' }).onfinish = land;
+      });
+    };
+    setTimeout(function () { if (!done) L.forEach(function (n) { addEventListener(n, early, { capture: true, passive: true }); }); }, 350);      /* 選郵票的那一下不算 */
+  }
 
   /* 單選題：再點一次同一個答案就取消 */
   var last = {};
@@ -39,9 +112,9 @@
   });
 
   /* 草稿 */
+  function now() { var f = {}; all('input, textarea, select', form).forEach(function (x) { if (x.type === 'checkbox' || x.type === 'radio' ? x.checked : x.value) (f[x.name] = f[x.name] || []).push(x.value); }); return f; }
   function keep() {
-    var f = {}; all('input, textarea, select', form).forEach(function (x) { if (x.type === 'checkbox' || x.type === 'radio' ? x.checked : x.value) (f[x.name] = f[x.name] || []).push(x.value); });
-    box.set(sessionStorage, Object.keys(f).length ? { id: id, f: f, after: after } : null); marks(f);
+    var f = now(); box.set(sessionStorage, Object.keys(f).length ? { id: id, f: f, after: after } : null); marks(f);
   }
   function marks(f) {      /* 展開的題目：答過的打勾 */
     all('.l15-ask', form).forEach(function (d) { d.classList.toggle('done', all('input, textarea, select', d).some(function (x) { return f[x.name]; })); });
@@ -75,11 +148,20 @@
 
   /* 寄出 */
   function clean(s) { s = String(s || '').trim(); return /[^\s\p{Cf}\p{Mn}\u2800\u3164¦]/u.test(s) ? s : ''; }
-  function letter() {
-    var f = new FormData(form), g = function (k) { return clean(f.get(k)); }, a = g('first'), b = g('keep'), r = []; for (var i = 0; i < 11; i++) r.push(f.get('r' + i) || '');
-    return { id: id, art: f.get('art') || '', hook: f.get('hook') || '', ratings: r, keep: [a && '【觀影初感】' + a, b && '【留言】' + b].filter(Boolean).join(' ／ '),
-      skip: g('skip'), next: g('next'), name: g('name'), email: g('email'), collab: f.getAll('collab'), why: g('why'), scenes: f.getAll('scenes') };
+  function letter(f) {
+    var o = function (k) { return (f[k] || [])[0] || ''; }, g = function (k) { return clean(o(k)); }, a = g('first'), b = g('keep'), r = []; for (var i = 0; i < 11; i++) r.push(o('r' + i));
+    return { id: id, art: o('art'), hook: o('hook'), ratings: r, keep: [a && '【觀影初感】' + a, b && '【留言】' + b].filter(Boolean).join(' ／ '),
+      skip: g('skip'), next: g('next'), name: g('name'), email: g('email'), collab: f.collab || [], why: g('why'), scenes: f.scenes || [] };
   }
+  /* 之前寄過的加上這次的：寫的字接在後面，複選合起來，單選和分數以這次為準 */
+  function join(a, b) {
+    var f = {}; Object.keys(a).concat(Object.keys(b)).forEach(function (k) {
+      var x = a[k] || [], y = b[k] || [];
+      f[k] = /^(first|keep|skip|next|why)$/.test(k) ? [x.concat(y).map(clean).filter(function (s, i, L) { return s && L.indexOf(s) === i; }).join('\n')] : /^(scenes|collab)$/.test(k) ? x.concat(y.filter(function (s) { return x.indexOf(s) < 0; })) : y.length ? y : x;
+    });
+    return f;
+  }
+  function fits(d) { return d.keep.length <= 710 && d.skip.length <= 750 && d.next.length <= 750 && d.why.length <= 750 && d.scenes.length < 4 && JSON.stringify(d).length < 8000; }      /* 收件端的上限；劇照的代號也算在 keep 那一欄，先留 40 個字 */
   function post(d) {
     if (MODE === 'local') return wait(700).then(function () { return location.protocol === 'file:' ? {} : fetch('/api/card-afterword').then(function (r) { return r.ok ? r.json() : {}; }); }).catch(function () { return {}; });      /* 只問這台電腦的預覽伺服器：翻面後的加映長什麼樣子 */
     var h = { 'Content-Type': 'application/json' }, c = new AbortController(), t = setTimeout(function () { c.abort(); }, 22000);
@@ -100,11 +182,16 @@
     var b = $('button', go), label = b.textContent;
     b.addEventListener('click', function () {
       if (busy) return;
-      var d = letter(), mail = form.elements.email;
+      var f = now(), d = letter(f), mail = form.elements.email;
       if (![d.art, d.hook, d.keep, d.skip, d.next, d.why].concat(d.ratings, d.collab, d.scenes).some(Boolean)) { say(go, after ? T.pick : T.empty, false); if (!more.contains(go)) first.focus({ preventScroll: true }); return; }
       if (d.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) { more.open = true; say(go, T.mail, false); mail.focus(); return; }
+      if (past) {      /* 放得下就合成一封；放不下就用全新的代號另外算一封，讀者寫的字一個都不丟 */
+        var head = past.id.slice(0, 24), sum = join(past.f, f), one = fits(letter(sum));
+        if (one) { id = head + id.slice(24); f = sum; } else if (id.slice(0, 24) === head) id = uuid();
+        d = letter(f);
+      }
       busy = true; fields.disabled = true; b.textContent = T.wait; say(go, ''); $('img', back).loading = 'eager';
-      post(d).then(arrived, function (why) { unlock(); say(go, why === 'bad' ? T.bad : T.lost, why !== 'bad'); b.focus({ preventScroll: true }); });      /* 寄到之後到翻面之間仍然鎖著，不會連按寄出兩份 */
+      post(d).then(function (x) { past = { id: id, f: f }; box.set(sessionStorage, past, SENT); arrived(x); }, function (why) { unlock(); say(go, why === 'bad' ? T.bad : T.lost, why !== 'bad'); b.focus({ preventScroll: true }); });      /* 寄到之後到翻面之間仍然鎖著，不會連按寄出兩份 */
     });
     b.dataset.t = label;
   });
@@ -125,12 +212,14 @@
   }
   function view(sent) { after = sent; hook.hidden = card.hidden = sent; back.hidden = !sent; }
   /* 只有明信片翻面：寄出去的答案收走，還沒答的題目留在下面，可以接著寄。
-     收件端每寄一次多一列；代號前半段沿用，試算表裡才看得出是同一個人接著寫的，後半段換新，不會被當成重複的同一封 */
-  function rest() {
-    var from = id.slice(0, 24), asks = all('.l15-ask', form), left;
-    asks.forEach(function (d) { if (d.classList.contains('done')) d.hidden = true; d.open = false; });
+     收件端每寄一次多一列；代號前半段沿用，試算表才認得出是同一個人，後半段換新，不會被當成重複的同一封 */
+  function fold() {
+    var asks = all('.l15-ask', form), left;
+    asks.forEach(function (d) { if (all('input, textarea, select', d).some(function (x) { return past.f[x.name]; })) d.hidden = true; d.open = false; });
     left = asks.some(function (d) { return !d.hidden; }); more.hidden = note.hidden = !left;
-    fill(); id = from + id.slice(24); view(true); unlock(); all('.l15-status', form).forEach(function (p) { p.textContent = ''; });
+  }
+  function rest() {
+    fold(); fill(); id = past.id.slice(0, 24) + id.slice(24); view(true); unlock(); all('.l15-status', form).forEach(function (p) { p.textContent = ''; });
   }
   function wait(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
   function turn(a, b, change) {
@@ -169,5 +258,7 @@
 
   if (window.IntersectionObserver) new IntersectionObserver(function (e) { document.body.classList.toggle('l15-writing', e[e.length - 1].isIntersecting); }).observe($('#reply'));
   var draft = box.get(sessionStorage), done = box.get(localStorage);
-  fill(draft); if (done && done.sent && (!draft || draft.after)) view(true);      /* 寄過的人回來：明信片停在背面，題目還在下面 */
+  past = box.get(sessionStorage, SENT); if (!past || !past.id || !past.f) past = null;
+  if (past) fold();
+  fill(draft); if (done && done.sent && (!draft || draft.after)) view(true); else if (past) { more.hidden = note.hidden = false; all('.l15-ask', form).forEach(function (d) { d.hidden = false; }); }      /* 寄過的人回來：明信片停在背面，還沒答的題目在下面 */
 })();

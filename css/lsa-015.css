@@ -113,7 +113,7 @@ a.l15-film-pic:hover .l15-film-play, a.l15-film-pic:focus-visible .l15-film-play
 }
 /* 湖邊的房子：影片 1:20 那一幕。亮幾盞燈，看讀者有沒有留話，不是裝飾 */
 .l15-lake { --screen-ink: #efe9dd; --screen-muted: #a9b3bf; position: relative; background: #02070c; color: var(--screen-ink); margin: 2.2em calc(50% - 50vw) 2.6em; }
-.l15-lake-view { position: relative; }
+.l15-lake-view { position: relative; scroll-margin-top: var(--toc-offset, 52px); }
 .l15-lake-view img { width: 100%; }
 .l15-lake-view .l15-ripple, .l15-lake-view .l15-lamp { position: absolute; inset: 0; opacity: 0; }
 .l15-lake.l15-lamp-on .l15-ripple, .l15-lake.l15-lamp-on .l15-lamp { opacity: 1; }
@@ -205,6 +205,11 @@ a.l15-film-pic:hover .l15-film-play, a.l15-film-pic:focus-visible .l15-film-play
 .l15-st + .l15-st { margin-left: -82px; transform: rotate(-2.4deg); } .l15-st + .l15-st + .l15-st { transform: rotate(2.2deg); }
 .l15-stamp.on { filter: drop-shadow(0 1px 1.5px rgba(20, 38, 58, .55)); }
 .l15-st img, .l15-tray img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+/* 選了指尖相碰那張：先放大、顆粒亮起來，再縮成郵票。放在最上層，頁首和浮動按鈕都不擋它 */
+.l15-show { position: fixed; z-index: 60; overflow: hidden; background: #050b1e; border-radius: 2px; box-shadow: 0 0 0 7px #fff, 0 16px 46px 8px rgba(5, 11, 30, .55); transform-origin: 0 0; cursor: pointer; }
+.l15-show > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.l15-st { position: relative; } .l15-st canvas { position: absolute; left: 7px; top: 7px; width: calc(100% - 14px); height: calc(100% - 14px); object-fit: cover; }
+.l15-to { scroll-margin-top: calc(var(--toc-offset, 52px) + 10px); }
 .l15-new { animation: l15-stick .26s cubic-bezier(.2, .8, .3, 1); }
 @keyframes l15-stick { from { opacity: 0; transform: rotate(-6deg) scale(1.35); } }
 .l15-tray legend { font-weight: 700; margin-bottom: 8px; }

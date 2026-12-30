@@ -149,18 +149,40 @@
   function fly(l, from) {
     if (calm || !l.animate) return;
     var b = l.getBoundingClientRect(), v = $('.l15-lake-view', l).getBoundingClientRect();
-    var x0 = from.left + from.width / 2 - b.left, y0 = from.top + from.height / 2 - b.top, x1 = v.width * .25, y1 = v.height * .84, top = v.height * .3;
+    var x0 = from.left + from.width / 2 - b.left, y0 = Math.min(from.top + from.height / 2, innerHeight - 30) - b.top, x1 = v.width * .25, y1 = v.height * .84, top = v.height * .3;
     var m = document.createElement('span'); m.className = 'l15-mote'; l.appendChild(m);
     var f = [], n = 24; for (var i = 0; i <= n; i++) { var t = i / n, u = 1 - t, cx = (x0 + x1) / 2, cy = 2 * top - (y0 + y1) / 2;
       f.push({ transform: 'translate(' + (u * u * x0 + 2 * u * t * cx + t * t * x1) + 'px,' + (u * u * y0 + 2 * u * t * cy + t * t * y1) + 'px)', opacity: t < .06 ? 0 : t > .97 ? 0 : 1 }); }
     m.style.left = m.style.top = '0'; m.animate(f, { duration: 1100, easing: 'cubic-bezier(.35,0,.65,1)', fill: 'both' }).onfinish = function () { m.remove(); };
   }
+  
+  function still(done, least) {
+    var t0 = performance.now(), last = '', same = 0;
+    (function look() {
+      var v = window.visualViewport, at = Math.round(scrollY) + '/' + Math.round(v ? v.height + v.offsetTop : innerHeight), ms = performance.now() - t0;
+      same = at === last ? same + 1 : 0; last = at;
+      if (ms > least && same > 5 || ms > 1400) done(); else requestAnimationFrame(look);
+    })();
+  }
+  
+  function bring(l, go) {
+    var view = $('.l15-lake-view', l), touch = matchMedia('(pointer: coarse)').matches;
+    function off() {
+      var b = view.getBoundingClientRect(), line = (parseFloat(getComputedStyle(root).scrollPaddingTop) || 72) + (parseFloat(getComputedStyle(view).scrollMarginTop) || 0);
+      return b.top + b.height * .3 < line || b.top + b.height * .92 > innerHeight;
+    }
+    function show(how) { view.scrollIntoView({ block: 'start', behavior: how }); }
+    if (touch && document.activeElement) document.activeElement.blur();
+    var away = off(); if (!touch && !away) { go(); return; }
+    if (away) show(calm ? 'auto' : 'smooth');
+    still(function () { if (off()) show('instant'); go(); }, touch ? 500 : 250);      
+  }
   lakes.forEach(function (l) {
-    var ta = $('textarea', l);
+    var ta = $('textarea', l), wait = false;
     $('.l15-keep', l).addEventListener('submit', function (e) {
-      e.preventDefault(); var s = ta.value.trim().replace(/\n{2,}/g, '\n'); if (!s) { if (mem.say) { delete mem.say; save(); draw(); } ta.focus({ preventScroll: true }); return; }   
-      var from = ta.getBoundingClientRect(); mem.say = s; save(); fly(l, from); draw(l);
-      $('.l15-kept-note', l).focus({ preventScroll: true });
+      e.preventDefault(); if (wait) return; var s = ta.value.trim().replace(/\n{2,}/g, '\n'); if (!s) { if (mem.say) { delete mem.say; save(); draw(); } ta.focus({ preventScroll: true }); return; }   
+      mem.say = s; save(); wait = true;
+      bring(l, function () { wait = false; fly(l, ta.getBoundingClientRect()); draw(l); $('.l15-kept-note', l).focus({ preventScroll: true }); });
     });
     $('.l15-edit', l).addEventListener('click', function () { var s = mem.say; delete mem.say; draw(); ta.value = s; ta.focus({ preventScroll: true }); mem.say = s; });   
     $('.l15-use', l).addEventListener('click', function () {      
