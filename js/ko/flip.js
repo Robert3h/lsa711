@@ -12,7 +12,8 @@
   var SIDE = window.matchMedia ? window.matchMedia('(orientation: landscape) and (max-height: 500px)') : { matches: false };
   var peeked = false;
   // 書裡可以點的地方（手冊）寫的是網站路徑，從這支程式自己的網址推回網站根目錄
-  var ROOT = document.currentScript ? new URL('..', document.currentScript.src).href : '/';
+  // 日文、韓文用的是翻譯過的那一份，放在 js/ja/、js/ko/，比 js/ 多一層：從網址裡的 js/ 往前切，不數有幾層（2026-12-31：少退一層，書裡的按鈕都變成 404）
+  var ROOT = document.currentScript ? document.currentScript.src.replace(/js\/(?:[a-z]{2}\/)?flip\.js.*$/, '') : '/';
 
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; }
 
