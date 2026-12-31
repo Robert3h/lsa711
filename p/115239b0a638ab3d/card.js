@@ -270,7 +270,7 @@
         d = letter(f);
       }
       busy = true; fields.disabled = true; b.textContent = T.wait; say(go, ''); $('img', back).loading = 'eager';
-      post(d).then(function (x) { past = { id: id, f: f }; box.set(sessionStorage, past, SENT); arrived(x); }, function (why) { unlock(); say(go, why === 'bad' ? T.bad : T.lost, why !== 'bad'); b.focus({ preventScroll: true }); });      
+      post(d).then(function (x) { past = { id: id, f: f }; box.set(sessionStorage, past, SENT); arrived(x); if (MODE === 'send' && window.l15Count) l15Count('card_sent'); }, function (why) { unlock(); say(go, why === 'bad' ? T.bad : T.lost, why !== 'bad'); b.focus({ preventScroll: true }); });      
     });
     b.dataset.t = label;
   });
