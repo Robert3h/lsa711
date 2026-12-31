@@ -1962,6 +1962,19 @@ button.btn.primary { background: var(--accent); }
    跑道、船身、引擎都只是線條（不能點、沒有底色），裡面每一艙才是連結：看起來可點的（有底色、滑過去變橘框）都真的可點。 */
 .dp .page-head { padding-bottom: 0; }
 .dp-ginni { margin: 4px 0 0; max-width: 40em; }
+/* 機上手冊（2026-12-31）：兩本翻頁書的真封面，放在最上面。封面就是提示，看到書就知道能翻；書背用左邊一道深色陰影 */
+.dp-books { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; margin: 22px 0 0; }
+.dp-books > .dp-label { grid-column: 1 / -1; }
+.dp-book { display: flex; align-items: center; gap: 18px; padding: 12px; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); color: var(--ink); text-decoration: none; }
+.dp-book > img { flex: none; width: 46%; height: auto; border-radius: 3px 7px 7px 3px; box-shadow: 0 6px 18px rgba(0, 0, 0, .35); transition: transform .25s; transform-origin: left center; }
+.dp-book > span { min-width: 0; }
+.dp-book b { display: block; font-size: 1.15rem; line-height: 1.4; }
+.dp-book b::after { content: " →"; color: var(--accent); }
+.dp-book .dp-what { display: block; }
+.dp-book:hover, .dp-book:focus-visible { border-color: var(--accent); }
+.dp-book:hover > img, .dp-book:focus-visible > img { transform: perspective(700px) rotateY(-9deg); }
+@media (max-width: 720px) { .dp-books { gap: 0 10px; } .dp-book { flex-direction: column; align-items: stretch; gap: 10px; padding: 8px 8px 12px; } .dp-book > img { width: 100%; } .dp-book b { font-size: 1.05rem; } }
+@media (prefers-reduced-motion: reduce) { .dp-book > img { transition: none; } .dp-book:hover > img, .dp-book:focus-visible > img { transform: none; } }
 .dp-label { position: relative; margin: 0 0 10px; text-align: center; color: var(--muted); font-size: 0.75rem; letter-spacing: 0.12em; }
 /* 跑道 */
 .dp-terminal { position: relative; margin: 20px 0 30px; padding: 16px 52px 22px; border: 2px solid var(--rule); border-radius: 14px; }

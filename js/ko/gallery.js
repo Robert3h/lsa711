@@ -153,5 +153,12 @@
   if (/^#album-\d+$/.test(location.hash)) {
     var target = document.querySelector(location.hash);
     if (target) target.classList.add('album-target');
+    // 網站導覽（album-00）：從首頁、護照、行李箱這些入口點過來的人就是要看這本，直接翻開，不用再找封面（Robert 2026-12-31）
+    // 只在「點連結過來」時翻開；重新整理、按上一頁回來就不再跳出來。等 load：翻頁書的程式（flip.js）排在這支後面
+    var nav = window.performance && performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
+    if (target && location.hash === '#album-00' && (!nav || nav.type === 'navigate')) window.addEventListener('load', function () {
+      var cover = target.querySelector('.album-open');
+      if (cover) cover.click();
+    });
   }
 })();
