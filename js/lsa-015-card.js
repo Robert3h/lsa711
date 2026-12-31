@@ -243,11 +243,18 @@
     return f;
   }
   function fits(d) { return d.keep.length <= 710 && d.skip.length <= 750 && d.next.length <= 750 && d.why.length <= 750 && d.scenes.length < 4 && JSON.stringify(d).length < 8000; }      /* 收件端的上限；劇照的代號也算在 keep 那一欄，先留 40 個字 */
+  /* 一起記下寄出時這一頁是哪個語言版本（墨羽收件端 v28 的 readingLang）。只看網頁自己的標記，不猜讀者的母語；認不出來就不帶，也不擠掉讀者寫的字 */
+  function withLang(d) {
+    var tag = { 'zh-hant-tw': 'zh-TW', 'zh-tw': 'zh-TW', 'zh-hant': 'zh-TW', en: 'en', 'en-us': 'en', ja: 'ja', 'ja-jp': 'ja', ko: 'ko', 'ko-kr': 'ko' }, k = (document.documentElement.lang || '').trim().toLowerCase();
+    if (!Object.prototype.hasOwnProperty.call(tag, k)) return d;
+    var c = Object.assign({}, d, { readingLang: tag[k] }), s = JSON.stringify(c);
+    return s.length <= 8500 && new Blob([s]).size <= 16000 ? c : d;
+  }
   function post(d) {
     if (MODE === 'local') return wait(700).then(function () { return location.protocol === 'file:' ? {} : fetch('/api/card-afterword').then(function (r) { return r.ok ? r.json() : {}; }); }).catch(function () { return {}; });      /* 只問這台電腦的預覽伺服器：翻面後的加映長什麼樣子 */
     var h = { 'Content-Type': 'application/json' }, c = new AbortController(), t = setTimeout(function () { c.abort(); }, 22000);
     if (MODE !== 'send') h['x-lsa-check'] = 'test-only';
-    return fetch(URL_, { method: 'POST', headers: h, body: JSON.stringify(d), credentials: 'omit', mode: 'cors', redirect: 'error', referrerPolicy: 'no-referrer', cache: 'no-store', signal: c.signal })
+    return fetch(URL_, { method: 'POST', headers: h, body: JSON.stringify(withLang(d)), credentials: 'omit', mode: 'cors', redirect: 'error', referrerPolicy: 'no-referrer', cache: 'no-store', signal: c.signal })
       .then(function (r) { if (r.status === 422) throw 'bad'; if (!r.ok) throw 'lost'; return r.json(); })
       .then(function (x) {
         if (MODE === 'send' ? x.ok !== true || x.testOnly || x.sent === false : x.testOnly !== true || x.valid !== true || x.sent !== false) throw 'lost';      /* 對方明確說收到，才算寄到 */

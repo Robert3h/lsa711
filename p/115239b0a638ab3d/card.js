@@ -234,11 +234,18 @@
     return f;
   }
   function fits(d) { return d.keep.length <= 710 && d.skip.length <= 750 && d.next.length <= 750 && d.why.length <= 750 && d.scenes.length < 4 && JSON.stringify(d).length < 8000; }      
+  
+  function withLang(d) {
+    var tag = { 'zh-hant-tw': 'zh-TW', 'zh-tw': 'zh-TW', 'zh-hant': 'zh-TW', en: 'en', 'en-us': 'en', ja: 'ja', 'ja-jp': 'ja', ko: 'ko', 'ko-kr': 'ko' }, k = (document.documentElement.lang || '').trim().toLowerCase();
+    if (!Object.prototype.hasOwnProperty.call(tag, k)) return d;
+    var c = Object.assign({}, d, { readingLang: tag[k] }), s = JSON.stringify(c);
+    return s.length <= 8500 && new Blob([s]).size <= 16000 ? c : d;
+  }
   function post(d) {
     if (MODE === 'local') return wait(700).then(function () { return location.protocol === 'file:' ? {} : fetch('/api/card-afterword').then(function (r) { return r.ok ? r.json() : {}; }); }).catch(function () { return {}; });      
     var h = { 'Content-Type': 'application/json' }, c = new AbortController(), t = setTimeout(function () { c.abort(); }, 22000);
     if (MODE !== 'send') h['x-lsa-check'] = 'test-only';
-    return fetch(URL_, { method: 'POST', headers: h, body: JSON.stringify(d), credentials: 'omit', mode: 'cors', redirect: 'error', referrerPolicy: 'no-referrer', cache: 'no-store', signal: c.signal })
+    return fetch(URL_, { method: 'POST', headers: h, body: JSON.stringify(withLang(d)), credentials: 'omit', mode: 'cors', redirect: 'error', referrerPolicy: 'no-referrer', cache: 'no-store', signal: c.signal })
       .then(function (r) { if (r.status === 422) throw 'bad'; if (!r.ok) throw 'lost'; return r.json(); })
       .then(function (x) {
         if (MODE === 'send' ? x.ok !== true || x.testOnly || x.sent === false : x.testOnly !== true || x.valid !== true || x.sent !== false) throw 'lost';      
