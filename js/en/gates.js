@@ -263,7 +263,7 @@
       // 五層除錯練習的入口：機長雙宇（制服形象照）陪著
       '<a class="gates-next" href="../five-layers/en.html"><img src="' + esc(root.getAttribute('data-next')) + '" width="600" height="800" alt="" loading="lazy">' +
       '<span><span class="voy-who">Captain Julian</span>Want to write it down and take it slowly, layer by layer? <b>Five-layer debugging →</b></span></a>' +
-      '<p class="voy-note">The pieces are matched to the light rails you chose, not to what you have in mind. To search with a sentence, use “Find 3” on the <a href="../../archive/en.html">all-transmissions</a> page.</p>';
+      '<p class="voy-note">The pieces are matched to the light rails you chose, not to what you have in mind. To search with a sentence, use “Find 3” on the <a href="../../archive/en.html">all-posts</a> page.</p>';
     stage.hidden = true; result.hidden = false;
     result.querySelector('.gates-again').addEventListener('click', again);
     result.querySelector('.gates-copy').addEventListener('click', function () { copy(r); });

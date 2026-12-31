@@ -263,7 +263,7 @@
       // 五層除錯練習的入口：機長雙宇（制服形象照）陪著
       '<a class="gates-next" href="../five-layers/ja.html"><img src="' + esc(root.getAttribute('data-next')) + '" width="600" height="800" alt="" loading="lazy">' +
       '<span><span class="voy-who">機長 雙宇（ジュリアン）</span>そのことを書き出して、一層ずつゆっくり見てみませんか？<b>五層デバッグ練習 →</b></span></a>' +
-      '<p class="voy-note">文章は、選んだ光のレールに合わせて選んだもので、心の中のことを読み取ったわけではありません。一言から探したいときは、<a href="../../archive/ja.html">すべての通信</a>の「3篇を探す」へどうぞ。</p>';
+      '<p class="voy-note">文章は、選んだ光のレールに合わせて選んだもので、心の中のことを読み取ったわけではありません。一言から探したいときは、<a href="../../archive/ja.html">すべての記事</a>の「3篇を探す」へどうぞ。</p>';
     stage.hidden = true; result.hidden = false;
     result.querySelector('.gates-again').addEventListener('click', again);
     result.querySelector('.gates-copy').addEventListener('click', function () { copy(r); });

@@ -1290,7 +1290,7 @@
       (unlockNow && !s.battle ? '' : battleBtn) +
       // 飛完會多一枚章和一張貼紙（2026-12-26）：第一次帶去看章，之後帶去行李箱
       (firstFly ? '<a class="btn" href="../../../en/about/index.html#stamps">A new stamp in your passport →</a>' : '<a class="btn" href="../../suitcase/en.html">My suitcase →</a>') +
-      '<a class="btn" href="../../archive/en.html">See all transmissions</a></div>';
+      '<a class="btn" href="../../archive/en.html">See all posts</a></div>';
     result.hidden = false;
     bindTicket(T);
     if (s.battle) bindRank(sc, tot);

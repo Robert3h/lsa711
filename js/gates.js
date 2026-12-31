@@ -263,7 +263,7 @@
       // 五層除錯練習的入口：機長雙宇（制服形象照）陪著
       '<a class="gates-next" href="../five-layers/index.html"><img src="' + esc(root.getAttribute('data-next')) + '" width="600" height="800" alt="" loading="lazy">' +
       '<span><span class="voy-who">機長 雙宇</span>想把那件事寫下來，一層一層慢慢看？<b>五層除錯練習 →</b></span></a>' +
-      '<p class="voy-note">文章是照你選的光軌配的，不是比對你心裡想的那件事；想用一句話找，可以去<a href="../../archive/index.html">全部傳訊</a>的「找 3 篇」。</p>';
+      '<p class="voy-note">文章是照你選的光軌配的，不是比對你心裡想的那件事；想用一句話找，可以去<a href="../../archive/index.html">全部文章</a>的「找 3 篇」。</p>';
     stage.hidden = true; result.hidden = false;
     result.querySelector('.gates-again').addEventListener('click', again);
     result.querySelector('.gates-copy').addEventListener('click', function () { copy(r); });
