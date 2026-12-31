@@ -752,6 +752,15 @@
   if (say) say.textContent = deck.getAttribute('data-now').replace('{name}', el.getAttribute('data-room'));
 })();
 
+// ---------- 3e-2. 迷路的旅人（2026-12-31）----------
+// 網址打錯時，404 頁把讀者帶來配置圖（?lost=1）：子琦先說一句，讀者才知道為什麼到了這裡。字寫在頁面上（data-lost）。
+(function () {
+  var deck = document.querySelector('.dp-deck'), say = document.getElementById('dp-say');
+  if (!deck || !say || !/[?&]lost=1(?:&|$)/.test(location.search)) return;
+  try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+  say.textContent = deck.getAttribute('data-lost');
+})();
+
 // ---------- 3f. 連到維修日誌的投影片（2026-11-17）----------
 // 文章裡「投影片好讀版本」的連結是 /logbook/#h-deck；那張卡平常收起來，從連結過來就直接打開，讀者不用再按一次「展開投影片」。
 (function () {
