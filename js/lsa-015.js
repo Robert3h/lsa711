@@ -5,6 +5,7 @@
   try { mem = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) {} }   /* 無痕模式存不進去：這次打開期間照樣能用 */
   var $ = function (s, r) { return (r || document).querySelector(s); };
+  function count(n) { if (window.l15Count) l15Count(n); }      /* 匿名次數（lsa-015-count.js）；那支沒載到就什麼都不做 */
   /* 四種語言共用同一支程式、同一份紀錄：換語言時，信拆過沒有、留過的那句話都還在，那句話維持讀者自己寫的樣子 */
   var T = {
     zh: { seen: '看完了，拆信', a1: '第一個跑回你\u2060／\u2060妳腦海裡的是……', a2: '剛剛沒有留也沒關係，現在寫也可以。', lamp: '房子裡亮起了第二盞燈', q: ['「\u00a0', '\u00a0」'],
@@ -22,6 +23,7 @@
   /* 拆信 */
   function openLetter() {
     if (!root.classList.contains('l15-sealed')) return;
+    count('letter_open');
     if (player && player.pauseVideo) player.pauseVideo();
     root.classList.remove('l15-sealed'); letter.classList.add('l15-arrive'); mem.open = 1; save();
     tune.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' }); tune.focus({ preventScroll: true });      /* 第一眼先看到子琦：要不要邊聽邊讀 */
@@ -89,10 +91,12 @@
   function stop() { if (frame) { frame.remove(); frame = player = null; play.hidden = false; } }
   function hook() {
     if (!frame || player) return;
+    var began = false;
     player = new YT.Player(frame, { events: {
       onStateChange: function (e) {
-        if (e.data === 1) hush();
+        if (e.data === 1) { hush(); began = true; count('film_start'); }      /* 真的開始播才算，按下海報不算 */
         if (e.data !== 0) return;
+        if (began) count('film_end');
         var back = function () { stop(); ready(); $('#l15-doors').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'nearest' }); openBtn.focus({ preventScroll: true }); };
         if (document.fullscreenElement) document.exitFullscreen().then(back, back); else back();      /* 先退出全螢幕再捲，不然捲動會被瀏覽器還原 */
       },
@@ -102,7 +106,7 @@
   if (play) {
     play.addEventListener('click', function (e) {
       hush();
-      if (outside || e.ctrlKey || e.metaKey || e.shiftKey) { ready(); return; }
+      if (outside || e.ctrlKey || e.metaKey || e.shiftKey) { count('youtube_out'); ready(); return; }
       e.preventDefault();
       var lang = { zh: 'zh-TW', en: 'en', ja: 'ja', ko: 'ko' }[(root.lang || 'zh').slice(0, 2)];
       frame = document.createElement('iframe'); frame.title = $('.l15-hall h1').textContent;
@@ -120,9 +124,9 @@
       window.onYouTubeIframeAPIReady = hook;
       if (!$('#l15-api')) { var s = document.createElement('script'); s.id = 'l15-api'; s.src = 'https://www.youtube.com/iframe_api'; s.onerror = ready; document.head.appendChild(s); }      /* 收不到播完的通知時，按鈕先換好 */
     });
-    play.addEventListener('auxclick', ready);
-    out.addEventListener('click', function () { hush(); stop(); ready(); });      /* 去 YouTube 看：這裡的先停，回來自己按「 看完了，拆信 」 */
-    out.addEventListener('auxclick', function () { stop(); ready(); });
+    play.addEventListener('auxclick', function (e) { if (e.button === 1) count('youtube_out'); ready(); });
+    out.addEventListener('click', function () { count('youtube_out'); hush(); stop(); ready(); });      /* 去 YouTube 看：這裡的先停，回來自己按「 看完了，拆信 」 */
+    out.addEventListener('auxclick', function (e) { if (e.button === 1) count('youtube_out'); stop(); ready(); });
     addEventListener('pagehide', stop);      /* 換語言、離開這一頁：舊影片停掉 */
   }
   if (mem.went && !mem.open) ready();      /* 看過又離開的人回來，按鈕還是「 看完了，拆信 」 */

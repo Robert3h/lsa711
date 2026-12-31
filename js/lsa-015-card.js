@@ -279,7 +279,7 @@
         d = letter(f);
       }
       busy = true; fields.disabled = true; b.textContent = T.wait; say(go, ''); $('img', back).loading = 'eager';
-      post(d).then(function (x) { past = { id: id, f: f }; box.set(sessionStorage, past, SENT); arrived(x); }, function (why) { unlock(); say(go, why === 'bad' ? T.bad : T.lost, why !== 'bad'); b.focus({ preventScroll: true }); });      /* 寄到之後到翻面之間仍然鎖著，不會連按寄出兩份 */
+      post(d).then(function (x) { past = { id: id, f: f }; box.set(sessionStorage, past, SENT); arrived(x); if (MODE === 'send' && window.l15Count) l15Count('card_sent'); }, function (why) { unlock(); say(go, why === 'bad' ? T.bad : T.lost, why !== 'bad'); b.focus({ preventScroll: true }); });      /* 寄到之後到翻面之間仍然鎖著，不會連按寄出兩份 */
     });
     b.dataset.t = label;
   });
